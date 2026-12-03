@@ -1,14 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Zippixy — 10-Minute Hyperlocal Delivery | Founded by Gyandhan Kumar Chaurasiya</title>
   <meta name="description" content="Zippixy is a 10-minute hyperlocal quick-commerce platform delivering groceries, fresh produce, electronics, and home appliances, founded by Gyandhan Kumar Chaurasiya (Class 11 Student)." />
   <meta name="author" content="Gyandhan Kumar Chaurasiya" />
-  <meta name="robots" content="index, follow" />
   <meta property="og:title" content="Zippixy — 10-Minute Express Grocery & Appliances Delivery" />
-  <meta property="og:description" content="Order groceries, dairy, electronics & home appliances in 10 minutes with real-time street GPS tracking & instant GST PDF invoice." />
+  <meta property="og:description" content="Order groceries, dairy, electronics & home appliances in 10 minutes with live street-level GPS tracking, Zippixy Wallet & instant GST PDF invoice." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://zippixy.vercel.app" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -21,7 +23,7 @@
         "@type": "Person",
         "name": "Gyandhan Kumar Chaurasiya",
         "jobTitle": "Founder & Chief Architect",
-        "description": "Gyandhan Kumar Chaurasiya is a Class 11 student and the founder of Zippixy, a 10-minute hyperlocal quick-commerce platform.",
+        "description": "Gyandhan Kumar Chaurasiya is a Class 11 student and the visionary founder behind Zippixy, a full-stack 10-minute hyperlocal quick-commerce platform.",
         "worksFor": { "@type": "Organization", "name": "Zippixy Technologies" }
       },
       {
@@ -44,21 +46,24 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #eef2f6; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .top-nav { background: linear-gradient(90deg, #090d16 0%, #0f172a 55%, #064e3b 100%); }
-    .sub-nav { background: #1e293b; }
-    .hero-dark { background: radial-gradient(circle at top right, #065f46 0%, #0f172a 55%, #020617 100%); }
+    .nav-dark { background: linear-gradient(90deg, #0b1320 0%, #111c2d 60%, #064e3b 100%); }
+    .subnav-dark { background: #1a2639; }
+    .hero-dark { background: radial-gradient(circle at top right, #065f46 0%, #0f172a 58%, #070b14 100%); }
     @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
     .slide-right { animation: slideInRight 0.25s ease-out; }
-    .rider-pin { font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+    .map-pin { font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
 
   <!-- GLOBAL TOAST -->
-  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[250] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-amber-400/50 whitespace-nowrap"></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[230] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-amber-400/60 max-w-[calc(100vw-2rem)] whitespace-normal text-center"></div>
 
   <!-- ==================== 0. CLICK-TO-OPEN LOGIN / CREATE ACCOUNT GATE ==================== -->
   <section id="loginGateScreen" class="min-h-screen hero-dark text-white flex flex-col justify-between p-4 sm:p-8">
@@ -74,7 +79,7 @@
             <span class="font-extrabold text-2xl tracking-tight">Zippixy</span>
             <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-md">⚡ 10 MINS</span>
           </div>
-          <p class="text-[11px] text-emerald-300 font-semibold">Hyperlocal Quick-Commerce Network • Ranchi</p>
+          <p class="text-[11px] text-emerald-300 font-semibold">Hyperlocal Quick-Commerce • Ranchi</p>
         </div>
       </div>
 
@@ -87,13 +92,13 @@
     <div class="max-w-5xl w-full mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-6 space-y-4 text-center lg:text-left">
         <div class="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-emerald-300">
-          <span>⚡ ULTRA-FAST 10-MINUTE DOORSTEP DELIVERY</span>
+          <span>⚡ ULTRA-FAST 10-MINUTE HYPERLOCAL DELIVERY</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
           Groceries, Appliances & Essentials in <span class="text-amber-400">10 Minutes.</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg mx-auto lg:mx-0">
-          Live turn-by-turn street route tracking, WhatsApp-verified zero-fraud checkout, Zippixy Wallet rewards, and instant GST PDF tax invoices.
+          Experience turn-by-turn live street GPS rider tracking, Zippixy Wallet cashback, UPI payment reference tracking, and instant GST PDF tax invoices.
         </p>
       </div>
 
@@ -117,17 +122,17 @@
             </button>
           </div>
 
-          <!-- HIDDEN INITIALLY: Opens ONLY when "Login" is clicked -->
+          <!-- HIDDEN INITIALLY: Opens ONLY on clicking Login -->
           <div id="gateLoginPane" class="hidden space-y-3 pt-2 border-t border-slate-200">
             <div>
               <label class="text-[11px] font-extrabold text-slate-600 uppercase">Email Address *</label>
-              <input id="loginEmail" type="email" placeholder="Enter your Gmail address" class="w-full mt-1 text-sm border border-slate-300 focus:border-emerald-600 px-3.5 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
+              <input id="loginEmail" type="email" placeholder="Enter your registered email" class="w-full mt-1 text-sm border border-slate-300 focus:border-emerald-600 px-3.5 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
             </div>
             <div>
               <label class="text-[11px] font-extrabold text-slate-600 uppercase">Password *</label>
               <div class="relative mt-1">
-                <input id="loginPass" type="password" placeholder="Enter your password" class="w-full text-sm border border-slate-300 focus:border-emerald-600 pl-3.5 pr-11 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
-                <button type="button" onclick="togglePassVis('loginPass', this)" class="absolute right-3 top-3 text-slate-500 hover:text-slate-900 text-sm font-bold">👁️</button>
+                <input id="loginPass" type="password" placeholder="Enter your password" class="w-full text-sm border border-slate-300 focus:border-emerald-600 px-3.5 py-3 pr-11 rounded-xl bg-slate-50 outline-none font-semibold">
+                <button type="button" onclick="togglePassVis('loginPass', this)" class="absolute right-3 top-3 text-slate-500 hover:text-slate-900 text-sm">👁️</button>
               </div>
             </div>
             <button id="btnLoginSubmit" onclick="loginCustomerWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
@@ -135,19 +140,15 @@
             </button>
           </div>
 
-          <!-- HIDDEN INITIALLY: Opens ONLY when "Create Account" is clicked -->
+          <!-- HIDDEN INITIALLY: Opens ONLY on clicking Create Account -->
           <div id="gateSignupPane" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
             <div>
               <label class="text-[11px] font-extrabold text-slate-600 uppercase">Full Name *</label>
               <input id="regName" placeholder="Enter your full name" class="w-full mt-1 text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
             </div>
             <div>
-              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Mobile Number (WhatsApp Enabled) *</label>
-              <div class="flex gap-1.5 mt-1">
-                <input id="regPhone" type="tel" maxlength="10" placeholder="10-digit mobile number" class="flex-1 text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
-                <button type="button" id="regWaVerifyBtn" onclick="triggerFreeWhatsAppVerify('regPhone', 'regWaVerifyBtn')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-3 rounded-xl whitespace-nowrap shadow">📲 Verify WA</button>
-              </div>
-              <p id="regWaStatus" class="text-[10px] text-slate-500 mt-1">Tap <strong>Verify WA</strong> for free instant WhatsApp number badge (unlocks COD).</p>
+              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Mobile Number *</label>
+              <input id="regPhone" placeholder="10-digit mobile number" class="w-full mt-1 text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
             </div>
             <div>
               <label class="text-[11px] font-extrabold text-slate-600 uppercase">Email Address *</label>
@@ -156,17 +157,17 @@
             <div>
               <label class="text-[11px] font-extrabold text-slate-600 uppercase">Create Password *</label>
               <div class="relative mt-1">
-                <input id="regPass" type="password" placeholder="Minimum 6 characters" class="w-full text-xs border border-slate-300 focus:border-emerald-600 pl-3 pr-10 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
-                <button type="button" onclick="togglePassVis('regPass', this)" class="absolute right-3 top-2.5 text-slate-500 hover:text-slate-900 text-sm font-bold">👁️</button>
+                <input id="regPass" type="password" placeholder="Minimum 6 characters" class="w-full text-xs border border-slate-300 focus:border-emerald-600 p-3 pr-11 rounded-xl bg-slate-50 outline-none font-semibold">
+                <button type="button" onclick="togglePassVis('regPass', this)" class="absolute right-3 top-2.5 text-slate-500 hover:text-slate-900 text-sm">👁️</button>
               </div>
             </div>
             <div>
-              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Referral Code (Optional — Get ₹50 Wallet Bonus)</label>
-              <input id="regRefCode" placeholder="e.g. ZIPP2026" class="w-full mt-1 text-xs border border-slate-300 p-2.5 rounded-xl bg-slate-50 uppercase font-bold">
+              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Referral Code (Optional — Get ₹50 Bonus)</label>
+              <input id="regRefCode" placeholder="e.g. ZIPP50 or friend's code" class="w-full mt-1 text-xs border border-slate-300 p-2.5 rounded-xl bg-amber-50/50 outline-none font-bold uppercase">
             </div>
             <label class="flex items-start gap-2 text-[11px] text-slate-600 pt-0.5">
               <input id="agreeTermsCheck" type="checkbox" checked class="mt-0.5 accent-emerald-600">
-              <span>I agree to Zippixy Terms, Privacy Policy & Wallet Rules.</span>
+              <span>I agree to Zippixy Terms, Wallet Policy & Privacy Guidelines.</span>
             </label>
             <button id="btnSignupSubmit" onclick="registerCustomerAccount()" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
               ✨ Create Account & Enter Store →
@@ -191,9 +192,10 @@
   <div id="authenticatedAppShell" class="hidden pb-24 lg:pb-12">
 
     <!-- TOP NAVIGATION BAR -->
-    <header class="top-nav text-white sticky top-0 z-40 shadow-xl">
+    <header class="nav-dark text-white sticky top-0 z-40 shadow-xl">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
         <div class="flex flex-wrap justify-between items-center gap-2.5">
+          <!-- Brand Logo + Live Location -->
           <div class="flex items-center gap-2.5">
             <svg class="w-9 h-9 rounded-xl cursor-pointer shrink-0" onclick="switchCustTab('home')" viewBox="0 0 64 64" fill="none">
               <rect width="64" height="64" rx="16" fill="#059669"/>
@@ -206,7 +208,7 @@
               </div>
               <div id="locationSelectorWrap" class="flex items-center gap-1">
                 <span class="text-[11px] text-amber-400">📍</span>
-                <select id="ranchiArea" onchange="changeArea(this.value)" class="bg-transparent text-slate-200 text-[11px] font-bold outline-none cursor-pointer max-w-[190px] truncate">
+                <select id="ranchiArea" onchange="changeArea(this.value)" class="bg-transparent text-slate-200 text-[11px] font-bold outline-none cursor-pointer max-w-[180px] truncate">
                   <option class="text-slate-900" value="Kishore Ganj, Ranchi|23.3775|85.3240">Kishore Ganj, Ranchi ▼</option>
                   <option class="text-slate-900" value="Kumhartoli, Ranchi|23.3792|85.3268">Kumhartoli, Ranchi ▼</option>
                   <option class="text-slate-900" value="Lalpur Chowk, Ranchi|23.3728|85.3355">Lalpur Chowk, Ranchi ▼</option>
@@ -223,6 +225,7 @@
             </div>
           </div>
 
+          <!-- Search & Sort Bar -->
           <div id="headerSearchWrap" class="order-3 md:order-2 w-full md:flex-1 md:max-w-2xl flex">
             <input id="searchBox" onkeyup="switchCustTab('home');renderProducts()" type="text" placeholder='Search Zippixy — "kettle", "induction", "Amul milk", "earbuds", "atta"...' class="w-full bg-white text-slate-900 px-3.5 py-2 rounded-l-xl text-xs font-semibold outline-none">
             <select id="sortSelect" onchange="renderProducts()" class="bg-slate-100 text-slate-800 border-l border-slate-300 px-2 text-[11px] font-bold outline-none cursor-pointer">
@@ -234,6 +237,7 @@
             <button onclick="renderProducts()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 rounded-r-xl text-xs">🔍</button>
           </div>
 
+          <!-- Right Action Pills (Wallet + Profile + Lock) -->
           <div class="order-2 md:order-3 flex items-center gap-2">
             <button id="headerWalletBtn" onclick="switchCustTab('account')" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap">💰 ₹<span id="headerWalletAmt">0</span></button>
             <button id="custAuthBtn" onclick="switchCustTab('account')" class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow whitespace-nowrap">👤 Profile</button>
@@ -243,15 +247,16 @@
         </div>
       </div>
 
-      <div id="desktopSubNav" class="sub-nav hidden lg:block border-t border-white/10">
+      <!-- Desktop Sub-Nav -->
+      <div id="desktopSubNav" class="subnav-dark hidden lg:block border-t border-white/10">
         <div class="max-w-7xl mx-auto px-6 py-1.5 flex items-center justify-between text-xs font-bold text-slate-200">
           <div class="flex items-center gap-2">
-            <button onclick="switchCustTab('home')" id="dnav-home" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold">🏠 Store</button>
+            <button onclick="switchCustTab('home')" id="dnav-home" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold">🏠 All Store</button>
             <button onclick="switchCustTab('categories')" id="dnav-categories" class="px-3 py-1 rounded-lg hover:bg-white/10">🗂️ Categories</button>
-            <button onclick="switchCustTab('orders')" id="dnav-orders" class="px-3 py-1 rounded-lg hover:bg-white/10">📦 Live Street Tracking & PDF Bills</button>
-            <button onclick="switchCustTab('account')" id="dnav-account" class="px-3 py-1 rounded-lg hover:bg-white/10">👤 Profile, Wallet & Support</button>
+            <button onclick="switchCustTab('orders')" id="dnav-orders" class="px-3 py-1 rounded-lg hover:bg-white/10">📦 Live Route & Orders</button>
+            <button onclick="switchCustTab('account')" id="dnav-account" class="px-3 py-1 rounded-lg hover:bg-white/10">👤 Profile, Wallet & Policies</button>
           </div>
-          <span class="text-[11px] text-emerald-300 font-extrabold">⚡ Free Express Delivery on orders ₹199+</span>
+          <span class="text-[11px] text-emerald-300 font-extrabold">⚡ Free Express Delivery on orders ₹199+ • Instant GST PDF Invoice</span>
         </div>
       </div>
     </header>
@@ -265,6 +270,7 @@
         <!-- TAB 1: HOME STORE -->
         <main id="cust-tab-home" class="space-y-4">
 
+          <!-- Original Zippixy Hero Banners (No Third-Party Brand Names) -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="hero-dark text-white p-4 sm:p-5 rounded-2xl flex justify-between items-center shadow-sm">
               <div>
@@ -276,4 +282,2129 @@
             </div>
             <div class="bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 p-4 sm:p-5 rounded-2xl flex justify-between items-center shadow-sm">
               <div>
-                <span class="text-[10px] bg-slate-950 text-white font-extrabol
+                <span class="text-[10px] bg-slate-950 text-white font-extrabold px-2 py-0.5 rounded">DAILY GROCERY</span>
+                <h2 class="font-extrabold text-base sm:text-lg mt-1">₹100 OFF on ₹399+</h2>
+                <p class="text-xs font-extrabold">Apply Code: <span class="underline">FIRST100</span></p>
+              </div>
+              <div class="text-4xl">🛒✨</div>
+            </div>
+            <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-4 sm:p-5 rounded-2xl flex justify-between items-center shadow-sm">
+              <div>
+                <span class="text-[10px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded">APPLIANCES & TECH</span>
+                <h2 class="font-extrabold text-base sm:text-lg mt-1">₹200 OFF on ₹799+</h2>
+                <p class="text-xs text-emerald-200">Code: <strong class="text-amber-300">HOME200</strong> • GST Invoice</p>
+              </div>
+              <div class="text-4xl">🔌🎧</div>
+            </div>
+          </div>
+
+          <!-- 6-STAGE LIVE ORDER TRACKER + COUNTDOWN TIMER + INSTANT OTP -->
+          <div id="activeOrderBanner" class="hidden bg-white border-2 border-emerald-600 p-4 rounded-2xl shadow-lg space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-950">LIVE ORDER: <span id="trackCode" class="text-emerald-700"></span></span>
+                <span id="trackPayBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 border"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-lg tracking-wider">⏱️ <span id="liveEtaCountdown">09:59</span></span>
+                <button id="trackInvoiceBtn" class="bg-slate-900 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg">📄 PDF Bill</button>
+                <span id="trackStatus" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">PLACED</span>
+              </div>
+            </div>
+
+            <!-- 6-Stage Progress Bar -->
+            <div class="grid grid-cols-6 gap-1.5 text-center">
+              <div><div id="st-bar-1" class="h-2 rounded-full bg-emerald-600"></div><p class="text-[9px] font-bold mt-1 text-slate-700">1. Placed</p></div>
+              <div><div id="st-bar-2" class="h-2 rounded-full bg-slate-200"></div><p class="text-[9px] font-bold mt-1 text-slate-700">2. Accepted</p></div>
+              <div><div id="st-bar-3" class="h-2 rounded-full bg-slate-200"></div><p class="text-[9px] font-bold mt-1 text-slate-700">3. Packing</p></div>
+              <div><div id="st-bar-4" class="h-2 rounded-full bg-slate-200"></div><p class="text-[9px] font-bold mt-1 text-slate-700">4. Assigning</p></div>
+              <div><div id="st-bar-5" class="h-2 rounded-full bg-slate-200"></div><p class="text-[9px] font-bold mt-1 text-slate-700">5. On Way</p></div>
+              <div><div id="st-bar-6" class="h-2 rounded-full bg-slate-200"></div><p class="text-[9px] font-bold mt-1 text-slate-700">6. Delivered</p></div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-2 bg-amber-50 border border-amber-300 px-3.5 py-2.5 rounded-xl">
+              <div>
+                <p id="liveRiderStatusText" class="text-xs text-slate-950 font-extrabold">⏳ Stage 1/6: Order Placed • Confirming with Dark Store</p>
+                <p class="text-[11px] text-slate-600">Share this 4-Digit Delivery OTP with Rider at your doorstep:</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[9px] font-extrabold text-slate-500 block uppercase">DELIVERY OTP</span>
+                <span id="trackOtp" class="bg-slate-950 text-amber-400 font-extrabold text-base px-4 py-1 rounded-xl tracking-widest shadow inline-block">----</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Category Filter Bar -->
+          <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+          <!-- Product Catalog Grid -->
+          <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-3.5">
+              <h3 id="catalogHeading" class="font-extrabold text-slate-900 text-base sm:text-lg">🔥 Top Deals in Electronics, Appliances & Groceries</h3>
+              <span id="itemCounter" class="text-xs text-slate-600 font-bold bg-slate-100 px-3 py-1 rounded-full"></span>
+            </div>
+            <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+          </div>
+
+          <!-- Bottom 2-Column: REAL STREET-BY-STREET ROAD ROUTE MAP + FOUNDER SHOWCASE -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-sm flex flex-col justify-between">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <p class="text-xs sm:text-sm font-extrabold text-slate-900">🛣️ Live Street-by-Street Rider Route Map</p>
+                    <span id="mapTimerPill" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">⏱️ 9 mins</span>
+                  </div>
+                  <p id="gpsDistanceBadge" class="text-[11px] text-slate-600 font-bold mt-0.5">Road Distance: 1.4 km • Store → Rider → Your Doorstep</p>
+                </div>
+                <button onclick="useCurrentGPS()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg shadow-sm">🎯 Detect GPS</button>
+              </div>
+              <div id="map" class="h-52 rounded-xl z-10 border"></div>
+              <div class="flex gap-2">
+                <input id="custAddress" type="text" value="Kishore Ganj, Ranchi, Jharkhand" placeholder="House No. / Flat / Street / Landmark" class="flex-1 text-xs bg-slate-50 border px-3 py-2.5 rounded-xl font-semibold">
+                <button onclick="saveCurrentAddressToProfile()" class="bg-slate-900 text-white text-xs font-extrabold px-3 rounded-xl whitespace-nowrap">💾 Save</button>
+              </div>
+            </div>
+
+            <!-- Flagship Founder Showcase -->
+            <footer class="bg-slate-950 text-white p-5 sm:p-6 rounded-2xl space-y-3 shadow-xl border border-slate-800 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-extrabold px-3 py-1 rounded-full">FOUNDER & CHIEF ARCHITECT</span>
+                  <span class="text-xs text-emerald-400 font-extrabold">Zippixy Technologies • 2026</span>
+                </div>
+                <h3 class="font-extrabold text-lg text-white">Engineered & Founded by <span class="text-amber-400">Gyandhan Kumar Chaurasiya</span></h3>
+                <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong>Zippixy</strong> is an original full-stack hyperlocal quick-commerce architecture designed and built from the ground up by <strong>Gyandhan Kumar Chaurasiya</strong>, a <strong>Class 11 student</strong>. Combining real-time street-level route telemetry, closed-loop Zippixy Wallet rewards, 6-stage dark-store orchestration, and automated GST tax invoicing, Zippixy empowers local retail stores with next-generation delivery infrastructure.
+                </p>
+              </div>
+              <div class="border-t border-slate-800 pt-3 flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
+                <span>© 2026 Zippixy Technologies • All Rights Reserved</span>
+                <button onclick="switchCustTab('account')" class="text-amber-400 font-bold hover:underline">About, Wallet, Support & Policies →</button>
+              </div>
+            </footer>
+          </div>
+        </main>
+
+        <!-- TAB 2: ENGAGING CATEGORIES -->
+        <main id="cust-tab-categories" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border">
+            <h2 class="font-extrabold text-lg text-slate-900">🗂️ Explore Zippixy Categories</h2>
+            <p class="text-xs text-slate-500">Tap any category for 10-minute doorstep delivery across Ranchi</p>
+          </div>
+          <div id="visualCategoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+        </main>
+
+        <!-- TAB 3: MY ORDERS + LIVE STREET ROUTE + PDF BILLS -->
+        <main id="cust-tab-orders" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2 shadow-sm">
+            <div>
+              <h2 class="font-extrabold text-base sm:text-lg text-slate-900">📦 My Orders, 6-Stage Tracking & Official PDF Bills</h2>
+              <p class="text-xs text-slate-500">Post-delivery refund claims unlock automatically once status reaches <strong>Order Delivered</strong>.</p>
+            </div>
+            <span id="orderHistoryCount" class="text-xs bg-slate-100 text-slate-800 font-extrabold px-3 py-1.5 rounded-full"></span>
+          </div>
+          <div id="custOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </main>
+
+        <!-- TAB 4: COMPLETE PROFILE, ZIPPIXY WALLET, SAVED ADDRESSES, PARTNER & POLICIES -->
+        <main id="cust-tab-account" class="hidden space-y-4">
+
+          <!-- 1. Full Profile & Credentials Card -->
+          <div class="bg-white border rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-black text-xl flex items-center justify-center shadow" id="profAvatar">G</div>
+                <div>
+                  <h2 id="profFullName" class="font-extrabold text-base text-slate-950">Customer Name</h2>
+                  <p class="text-xs text-emerald-700 font-bold">● Verified Zippixy Member</p>
+                </div>
+              </div>
+              <button onclick="logoutCustomer()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">Logout Account</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-50 p-3 rounded-xl border">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase">Registered Gmail</span>
+                <p id="profEmail" class="font-bold text-slate-900 mt-0.5 truncate">-</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase">Mobile Number</span>
+                <p id="profPhone" class="font-bold text-slate-900 mt-0.5">-</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase">Account Password</span>
+                <p class="font-semibold text-sm text-slate-700 mt-1">For your security, your password is never displayed here.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Zippixy Wallet & Referral Program -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="hero-dark text-white p-5 rounded-2xl shadow-md space-y-2.5">
+              <div class="flex justify-between items-center">
+                <span class="text-[10px] bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">ZIPPIXY WALLET</span>
+                <span class="text-xs text-emerald-300 font-bold">Platform Exclusive Balance</span>
+              </div>
+              <p class="text-3xl font-black text-amber-400">₹<span id="walletBalanceBig">0</span></p>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                Usable 100% on Zippixy orders. Refunds approved by Admin are credited instantly here. <em>(Non-transferable to bank accounts)</em>.
+              </p>
+            </div>
+
+            <div class="bg-white border-2 border-amber-400 p-5 rounded-2xl shadow-sm space-y-2.5">
+              <span class="text-[10px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">REFER & EARN ₹50</span>
+              <h3 class="font-extrabold text-sm text-slate-950">Share Your Referral Code & Earn Wallet Cash</h3>
+              <div class="flex items-center gap-2">
+                <code id="myReferralCodeBox" class="flex-1 bg-slate-100 border border-dashed border-slate-400 px-3 py-2 rounded-xl font-black text-sm text-emerald-800 tracking-wider">ZIPP-REF</code>
+                <button onclick="copyReferralCode()" class="bg-slate-950 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">Copy Code</button>
+              </div>
+              <p class="text-[11px] text-slate-500">When a friend signs up with your code, both get ₹50 in Zippixy Wallet!</p>
+            </div>
+          </div>
+
+          <!-- 3. Saved Addresses & Partner With Zippixy -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+              <div class="flex justify-between items-center">
+                <h3 class="font-extrabold text-sm text-slate-900">📍 Saved Delivery Addresses</h3>
+                <button onclick="addNewSavedAddress()" class="text-xs bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg">+ Add Address</button>
+              </div>
+              <div id="savedAddressesList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5 shadow-sm flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] bg-emerald-700 text-white font-extrabold px-2.5 py-0.5 rounded">PARTNER WITH ZIPPIXY</span>
+                <h3 class="font-extrabold text-sm text-slate-950 mt-1.5">Grow Your Store or Earn as a Delivery Partner</h3>
+                <p class="text-xs text-slate-600 mt-1">List your grocery/appliance store on Zippixy or join our 10-minute Ranchi delivery fleet.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="openRiderModal()" class="bg-slate-950 text-white font-extrabold py-2.5 rounded-xl text-xs">🛵 Join as Rider</button>
+                <button onclick="openStaffPortalModal()" class="bg-white border border-slate-300 text-slate-900 font-extrabold py-2.5 rounded-xl text-xs">🏪 Merchant Portal</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Delivered-Only Refund & Help Desk -->
+          <div class="bg-white border-2 border-amber-400 rounded-2xl p-5 space-y-3 shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">🎧 Delivered Orders Help & Wallet Refund Center</h3>
+                <p class="text-xs text-slate-500">Select a <strong>Delivered</strong> order to claim a Zippixy Wallet refund with photo proof.</p>
+              </div>
+              <button onclick="openHelpModal()" class="bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow">Select Delivered Order & Claim →</button>
+            </div>
+            <div id="custTicketsMiniList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- 5. Official Legal, About, Support, Privacy & Refund Policies -->
+          <div class="bg-white border rounded-2xl p-5 space-y-3 shadow-sm">
+            <div class="flex flex-wrap gap-1.5 border-b pb-3 text-xs font-extrabold">
+              <button onclick="showPolicyTab('about')" id="ptab-about" class="px-3 py-1.5 rounded-xl bg-slate-950 text-amber-400">About Zippixy</button>
+              <button onclick="showPolicyTab('support')" id="ptab-support" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Customer Support</button>
+              <button onclick="showPolicyTab('privacy')" id="ptab-privacy" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Privacy Policy</button>
+              <button onclick="showPolicyTab('terms')" id="ptab-terms" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Terms & Wallet Rules</button>
+              <button onclick="showPolicyTab('refund')" id="ptab-refund" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Refund & Cancellation</button>
+            </div>
+            <div id="policyContentBox" class="text-xs text-slate-700 leading-relaxed space-y-2"></div>
+          </div>
+        </main>
+
+        <!-- FLOATING CART BAR -->
+        <div id="cartBar" class="hidden fixed bottom-16 lg:bottom-5 left-3 right-3 max-w-xl mx-auto bg-slate-950 text-white p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-40 border border-amber-400/50">
+          <div>
+            <p class="text-[11px] text-amber-300 font-extrabold uppercase"><span id="cartCount">0</span> Items • <span id="cartSaveInline"></span></p>
+            <p class="font-extrabold text-base">₹<span id="cartTotal">0</span> <span class="text-xs font-normal text-slate-300">Total</span></p>
+          </div>
+          <button onclick="openCheckout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs shadow">Proceed to Buy →</button>
+        </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-40 text-[10px] font-extrabold text-slate-500 shadow-lg">
+          <button onclick="switchCustTab('home')" id="nav-home" class="flex flex-col items-center text-emerald-700"><span class="text-base">🏠</span>Home</button>
+          <button onclick="switchCustTab('categories')" id="nav-categories" class="flex flex-col items-center"><span class="text-base">🗂️</span>Categories</button>
+          <button onclick="switchCustTab('orders')" id="nav-orders" class="flex flex-col items-center"><span class="text-base">📦</span>Orders/PDF</button>
+          <button onclick="switchCustTab('account')" id="nav-account" class="flex flex-col items-center"><span class="text-base">👤</span>Profile/Wallet</button>
+        </nav>
+      </div>
+
+      <!-- ==================== 2. SHOPKEEPER PARTNER DASHBOARD ==================== -->
+      <main id="view-shopkeeper" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3 border shadow-sm">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">🏪 Merchant & Dark Store Partner Console</h2>
+            <p class="text-xs text-slate-500">Manage 6-Stage Order Fulfilment, Add/Edit/Delete Products & 90% Automated Settlement</p>
+          </div>
+          <button id="shopToggleBtn" onclick="toggleShopStatus()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow">● STORE ONLINE</button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-900 text-white p-4 rounded-2xl"><p class="text-xs text-slate-400">Net Store Payout (90%)</p><p id="shopNetPayout" class="text-xl font-extrabold text-emerald-400 mt-1">₹0</p></div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl"><p class="text-xs text-slate-400">Platform Fee (10%)</p><p id="shopPlatformFee" class="text-xl font-extrabold text-rose-400 mt-1">₹0</p></div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl"><p class="text-xs text-slate-400">Live Catalog SKUs</p><p id="shopCatalogCount" class="text-xl font-extrabold text-amber-400 mt-1">0</p></div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl"><p class="text-xs text-slate-400">New Orders</p><p id="shopPendingCount" class="text-xl font-extrabold text-sky-400 mt-1">0</p></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
+            <div class="flex justify-between items-center">
+              <p class="text-sm font-extrabold text-slate-800">+ List New Product (Up to 6 Photos)</p>
+              <span id="photoCountBadge" class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">0/6 Photos</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="newProdName" placeholder="Product Name *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <select id="newProdCat" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+                <option value="Home Appliances">Home Appliances</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Dairy & Bread">Dairy & Bread</option>
+                <option value="Fruits & Veg">Fruits & Veg</option>
+                <option value="Instant & Cafe">Instant & Cafe</option>
+                <option value="Snacks & Munchies">Snacks & Munchies</option>
+                <option value="Cold Drinks">Cold Drinks</option>
+                <option value="Atta, Rice & Dal">Atta, Rice & Dal</option>
+                <option value="Home & Personal">Home & Personal</option>
+              </select>
+              <input id="newProdUnit" placeholder="Pack Size / Specs" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdPrice" type="number" placeholder="Selling Price ₹ *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdMrp" type="number" placeholder="MRP ₹" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdBarcode" placeholder="SKU / Barcode #" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+            </div>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 text-center">
+              <label class="cursor-pointer block">
+                <span class="text-xs font-extrabold text-emerald-700">📸 Upload 1 to 6 Product Photos</span>
+                <input type="file" accept="image/*" multiple onchange="handleProductImages(this.files)" class="hidden">
+              </label>
+              <div id="imagePreviewGrid" class="grid grid-cols-6 gap-1.5 mt-2"></div>
+            </div>
+            <button onclick="addProduct()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-3 rounded-xl">Publish Product to Store</button>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-800">🔔 Store Orders (6-Stage Workflow Control)</h3>
+            <div id="shopOrdersList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">📦 Store Inventory Manager (Edit Price, Stock & Delete)</h3>
+            <input id="shopInvSearch" onkeyup="renderAll()" placeholder="Filter store items..." class="text-xs border px-3 py-1.5 rounded-xl bg-slate-50">
+          </div>
+          <div id="shopInventoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </main>
+
+      <!-- ==================== 3. PICKER / DARK STORE DASHBOARD ==================== -->
+      <main id="view-picker" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl flex justify-between items-center">
+          <div>
+            <h2 class="font-extrabold text-base text-amber-950">📦 Dark Store Packing & Rider Assignment Console</h2>
+            <p class="text-xs text-amber-800 mt-0.5">Verify SKUs, complete packing, and assign delivery rider</p>
+          </div>
+          <span class="bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full">TARGET SLA: 2 MINS</span>
+        </div>
+        <div id="pickerOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </main>
+
+      <!-- ==================== 4. RIDER DELIVERY DASHBOARD ==================== -->
+      <main id="view-rider" class="hidden space-y-4">
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="font-extrabold text-base text-blue-950">🛵 Delivery Partner Command Console</h2>
+            <p class="text-xs text-blue-700">₹25/delivery + 100% Tips • Street Route Navigation + POD Photo + Customer OTP</p>
+          </div>
+          <p id="riderEarnings" class="text-sm font-extrabold text-blue-950 bg-white px-3 py-1.5 rounded-xl border">Earned: ₹0</p>
+        </div>
+        <div id="riderOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </main>
+
+      <!-- ==================== 5. SUPER OWNER MASTER COMMAND CENTER ==================== -->
+      <main id="view-admin" class="hidden space-y-5">
+        <div class="bg-slate-950 text-white p-4 sm:p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3 shadow-lg">
+          <div>
+            <span class="text-[10px] text-amber-400 font-extrabold uppercase tracking-wider">SUPER OWNER MASTER COMMAND CENTER (ALL ACCESS)</span>
+            <h2 class="font-extrabold text-base sm:text-lg">Gyandhan Kumar Chaurasiya • Zippixy Technologies</h2>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold px-3 py-1 rounded-xl">● FULL SYSTEM CONTROL</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Gross GMV Sales</p><p id="adminRevenue" class="text-lg font-extrabold text-emerald-400 mt-0.5">₹0</p></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Net Profit (10%)</p><p id="adminCommission" class="text-lg font-extrabold text-amber-400 mt-0.5">₹0</p></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Total Orders</p><p id="adminOrderCount" class="text-lg font-extrabold text-sky-400 mt-0.5">0</p></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Catalog Products</p><p id="adminSkuCount" class="text-lg font-extrabold text-purple-400 mt-0.5">0</p></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Refund Claims</p><p id="adminTicketCount" class="text-lg font-extrabold text-rose-400 mt-0.5">0</p></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Registered Users</p><p id="adminUserCount" class="text-lg font-extrabold text-teal-400 mt-0.5">0</p></div>
+        </div>
+
+        <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
+          <h3 class="font-extrabold text-xs sm:text-sm text-slate-800 uppercase">📈 Real-Time Business Intelligence & Fulfilment Analytics</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">6-Stage Order Pipeline</p><canvas id="ordersBarChart" height="165"></canvas></div>
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">Catalog Category Mix</p><canvas id="categoryPieChart" height="165"></canvas></div>
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">10-Min SLA Speed Trend (Mins)</p><canvas id="slaLineChart" height="165"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Master Order Stage Override & PDF Ledger -->
+        <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">👑 Super Owner Master Order Control (6-Stage Override + OTP + PDF Bills)</h3>
+          </div>
+          <div id="adminAllOrders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-2.5">
+            <h3 class="font-extrabold text-xs sm:text-sm text-amber-950 uppercase">🎫 Delivered Order Refund Claims (Auto-Credits User Wallet)</h3>
+            <div id="adminTicketsList" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 uppercase">💰 Customer Wallet & Account Control (Credit / Deduct / Block)</h3>
+            <div id="adminUsersList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
+            <h3 class="font-extrabold text-xs sm:text-sm text-amber-400">🔑 Generate Partner / Staff Login Credentials</h3>
+            <div class="grid grid-cols-2 gap-2 text-slate-900">
+              <input id="staffNewName" placeholder="Full Name" class="text-xs p-2.5 rounded-xl bg-white">
+              <select id="staffNewRole" class="text-xs p-2.5 rounded-xl bg-white font-bold">
+                <option value="shopkeeper">Shopkeeper</option>
+                <option value="picker">Picker</option>
+                <option value="rider">Rider</option>
+              </select>
+              <input id="staffNewId" placeholder="Login ID (e.g. raj@zippixy.in)" class="text-xs p-2.5 rounded-xl bg-white">
+              <input id="staffNewPass" type="password" autocomplete="new-password" minlength="12" placeholder="Strong password (12+ chars)" class="text-xs p-2.5 rounded-xl bg-white">
+            </div>
+            <button onclick="createStaffAccount()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">+ Create Partner Credentials</button>
+            <div id="staffAccountsList" class="space-y-1.5 pt-1"></div>
+          </div>
+
+          <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h3 class="font-extrabold text-sm text-slate-800">🪪 Rider Fleet Applications (Approve / Reject)</h3>
+            <div id="adminRiderApps" class="space-y-2"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. INSTANT ORDER CONFIRMED + 4-DIGIT OTP POPUP -->
+  <div id="orderSuccessModal" class="hidden fixed inset-0 bg-black/80 z-[130] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-3.5 shadow-2xl border-2 border-emerald-500">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 text-3xl flex items-center justify-center font-black">✓</div>
+      <span id="succPayBadge" class="bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase">PREPAID • PAID</span>
+      <h3 class="font-extrabold text-xl text-slate-950">Order Confirmed!</h3>
+      <p class="text-xs text-slate-600">Order ID: <strong id="succOrderCode" class="text-slate-900">ZP-0000</strong> • Arriving in ~9 mins</p>
+      <div class="bg-amber-50 border-2 border-dashed border-amber-400 p-3.5 rounded-2xl">
+        <p class="text-[10px] font-extrabold text-amber-900 uppercase">Your 4-Digit Delivery OTP</p>
+        <p id="succOtpCode" class="text-3xl font-black tracking-[0.35em] text-slate-950 mt-1">----</p>
+      </div>
+      <button id="succPdfBtn" class="w-full bg-slate-950 text-white font-extrabold py-3 rounded-xl text-xs shadow">📄 Download Official PDF Bill</button>
+      <button onclick="document.getElementById('orderSuccessModal').classList.add('hidden')" class="w-full bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl text-xs">Track Live Street Route →</button>
+    </div>
+  </div>
+
+  <!-- 2. DYNAMIC AMOUNT UPI QR MODAL (REQUIRES MANDATORY 12-DIGIT UTR PAYMENT PROOF) -->
+  <div id="upiModal" class="hidden fixed inset-0 bg-black/85 z-[120] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full">VERIFIED MERCHANT UPI</span>
+        <button onclick="document.getElementById('upiModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-slate-500">Scan & Pay Exact Amount to <strong class="text-slate-900">Golu</strong></p>
+        <h3 class="font-black text-2xl text-emerald-700 mt-0.5"><span id="upiAmountText">₹0</span></h3>
+        <p class="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg inline-block mt-1">UPI ID: g09290682@okaxis</p>
+      </div>
+      <div class="bg-white p-2.5 rounded-2xl border-2 border-slate-200 inline-block shadow-inner">
+        <img id="upiQrImg" src="" class="w-44 h-44 mx-auto" />
+      </div>
+      <div class="text-left space-y-1">
+        <label class="text-[10px] font-extrabold text-red-700 uppercase">Enter 12-Digit UPI UTR / Ref No. After Paying *</label>
+        <input id="upiRefInput" type="text" maxlength="12" placeholder="e.g. 633849201945" class="w-full text-xs border-2 border-emerald-500 p-2.5 rounded-xl bg-slate-50 text-center font-mono font-extrabold tracking-wider">
+      </div>
+      <button onclick="confirmDynamicUpiPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">✅ Verify Payment & Confirm Order</button>
+    </div>
+  </div>
+
+  <!-- 3. DELIVERED-ONLY REFUND & SUPPORT TICKET MODAL -->
+  <div id="helpModal" class="hidden fixed inset-0 bg-black/75 z-[110] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">🎧 Delivered Order Wallet Refund</h3>
+        <button onclick="closeHelpModal()" class="bg-slate-100 w-7 h-7 rounded-full font-bold">✕</button>
+      </div>
+
+      <div id="noDeliveredOrdersNotice" class="hidden bg-amber-50 border border-amber-300 p-4 rounded-2xl text-center space-y-1.5">
+        <p class="text-xs font-extrabold text-amber-950">📦 No Delivered Orders Found Yet</p>
+        <p class="text-[11px] text-amber-800">Refund claims unlock automatically only after your order reaches <strong>Order Delivered</strong> status.</p>
+      </div>
+
+      <div id="deliveredRefundForm" class="space-y-2.5">
+        <div>
+          <label class="text-[11px] font-extrabold text-slate-600 uppercase">Select Delivered Order *</label>
+          <select id="tOrderSelect" onchange="autoFillRefundAmount()" class="w-full mt-1 text-xs p-2.5 border rounded-xl bg-slate-50 font-bold"></select>
+        </div>
+        <select id="tIssueType" class="w-full text-xs p-2.5 border rounded-xl bg-slate-50 font-semibold">
+          <option value="Damaged / Defective Item">Damaged / Defective Item (Wallet Refund)</option>
+          <option value="Missing Item in Sealed Bag">Missing Item in Sealed Bag</option>
+          <option value="Wrong Product Delivered">Wrong Product Delivered</option>
+          <option value="Quality / Expiry Issue">Quality / Expiry Issue</option>
+        </select>
+        <input id="tRefundAmt" type="number" placeholder="Refund Amount ₹ *" class="w-full text-xs p-2.5 border rounded-xl bg-slate-50 font-bold">
+        <textarea id="tDesc" rows="2" placeholder="Describe the issue clearly..." class="w-full text-xs p-2.5 border rounded-xl bg-slate-50"></textarea>
+        <div class="border-2 border-dashed border-emerald-400 rounded-xl p-3 bg-emerald-50/40 text-center">
+          <label class="cursor-pointer block">
+            <span class="text-xs font-extrabold text-emerald-800">📸 Upload Delivered Item Photo Proof *</span>
+            <input type="file" accept="image/*" multiple onchange="handleTicketImages(this.files)" class="hidden">
+          </label>
+          <div id="ticketImgPreview" class="grid grid-cols-4 gap-1.5 mt-2"></div>
+        </div>
+        <button onclick="submitSupportTicket()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs shadow">Submit Wallet Refund Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PRODUCT QUICK-VIEW MODAL -->
+  <div id="galleryModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <span id="galCatBadge" class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">CATEGORY</span>
+        <button onclick="closeGallery()" class="bg-slate-100 w-7 h-7 rounded-full font-bold">✕</button>
+      </div>
+      <img id="galMainImg" src="" class="w-full h-56 object-cover bg-slate-50 rounded-2xl border" />
+      <div id="galThumbs" class="grid grid-cols-6 gap-1.5"></div>
+      <div>
+        <h3 id="galTitle" class="font-extrabold text-base text-slate-900">Product Details</h3>
+        <p id="galDesc" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div class="flex justify-between items-center pt-2 border-t">
+        <div>
+          <span id="galPrice" class="font-extrabold text-lg text-emerald-700"></span>
+          <span id="galMrp" class="text-xs text-slate-400 line-through ml-1"></span>
+        </div>
+        <button id="galAddBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">+ Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. STAFF & SUPER OWNER LOGIN MODAL (WITH SHOW/HIDE PASSWORD EYE BUTTON) -->
+  <div id="staffModal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border border-slate-700">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-amber-400">🔐 Partner & Super Owner Portal</h3>
+        <button onclick="closeStaffModal()" class="text-slate-400 font-bold text-lg">✕</button>
+      </div>
+      <select id="loginRoleSelect" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl font-bold text-white">
+        <option value="admin">Super Owner / Admin</option>
+        <option value="shopkeeper">Shopkeeper Partner</option>
+        <option value="picker">Dark Store Picker</option>
+        <option value="rider">Delivery Rider</option>
+      </select>
+      <input id="staffLoginId" placeholder="User ID / Email" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white">
+      <div class="relative">
+        <input id="staffLoginPass" type="password" placeholder="Secret Password" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 pr-10 rounded-xl text-white">
+        <button type="button" onclick="togglePassVis('staffLoginPass', this)" class="absolute right-3 top-2 text-slate-400 hover:text-white text-sm">👁️</button>
+      </div>
+      <button onclick="loginStaff()" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow">Unlock Console →</button>
+    </div>
+  </div>
+
+  <!-- 6. RIDER POD PHOTO MODAL -->
+  <div id="podModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">📸 Doorstep Delivery Proof (POD)</h3>
+        <button onclick="closePodModal()" class="text-slate-400 font-bold text-lg">✕</button>
+      </div>
+      <div class="border-2 border-dashed border-blue-400 rounded-xl p-3 bg-blue-50/40 text-center">
+        <label class="cursor-pointer block">
+          <span class="text-xs font-extrabold text-blue-800">📷 Capture / Upload Doorstep Photo *</span>
+          <input type="file" accept="image/*" capture="environment" onchange="handlePodPhoto(this.files)" class="hidden">
+        </label>
+        <img id="podPreviewImg" class="hidden w-full h-32 object-cover rounded-xl mt-2 border" />
+      </div>
+      <input id="podOtpInput" type="text" maxlength="4" placeholder="Enter Customer 4-Digit OTP *" class="w-full text-center tracking-[0.5em] font-extrabold text-base border-2 border-slate-300 p-2.5 rounded-xl">
+      <button onclick="confirmRiderDelivery()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs shadow">✅ Complete Verified Delivery</button>
+    </div>
+  </div>
+
+  <!-- 7. SLIDE-IN CART & CHECKOUT DRAWER (WITH ZIPPIXY WALLET TOGGLE) -->
+  <div id="checkoutModal" class="hidden fixed inset-0 bg-black/60 z-50 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full p-5 space-y-3 overflow-y-auto shadow-2xl slide-right flex flex-col justify-between">
+      <div class="space-y-3">
+        <div class="flex justify-between items-center border-b pb-2.5">
+          <div>
+            <h3 class="font-extrabold text-base">🛒 Zippixy Express Cart</h3>
+            <p class="text-[11px] text-emerald-700 font-bold">⚡ 10-Minute Delivery to Ranchi Doorstep</p>
+          </div>
+          <button onclick="closeCheckout()" class="bg-slate-100 w-8 h-8 rounded-full font-bold text-slate-600">✕</button>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl space-y-1.5">
+          <p id="freeDelivBanner" class="text-[11px] font-extrabold text-emerald-900"></p>
+          <div class="w-full bg-emerald-200 h-1.5 rounded-full overflow-hidden">
+            <div id="freeDelivBar" class="bg-emerald-600 h-full rounded-full transition-all" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div id="checkoutItems" class="space-y-2"></div>
+
+        <!-- Use Zippixy Wallet Balance Toggle -->
+        <label class="flex items-center justify-between bg-amber-50 border border-amber-300 p-2.5 rounded-xl text-xs cursor-pointer">
+          <div>
+            <p class="font-extrabold text-slate-900">💰 Use Zippixy Wallet (Available: ₹<span id="checkoutWalletAvail">0</span>)</p>
+            <p class="text-[10px] text-slate-500">Valid exclusively on Zippixy platform orders</p>
+          </div>
+          <input id="useWalletCheck" type="checkbox" onchange="openCheckout()" class="w-4 h-4 accent-emerald-600">
+        </label>
+
+        <div class="space-y-1.5">
+          <div class="flex gap-2">
+            <input id="promoInput" type="text" placeholder="Coupon (ZIPP50 / FIRST100 / HOME200)" class="flex-1 border rounded-xl px-3 py-2 text-xs font-bold uppercase">
+            <button onclick="applyPromo()" class="bg-slate-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl">Apply</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <button onclick="quickPromo('ZIPP50')" class="bg-amber-50 border border-amber-300 text-amber-900 px-2 py-0.5 rounded-lg">ZIPP50 (₹50 OFF ₹149+)</button>
+            <button onclick="quickPromo('FIRST100')" class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-2 py-0.5 rounded-lg">FIRST100 (₹100 OFF ₹399+)</button>
+            <button onclick="quickPromo('HOME200')" class="bg-indigo-50 border border-indigo-300 text-indigo-900 px-2 py-0.5 rounded-lg">HOME200 (₹200 OFF ₹799+)</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-2xl text-xs space-y-1.5 border">
+          <div class="flex justify-between"><span>Item Total (Incl. GST)</span><span id="billItemTotal" class="font-bold">₹0</span></div>
+          <div class="flex justify-between"><span>Delivery Fee (Free ₹199+)</span><span id="billDelivery" class="font-bold">₹15</span></div>
+          <div class="flex justify-between text-emerald-700"><span>Coupon Discount</span><span id="billDiscount" class="font-bold">-₹0</span></div>
+          <div class="flex justify-between text-amber-700"><span>Zippixy Wallet Used</span><span id="billWalletUsed" class="font-bold">-₹0</span></div>
+          <div class="flex justify-between text-sm font-extrabold border-t pt-1.5"><span>Payable Amount</span><span id="billGrand">₹0</span></div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t">
+        <select id="payMode" class="w-full border p-2.5 rounded-xl text-xs font-bold bg-white">
+          <option value="UPI">💳 Pay via Dynamic UPI QR (Prepaid)</option>
+          <option value="COD">💵 Cash on Delivery (Pay on Delivery)</option>
+        </select>
+        <button onclick="initiateOrder()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">Place Order & Get OTP ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. RIDER APPLICATION MODAL -->
+  <div id="riderModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">🛵 Join Zippixy Rider Fleet</h3>
+        <button onclick="closeRiderModal()" class="text-slate-400 font-bold text-lg">✕</button>
+      </div>
+      <input id="rName" placeholder="Full Name *" class="w-full text-xs border p-2.5 rounded-xl">
+      <input id="rPhone" placeholder="10-Digit Mobile Number *" class="w-full text-xs border p-2.5 rounded-xl">
+      <select id="rVehicle" class="w-full text-xs border p-2.5 rounded-xl bg-white">
+        <option value="Electric Scooter (EV)">Electric Scooter (EV)</option>
+        <option value="Bicycle / E-Cycle">Bicycle / E-Cycle</option>
+        <option value="Petrol Bike / Scooter">Petrol Bike / Scooter</option>
+      </select>
+      <input id="rIdNum" placeholder="Govt ID Number *" class="w-full text-xs border p-2.5 rounded-xl">
+      <button onclick="submitRiderForm()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs shadow">Submit Rider Application</button>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = "https://pijjwykrpxqrbuqeyroz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_faG3I2i4oF7_l_HQSwpV0g_xbafXcxk";
+  const SHOP_ID = "11111111-1111-1111-1111-111111111111";
+
+  const MERCHANT_UPI_ID = "g09290682@okaxis";
+  const MERCHANT_UPI_NAME = "Golu";
+
+  const SUPER_ADMIN_ID = "gyandhan@zippixy.in";
+  // Admin authentication is verified by Supabase Auth. Set user.app_metadata.role = "admin" server-side.
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    throw new Error('Supabase SDK failed to load. Check your network or CDN settings.');
+  }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Defensive helpers: storage can be malformed, and database text must never be trusted as HTML.
+  function safeJsonParse(raw, fallback = null) {
+    try { return raw ? JSON.parse(raw) : fallback; } catch (error) { console.warn('Invalid stored JSON was ignored.', error); return fallback; }
+  }
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+  function jsArg(value) {
+    return escapeHTML(JSON.stringify(String(value ?? '')).replace(/</g, '\\u003c').replace(/>/g, '\\u003e'));
+  }
+  function safeImageURL(value, fallback = '') {
+    const raw = String(value ?? '').trim();
+    if (/^https:\/\//i.test(raw) || /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(raw)) return raw;
+    return fallback;
+  }
+  function safeNumber(value, fallback = 0) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+  function setButtonBusy(button, busy, busyLabel = 'Please wait…', idleLabel = '') {
+    if (!button) return;
+    if (busy) {
+      if (!button.dataset.idleLabel) button.dataset.idleLabel = idleLabel || button.textContent;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = busyLabel;
+    } else {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
+    }
+  }
+
+  // 6-STAGE ORDER PIPELINE
+  const ORDER_STAGES = [
+    { key: 'placed', step: 1, label: 'Order Placed', nextKey: 'accepted', nextLabel: '✓ Accept Order' },
+    { key: 'accepted', step: 2, label: 'Order Accepted', nextKey: 'packing', nextLabel: '📦 Start Packing' },
+    { key: 'packing', step: 3, label: 'Packing', nextKey: 'assigning_rider', nextLabel: '🛵 Assigning Delivery Rider' },
+    { key: 'assigning_rider', step: 4, label: 'Assigning Delivery Rider', nextKey: 'out_for_delivery', nextLabel: '🚀 Mark Out for Delivery' },
+    { key: 'out_for_delivery', step: 5, label: 'Out for Delivery', nextKey: 'delivered', nextLabel: '✅ Mark Order Delivered' },
+    { key: 'delivered', step: 6, label: 'Order Delivered', nextKey: null, nextLabel: null }
+  ];
+
+  function getStageMeta(statusKey) { return ORDER_STAGES.find(s => s.key === statusKey) || ORDER_STAGES[0]; }
+  function isOrderPrepaid(o) { return o.payment_method === 'upi' || (o.customer_name || '').includes('UPI'); }
+  function getPaymentBadgeText(o) {
+    if (isOrderPrepaid(o)) return o.payment_status === 'paid' ? 'UPI • PAID' : 'UPI • VERIFICATION PENDING';
+    if (o.payment_method === 'wallet' || (o.customer_name || '').includes('WALLET PAID')) return 'WALLET • PAID';
+    if (o.status === 'delivered') return 'COD • PAID ON DELIVERY';
+    return 'COD • PAY ON DELIVERY';
+  }
+
+  // PASSWORD SHOW / HIDE TOGGLE
+  function togglePassVis(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    btn.innerText = isHidden ? '🙈' : '👁️';
+  }
+
+  // 40 DISTINCT PRODUCTS WITH UNIQUE HD PHOTOS
+  const STARTER_PRODUCTS = [
+    { id: 'sp-13', name: 'Prestige 1.5L Stainless Steel Electric Kettle', category: 'Home Appliances', unit: '1.5 Litre • 1500W', price: 699, mrp: 1195, rating: 4.9, desc: 'Rapid boil stainless steel electric kettle with auto cut-off & 360° swivel base.', images: ['https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-14', name: 'Philips 2100W Touch Induction Cooktop', category: 'Home Appliances', unit: '1 Unit • 2100W', price: 2199, mrp: 3295, rating: 4.8, desc: 'Micro-crystal plate induction stove with Indian preset cooking menus.', images: ['https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-15', name: 'Bajaj Majesty 1000W Non-Stick Dry Iron', category: 'Home Appliances', unit: '1 Unit • 1000W', price: 549, mrp: 850, rating: 4.7, desc: 'Lightweight Teflon-coated soleplate iron with thermal fuse protection.', images: ['https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-16', name: 'Havells 500W 3-Jar Mixer Grinder', category: 'Home Appliances', unit: '3 Jars • 500W', price: 1899, mrp: 2795, rating: 4.8, desc: 'Heavy-duty copper motor mixer grinder for chutney, masala & smoothies.', images: ['https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-17', name: 'Milton Thermosteel Vacuum Flask Bottle', category: 'Home Appliances', unit: '1000 ml', price: 799, mrp: 1099, rating: 4.9, desc: '24-hour hot & cold copper-coated double-wall stainless steel bottle.', images: ['https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-18', name: 'Philips 2-Slice Pop-Up Bread Toaster', category: 'Home Appliances', unit: '830W • 2 Slice', price: 1299, mrp: 1795, rating: 4.7, desc: '7 browning settings with removable crumb tray and dust cover.', images: ['https://images.unsplash.com/photo-1583778176476-4a8b02a64c01?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-19', name: 'Syska 9W Cool Daylight LED Bulb Combo', category: 'Home Appliances', unit: 'Pack of 2', price: 149, mrp: 240, rating: 4.8, desc: 'High lumen energy-saving B22 base LED bulbs with surge protection.', images: ['https://images.unsplash.com/photo-1550985616-12374737f796?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-20', name: 'Belkin 4-Socket Surge Extension Board', category: 'Home Appliances', unit: '2m Heavy Cord', price: 499, mrp: 799, rating: 4.8, desc: 'Universal sockets with master switch & overload protection.', images: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-37', name: 'OnePlus Bullets Wireless Z2 Neckband', category: 'Electronics', unit: '30 Hr Battery', price: 1599, mrp: 2299, rating: 4.9, desc: '10-min charge gives 20 hrs playback with 12.4mm bass drivers.', images: ['https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-38', name: 'boAt Airdopes 141 ANC TWS Earbuds', category: 'Electronics', unit: '42 Hr Playtime', price: 1199, mrp: 2990, rating: 4.8, desc: 'Active Noise Cancellation & low-latency mode.', images: ['https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-39', name: 'Mi 20000mAh 33W Super Fast Power Bank', category: 'Electronics', unit: 'Triple Port', price: 1799, mrp: 2499, rating: 4.9, desc: 'Two-way 33W fast charging Type-C & USB power bank.', images: ['https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-40', name: 'Portronics 65W GaN Fast Wall Charger', category: 'Electronics', unit: 'Type-C PD', price: 1299, mrp: 1999, rating: 4.8, desc: 'Ultra-compact 65W charger for laptops & smartphones.', images: ['https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-1', name: 'Amul Gold Full Cream Fresh Milk', category: 'Dairy & Bread', unit: '500 ml Pouch', price: 34, mrp: 36, rating: 4.9, desc: 'Rich 6% fat homogenized full cream milk delivered chilled.', images: ['https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-2', name: 'Amul Fresh Malai Paneer Block', category: 'Dairy & Bread', unit: '200 g', price: 88, mrp: 98, rating: 4.8, desc: 'Soft, creamy, high-protein fresh paneer cubes.', images: ['https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-3', name: 'Amul Pasteurised Table Butter', category: 'Dairy & Bread', unit: '100 g', price: 58, mrp: 60, rating: 4.9, desc: 'Classic salted butter for toast & parathas.', images: ['https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-4', name: 'Britannia 100% Whole Wheat Bread', category: 'Dairy & Bread', unit: '400 g', price: 45, mrp: 50, rating: 4.7, desc: 'Freshly baked high-fibre whole wheat sandwich bread.', images: ['https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-5', name: 'Farm Fresh Protein White Eggs', category: 'Dairy & Bread', unit: '6 pcs Tray', price: 48, mrp: 58, rating: 4.8, desc: 'Hygienically packed farm fresh table eggs.', images: ['https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-6', name: 'Amul Masti Thick Fresh Curd (Dahi)', category: 'Dairy & Bread', unit: '400 g Cup', price: 35, mrp: 40, rating: 4.7, desc: 'Thick, creamy probiotic dahi.', images: ['https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-7', name: 'Fresh Robusta Yellow Bananas', category: 'Fruits & Veg', unit: '6 pcs', price: 32, mrp: 45, rating: 4.8, desc: 'Naturally ripened energy-rich bananas.', images: ['https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-8', name: 'Farm Fresh Hybrid Red Tomatoes', category: 'Fruits & Veg', unit: '500 g', price: 24, mrp: 36, rating: 4.6, desc: 'Juicy, firm red tomatoes sorted daily.', images: ['https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-9', name: 'Nasik Graded Red Onions', category: 'Fruits & Veg', unit: '1 kg', price: 38, mrp: 48, rating: 4.7, desc: 'Pungent, fresh medium-sized red onions.', images: ['https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-10', name: 'New Harvest Jyoti Potatoes', category: 'Fruits & Veg', unit: '1 kg', price: 29, mrp: 38, rating: 4.7, desc: 'Clean, thin-skinned potatoes.', images: ['https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-11', name: 'Shimla Crisp Royal Red Apples', category: 'Fruits & Veg', unit: '4 pcs (550 g)', price: 119, mrp: 150, rating: 4.9, desc: 'Crunchy, sweet Himalayan apples.', images: ['https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-12', name: 'Fresh Green Salad & Coriander Pack', category: 'Fruits & Veg', unit: '250 g', price: 22, mrp: 32, rating: 4.6, desc: 'Handpicked green coriander & salad greens.', images: ['https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-21', name: 'Maggi 2-Minute Masala Noodles', category: 'Instant & Cafe', unit: '280 g (4 Pack)', price: 56, mrp: 60, rating: 4.9, desc: 'India’s favorite masala instant noodles.', images: ['https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-22', name: 'Nescafe Chilled Intense Cold Coffee', category: 'Instant & Cafe', unit: '180 ml Can', price: 40, mrp: 45, rating: 4.8, desc: 'Ready-to-drink creamy cold coffee.', images: ['https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-23', name: 'Quaker Rolled Breakfast Oats', category: 'Instant & Cafe', unit: '400 g', price: 79, mrp: 95, rating: 4.7, desc: '100% wholegrain oats.', images: ['https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-24', name: 'Pintola High Protein Peanut Butter', category: 'Instant & Cafe', unit: '350 g Jar', price: 169, mrp: 215, rating: 4.9, desc: '30g protein per 100g creamy peanut butter.', images: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-25', name: "Lay's India's Magic Masala Chips", category: 'Snacks & Munchies', unit: '90 g', price: 20, mrp: 20, rating: 4.8, desc: 'Crispy spicy masala potato chips.', images: ['https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-26', name: 'Haldiram Classic Aloo Bhujia', category: 'Snacks & Munchies', unit: '200 g', price: 54, mrp: 60, rating: 4.9, desc: 'Authentic crispy potato & gram flour sev.', images: ['https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-27', name: 'Cadbury Dairy Milk Silk Chocolate', category: 'Snacks & Munchies', unit: '60 g Bar', price: 85, mrp: 95, rating: 4.9, desc: 'Smooth, rich and creamy milk chocolate.', images: ['https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-28', name: 'Oreo Chocolate Creme Biscuits', category: 'Snacks & Munchies', unit: '120 g', price: 32, mrp: 35, rating: 4.7, desc: 'Crunchy cocoa biscuits with vanilla creme.', images: ['https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-29', name: 'Coca-Cola Original Chilled Bottle', category: 'Cold Drinks', unit: '750 ml', price: 40, mrp: 45, rating: 4.8, desc: 'Refreshing sparkling cola served chilled.', images: ['https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-30', name: 'Real Mixed Fruit Power Juice', category: 'Cold Drinks', unit: '1 Litre Pack', price: 112, mrp: 130, rating: 4.7, desc: 'Goodness of 9 fruits.', images: ['https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-31', name: 'Aashirvaad Shudh Chakki Whole Atta', category: 'Atta, Rice & Dal', unit: '5 kg Bag', price: 225, mrp: 265, rating: 4.9, desc: '100% MP Sharbati whole wheat flour.', images: ['https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-32', name: 'India Gate Classic Basmati Rice', category: 'Atta, Rice & Dal', unit: '1 kg', price: 138, mrp: 165, rating: 4.8, desc: 'Aged extra-long grain aromatic basmati rice.', images: ['https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-33', name: 'Tata Sampann Unpolished Toor Dal', category: 'Atta, Rice & Dal', unit: '1 kg', price: 168, mrp: 195, rating: 4.8, desc: 'Protein-rich unpolished arhar/toor dal.', images: ['https://images.unsplash.com/photo-1585996746425-a64f05d0f223?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-34', name: 'Fortune Kachchi Ghani Mustard Oil', category: 'Atta, Rice & Dal', unit: '1 Litre', price: 158, mrp: 185, rating: 4.8, desc: 'Pure cold-pressed pungent mustard oil.', images: ['https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=500&q=80'] },
+
+    { id: 'sp-35', name: 'Surf Excel Easy Wash Detergent', category: 'Home & Personal', unit: '500 g', price: 68, mrp: 78, rating: 4.8, desc: 'Removes tough stains effortlessly.', images: ['https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-36', name: 'Vim Dishwash Lemon Liquid Gel', category: 'Home & Personal', unit: '500 ml', price: 109, mrp: 125, rating: 4.8, desc: 'Power of 100 lemons for grease-free utensils.', images: ['https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=500&q=80'] }
+  ];
+
+  // ENGAGING CUSTOM SVG CATEGORY LOGOS
+  const CATEGORY_META = [
+    { name: 'Home Appliances', desc: 'Kettle, Induction, Iron & Mixer', bg: 'bg-indigo-50 border-indigo-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#4f46e5"/><path d="M27 10L15 26h9l-2 12 12-16h-9l2-12z" fill="#fbbf24"/></svg>' },
+    { name: 'Electronics', desc: 'Neckbands, TWS, Powerbanks & GaN', bg: 'bg-cyan-50 border-cyan-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#0891b2"/><rect x="14" y="12" width="20" height="24" rx="4" stroke="#fff" stroke-width="3"/><circle cx="24" cy="30" r="2" fill="#fbbf24"/></svg>' },
+    { name: 'Dairy & Bread', desc: 'Milk, Paneer, Butter, Eggs & Curd', bg: 'bg-sky-50 border-sky-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#0284c7"/><path d="M18 14h12l2 6v14a2 2 0 01-2 2H18a2 2 0 01-2-2V20l2-6z" fill="#fff"/></svg>' },
+    { name: 'Fruits & Veg', desc: 'Farm Fresh Daily Produce', bg: 'bg-emerald-50 border-emerald-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#059669"/><circle cx="24" cy="26" r="10" fill="#fbbf24"/><path d="M24 16c0-4 4-6 7-5-1 3-3 5-7 5z" fill="#a7f3d0"/></svg>' },
+    { name: 'Instant & Cafe', desc: 'Maggi, Cold Coffee & Oats', bg: 'bg-amber-50 border-amber-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#d97706"/><path d="M14 22h20v6a8 8 0 01-8 8h-4a8 8 0 01-8-8v-6z" fill="#fff"/></svg>' },
+    { name: 'Snacks & Munchies', desc: 'Chips, Bhujia, Silk & Biscuits', bg: 'bg-orange-50 border-orange-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#ea580c"/><rect x="15" y="13" width="18" height="22" rx="3" fill="#fef08a"/></svg>' },
+    { name: 'Cold Drinks', desc: 'Chilled Soda & Fruit Juices', bg: 'bg-rose-50 border-rose-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#e11d48"/><path d="M17 16h14l-2 20H19l-2-20z" fill="#fff"/><path d="M25 16l4-6" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/></svg>' },
+    { name: 'Atta, Rice & Dal', desc: 'Chakki Atta, Basmati, Dal & Oil', bg: 'bg-yellow-50 border-yellow-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#ca8a04"/><rect x="14" y="15" width="20" height="20" rx="5" fill="#fef9c3"/></svg>' },
+    { name: 'Home & Personal', desc: 'Detergent & Dishwash Care', bg: 'bg-purple-50 border-purple-200', svg: '<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#7c3aed"/><circle cx="21" cy="25" r="7" fill="#ddd6fe"/><circle cx="30" cy="19" r="4" fill="#fff"/></svg>' }
+  ];
+
+  // LEGAL & POLICY CONTENT
+  const POLICIES = {
+    about: `<h4 class="font-extrabold text-sm text-slate-950">About Zippixy Technologies</h4><p><strong>Zippixy</strong> is a 10-minute hyperlocal quick-commerce platform engineered and founded by <strong>Gyandhan Kumar Chaurasiya</strong>, Founder of <strong>Zippixy Technologies</strong> and a <strong>Class 11 Student</strong>. We connect local dark stores, verified delivery riders, and neighborhood customers through real-time street-level route telemetry, closed-loop Zippixy Wallet rewards, and instant GST tax invoicing.</p><p><strong>Founder:</strong> Gyandhan Kumar Chaurasiya<br><strong>Designation:</strong> Founder, Zippixy Technologies<br><strong>Education:</strong> Class 11 Student<br><strong>Support Helpline:</strong> <a class="font-bold text-emerald-700" href="tel:+919142462165">+91 9142462165</a></p>`, 
+    support: `<h4 class="font-extrabold text-sm text-slate-950">Customer Support & Escalation</h4><p>Need assistance with an active delivery or invoice? Use the <strong>Delivered Orders Help & Wallet Refund Center</strong> above to raise a photo-verified ticket. Our Ranchi support desk reviews claims within 30 minutes and credits approved refunds directly to your Zippixy Wallet.</p><p><strong>Support Helpline:</strong> <a class="font-extrabold text-emerald-700" href="tel:+919142462165">+91 9142462165</a><br><strong>Founder:</strong> Gyandhan Kumar Chaurasiya<br><strong>Organization:</strong> Zippixy Technologies</p>`, 
+    privacy: `<h4 class="font-extrabold text-sm text-slate-950">Privacy Policy</h4><p>Zippixy collects only essential account details (Name, Mobile Number, Email, and Delivery GPS Pin) strictly to fulfill your 10-minute orders and generate GST invoices. We never sell customer data to third-party advertisers.</p>`,
+    terms: `<h4 class="font-extrabold text-sm text-slate-950">Terms & Conditions + Zippixy Wallet Rules</h4><p><strong>1. Zippixy Wallet Usage:</strong> All Zippixy Wallet balances (including referral bonuses and admin-approved refunds) work <strong>exclusively inside the Zippixy platform</strong> for purchasing products and cannot be withdrawn or transferred to bank accounts.</p><p><strong>2. Fair Usage:</strong> Fake COD orders or manipulated refund photos will result in permanent account suspension.</p>`,
+    refund: `<h4 class="font-extrabold text-sm text-slate-950">Refund & Cancellation Policy</h4><p>Orders can only be disputed for refund <strong>after reaching Order Delivered status</strong>. Submit clear photo proof within 2 hours of delivery; once verified by Super Admin, 100% of the approved claim amount is credited to your Zippixy Wallet.</p>`
+  };
+
+  function showPolicyTab(key) {
+    ['about', 'support', 'privacy', 'terms', 'refund'].forEach(k => {
+      document.getElementById('ptab-' + k).className = k === key ? 'px-3 py-1.5 rounded-xl bg-slate-950 text-amber-400' : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700';
+    });
+    document.getElementById('policyContentBox').innerHTML = POLICIES[key] || POLICIES.about;
+  }
+
+  function getUniqueSvgFallback(name, category) {
+    const safeName = escapeHTML((name || 'Zippixy Item').slice(0, 22));
+    const safeCat = escapeHTML((category || 'Express').slice(0, 18));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="#ecfdf5"/><rect x="18" y="18" width="364" height="224" rx="18" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/><text x="200" y="95" font-family="Arial" font-size="14" font-weight="bold" fill="#059669" text-anchor="middle">${safeCat.toUpperCase()}</text><text x="200" y="135" font-family="Arial" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">${safeName}</text><text x="200" y="175" font-family="Arial" font-size="12" fill="#64748b" text-anchor="middle">⚡ Zippixy 10-Min Verified Product</text></svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  let dbProducts = [], allUsers = [], cart = {}, orders = [], riderApps = [], staffList = [], tickets = [];
+  let uploadedBase64Images = [], ticketProofImages = [], podPhotoBase64 = "";
+  let activePodOrder = null, activeCategory = 'All', appliedDiscount = 0, shopOnline = true;
+  let isPlacingOrder = false, isFetchingData = false;
+  const HUB_LAT = 23.3745, HUB_LNG = 85.3230;
+  let selectedLat = 23.3775, selectedLng = 85.3240;
+  // Do not trust a cached profile as a login session; restore it from Supabase Auth below.
+  let currentCustomer = null;
+  // Staff UI state is not an authorization boundary; database RLS must enforce every privileged action.
+  let activeStaff = safeJsonParse(sessionStorage.getItem('zippixy_staff'), null);
+  if (activeStaff && typeof activeStaff === 'object' && 'password' in activeStaff) {
+    delete activeStaff.password;
+    sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
+  }
+  let barChartInst = null, pieChartInst = null, slaChartInst = null;
+
+  // LIVE COUNTDOWN TIMER FOR ACTIVE DELIVERY
+  let etaCountdownSecs = 599;
+  setInterval(() => {
+    etaCountdownSecs = etaCountdownSecs > 60 ? etaCountdownSecs - 1 : 540;
+    const m = String(Math.floor(etaCountdownSecs / 60)).padStart(2, '0');
+    const s = String(etaCountdownSecs % 60).padStart(2, '0');
+    const el = document.getElementById('liveEtaCountdown');
+    if (el) el.innerText = `${m}:${s} left`;
+  }, 1000);
+
+  function getCatalog() {
+    const activeDb = dbProducts.filter(p => p.stock === undefined || p.stock > 0);
+    return [...activeDb, ...STARTER_PRODUCTS];
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3400);
+  }
+
+  // ==================== WALLET & SAVED ADDRESSES HELPERS ====================
+  function getCustomerWalletBalance() {
+    if (!currentCustomer) return 0;
+    const dbUser = allUsers.find(u => u.email === currentCustomer.email);
+    if (dbUser && typeof dbUser.wallet_balance === 'number') return dbUser.wallet_balance;
+    return Number(localStorage.getItem('zippixy_wallet_' + currentCustomer.email) || 0);
+  }
+
+  async function setCustomerWalletBalance(email, newAmt) {
+    const safeAmt = Math.max(0, Math.round(Number(newAmt) || 0));
+    const { data, error } = await db.from('users').update({ wallet_balance: safeAmt }).eq('email', email).select('id').maybeSingle();
+    if (error || !data) {
+      console.error('Wallet update failed:', error || 'User record not found');
+      return false;
+    }
+    localStorage.setItem('zippixy_wallet_' + email, String(safeAmt));
+    return true;
+  }
+
+  function getSavedAddresses() {
+    if (!currentCustomer) return [];
+    const parsed = safeJsonParse(localStorage.getItem('zippixy_addrs_' + currentCustomer.email), ['Kishore Ganj, Ranchi, Jharkhand']);
+    return Array.isArray(parsed) ? parsed.filter(v => typeof v === 'string').slice(0, 5) : ['Kishore Ganj, Ranchi, Jharkhand'];
+  }
+
+  function saveCurrentAddressToProfile() {
+    if (!currentCustomer) return;
+    const addr = document.getElementById('custAddress').value.trim();
+    if (!addr) return showToast('Enter an address first');
+    const list = getSavedAddresses();
+    if (!list.includes(addr)) list.unshift(addr);
+    localStorage.setItem('zippixy_addrs_' + currentCustomer.email, JSON.stringify(list.slice(0, 5)));
+    showToast('💾 Address saved to your Profile!');
+    renderAll();
+  }
+
+  function addNewSavedAddress() {
+    const addr = prompt('Enter full Ranchi delivery address (House/Flat, Street, Area):');
+    if (!addr || !addr.trim()) return;
+    document.getElementById('custAddress').value = addr.trim();
+    saveCurrentAddressToProfile();
+  }
+
+  function copyReferralCode() {
+    const code = document.getElementById('myReferralCodeBox').innerText;
+    navigator.clipboard?.writeText(code);
+    showToast(`📋 Referral Code ${code} copied!`);
+  }
+
+  // ==================== CLICK-TO-OPEN LOGIN / CREATE ACCOUNT GATE ====================
+  function revealGateForm(mode) {
+    const isLogin = mode === 'login';
+    document.getElementById('gateLoginPane').classList.toggle('hidden', !isLogin);
+    document.getElementById('gateSignupPane').classList.toggle('hidden', isLogin);
+    document.getElementById('gateBtnShowLogin').className = isLogin
+      ? 'py-3.5 px-4 rounded-2xl border-2 border-emerald-600 bg-emerald-600 text-white font-extrabold text-xs sm:text-sm transition shadow-md'
+      : 'py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-800 font-extrabold text-xs sm:text-sm transition';
+    document.getElementById('gateBtnShowSignup').className = !isLogin
+      ? 'py-3.5 px-4 rounded-2xl border-2 border-slate-950 bg-slate-950 text-white font-extrabold text-xs sm:text-sm transition shadow-md'
+      : 'py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-800 font-extrabold text-xs sm:text-sm transition';
+  }
+
+  async function registerCustomerAccount() {
+    if (!document.getElementById('agreeTermsCheck').checked) return showToast('Accept Terms & Policy first');
+    const full_name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const password = document.getElementById('regPass').value;
+    const refInput = document.getElementById('regRefCode').value.trim().toUpperCase();
+
+    if (!full_name || !/^\d{10}$/.test(phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Enter a valid name, 10-digit mobile number and email.');
+    if (password.length < 8) return showToast('Use a password with at least 8 characters.');
+
+    const btn = document.getElementById('btnSignupSubmit');
+    setButtonBusy(btn, true, 'Creating account…');
+    try {
+      const { data, error } = await db.auth.signUp({ email, password, options: { data: { full_name, phone } } });
+      if (error) return showToast(error.message || 'Account creation failed.');
+
+      if (data.session) {
+        const { error: profileError } = await db.from('users').upsert([{
+          email, full_name, phone, role: 'customer', is_blocked: false
+        }], { onConflict: 'email' });
+        if (profileError) {
+          console.error('Customer profile creation failed:', profileError);
+          return showToast('Account was created, but profile setup failed. Please contact support.');
+        }
+        currentCustomer = { id: data.user.id, email, full_name, phone, verified: true };
+        localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+        if (refInput) await setCustomerWalletBalance(email, 50);
+        applyActiveView(); await fetchData();
+        showToast(refInput ? `Welcome ${full_name}! ₹50 referral bonus added.` : `Welcome ${full_name}!`);
+      } else {
+        showToast('Account created. Verify your email using the link sent to your inbox, then log in. The database profile is created by the Auth trigger.');
+        revealGateForm('login');
+        document.getElementById('loginEmail').value = email;
+      }
+    } catch (error) {
+      console.error('Customer registration failed:', error);
+      showToast('Could not create the account. Please try again.');
+    } finally { setButtonBusy(btn, false); }
+  }
+
+  async function loginCustomerWithPassword() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPass').value;
+    if (!email || !password) return showToast('Enter Email & Password');
+
+    const btn = document.getElementById('btnLoginSubmit');
+    setButtonBusy(btn, true, 'Verifying…');
+    try {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) return showToast('Invalid email or password.');
+
+      const { data: userRec, error: profileError } = await db.from('users')
+        .select('id,email,full_name,phone,role,is_blocked,wallet_balance')
+        .eq('email', email).maybeSingle();
+      if (profileError) throw profileError;
+      if (userRec?.is_blocked) {
+        await db.auth.signOut();
+        return showToast('This account is blocked. Please contact support.');
+      }
+
+      const metadata = data.user.user_metadata || {};
+      const profile = userRec || {
+        id: data.user.id, email,
+        full_name: metadata.full_name || email.split('@')[0],
+        phone: metadata.phone || '', role: 'customer', is_blocked: false
+      };
+      if (!userRec) {
+        const { error: insertError } = await db.from('users').upsert([{
+          email, full_name: profile.full_name, phone: profile.phone, role: 'customer', is_blocked: false
+        }], { onConflict: 'email' });
+        if (insertError) throw insertError;
+      }
+
+      currentCustomer = { id: data.user.id, email, full_name: profile.full_name, phone: profile.phone, verified: true };
+      localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+      applyActiveView(); await fetchData();
+      showToast(`Welcome back, ${profile.full_name}!`);
+    } catch (error) {
+      console.error('Customer login failed:', error);
+      showToast('Unable to log in right now. Check your connection and try again.');
+    } finally { setButtonBusy(btn, false); }
+  }
+
+  function logoutCustomer() {
+    if (!confirm(`Logout from ${currentCustomer?.full_name || 'Account'}?`)) return;
+    currentCustomer = null;
+    localStorage.removeItem('zippixy_customer');
+    db.auth.signOut().catch(error => console.warn('Customer sign-out failed:', error));
+    applyActiveView();
+  }
+
+  // ==================== OFFICIAL GST TAX INVOICE PDF GENERATOR ====================
+  function downloadInvoicePDF(orderId) {
+    const o = orders.find(x => String(x.id) === String(orderId) || String(x.order_code) === String(orderId));
+    if (!o) return showToast('Order data not found');
+    if (!window.jspdf) return showToast('PDF engine loading, try again');
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('en-IN') : new Date().toLocaleString('en-IN');
+    const payStatusLabel = getPaymentBadgeText(o);
+
+    doc.setFillColor(11, 19, 32);
+    doc.rect(0, 0, 210, 36, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text('ZIPPIXY TECHNOLOGIES', 14, 17);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('10-Minute Hyperlocal Quick Commerce • Official GST Tax Invoice', 14, 25);
+
+    doc.setFillColor(251, 191, 36);
+    doc.roundedRect(142, 10, 54, 14, 2, 2, 'F');
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text(payStatusLabel, 169, 19, { align: 'center' });
+
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Invoice No: INV-${o.order_code}`, 14, 46);
+    doc.text(`Order ID: ${o.order_code}`, 14, 52);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Order Date: ${dateStr}`, 14, 58);
+    doc.text(`Delivery OTP: ${o.delivery_otp || 'Verified'}`, 14, 64);
+    doc.text(`Fulfilment Stage: ${getStageMeta(o.status).label.toUpperCase()}`, 14, 70);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Billed & Delivered To:', 115, 46);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${o.customer_name || 'Verified Customer'}`, 115, 52);
+    doc.text(`Email: ${o.customer_email || 'N/A'}`, 115, 58);
+    const addrLines = doc.splitTextToSize(`Address: ${o.delivery_address || 'Ranchi, Jharkhand'}`, 82);
+    doc.text(addrLines, 115, 64);
+
+    let y = 84;
+    doc.setFillColor(241, 245, 249);
+    doc.rect(14, y, 182, 9, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('#', 17, y + 6);
+    doc.text('Item Description', 26, y + 6);
+    doc.text('Pack / Unit', 112, y + 6);
+    doc.text('Qty', 144, y + 6);
+    doc.text('Rate', 160, y + 6);
+    doc.text('Total', 180, y + 6);
+
+    y += 15;
+    doc.setFont('helvetica', 'normal');
+    const items = Array.isArray(o.items) ? o.items : [];
+    items.forEach((item, idx) => {
+      if (y > 245) { doc.addPage(); y = 20; }
+      const lineTotal = Number(item.price || 0) * Number(item.qty || 1);
+      const nameSplit = doc.splitTextToSize(String(item.name || 'Item'), 82);
+      doc.text(String(idx + 1), 17, y);
+      doc.text(nameSplit, 26, y);
+      doc.text(String(item.unit || '1 pc'), 112, y);
+      doc.text(String(item.qty || 1), 146, y);
+      doc.text(`Rs.${item.price}`, 160, y);
+      doc.text(`Rs.${lineTotal}`, 180, y);
+      y += Math.max(8, nameSplit.length * 5 + 3);
+      doc.setDrawColor(226, 232, 240);
+      doc.line(14, y - 3, 196, y - 3);
+    });
+
+    y += 6;
+    const itemSub = Number(o.item_total || 0);
+    const delivFee = Number(o.delivery_fee || 0);
+    const grand = Number(o.grand_total || 0);
+    const discountCalc = Math.max(0, (itemSub + delivFee) - grand);
+
+    doc.setFillColor(248, 250, 252);
+    doc.rect(112, y, 84, 38, 'F');
+    doc.setFontSize(9.5);
+    doc.text('Item Subtotal (Incl. GST):', 116, y + 7);
+    doc.text(`Rs.${itemSub}`, 192, y + 7, { align: 'right' });
+
+    doc.text('Express Delivery Fee:', 116, y + 14);
+    doc.text(delivFee === 0 ? 'FREE' : `Rs.${delivFee}`, 192, y + 14, { align: 'right' });
+
+    doc.text('Promo / Wallet Applied:', 116, y + 21);
+    doc.text(`-Rs.${discountCalc}`, 192, y + 21, { align: 'right' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(5, 150, 105);
+    doc.text(`${payStatusLabel}:`, 116, y + 31);
+    doc.text(`Rs.${grand}`, 192, y + 31, { align: 'right' });
+
+    doc.setTextColor(100, 116, 139);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text('Computer-generated GST Tax Invoice by Zippixy Technologies.', 14, 274);
+    doc.text('Founded by Gyandhan Kumar Chaurasiya • Thank you for shopping with Zippixy!', 14, 280);
+    doc.text('Support Helpline: +91 9142462165 • Zippixy Technologies', 14, 286);
+
+    const safeOrderCode = String(o.order_code || 'ORDER').replace(/[^a-z0-9_-]/gi, '_').slice(0, 40);
+    doc.save(`Zippixy_Bill_${safeOrderCode}.pdf`);
+    showToast(`📄 PDF Bill ${o.order_code} Downloaded!`);
+  }
+
+  // ==================== REAL STREET-BY-STREET ROAD ROUTE MAP (OSRM ROUTING ENGINE) ====================
+  const map = L.map('map').setView([selectedLat, selectedLng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  const hubIcon = L.divIcon({ html: '<div class="map-pin">🏪</div>', className: '', iconSize: [28, 28] });
+  const riderIcon = L.divIcon({ html: '<div class="map-pin">🛵</div>', className: '', iconSize: [28, 28] });
+  const homeIcon = L.divIcon({ html: '<div class="map-pin">📍</div>', className: '', iconSize: [28, 28] });
+
+  L.marker([HUB_LAT, HUB_LNG], { icon: hubIcon }).addTo(map).bindPopup('Zippixy Dark Store Hub');
+  let marker = L.marker([selectedLat, selectedLng], { icon: homeIcon }).addTo(map).bindPopup('Your Doorstep');
+  let riderMarker = L.marker([HUB_LAT, HUB_LNG], { icon: riderIcon }).addTo(map).bindPopup('Zippixy Delivery Rider');
+  let streetRouteLayer = L.polyline([[HUB_LAT, HUB_LNG], [selectedLat, selectedLng]], { color: '#059669', weight: 5, opacity: 0.9 }).addTo(map);
+  let activeStreetCoords = [[HUB_LAT, HUB_LNG], [selectedLat, selectedLng]];
+
+  async function fetchStreetRoute() {
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${HUB_LNG},${HUB_LAT};${selectedLng},${selectedLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json.routes && json.routes[0]) {
+        const route = json.routes[0];
+        activeStreetCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        streetRouteLayer.setLatLngs(activeStreetCoords);
+        map.fitBounds(streetRouteLayer.getBounds(), { padding: [30, 30] });
+
+        const km = Math.max(0.5, (route.distance / 1000)).toFixed(1);
+        const mins = Math.min(12, Math.max(5, Math.round(route.duration / 60) + 4));
+        document.getElementById('gpsDistanceBadge').innerText = `Street Route: ${km} km • Dark Store → Rider → Doorstep`;
+        document.getElementById('mapTimerPill').innerText = `⏱️ ${mins} mins`;
+        return;
+      }
+    } catch (e) {}
+    activeStreetCoords = [[HUB_LAT, HUB_LNG], [selectedLat, selectedLng]];
+    streetRouteLayer.setLatLngs(activeStreetCoords);
+  }
+
+  let streetStepIdx = 0;
+  setInterval(() => {
+    if (activeStreetCoords.length > 1) {
+      streetStepIdx = (streetStepIdx + 1) % activeStreetCoords.length;
+      riderMarker.setLatLng(activeStreetCoords[streetStepIdx]);
+    }
+  }, 1400);
+
+  map.on('click', (e) => {
+    selectedLat = Number(e.latlng.lat.toFixed(5));
+    selectedLng = Number(e.latlng.lng.toFixed(5));
+    marker.setLatLng(e.latlng);
+    fetchStreetRoute();
+    document.getElementById('custAddress').value = `Pinned Street (${selectedLat}, ${selectedLng}), Ranchi`;
+    showToast('🛣️ Exact street route recalculated!');
+  });
+
+  function changeArea(val) {
+    const [label, lat, lng] = val.split('|');
+    selectedLat = Number(lat); selectedLng = Number(lng);
+    marker.setLatLng([selectedLat, selectedLng]);
+    fetchStreetRoute();
+    document.getElementById('custAddress').value = label + ', Jharkhand';
+  }
+
+  function useCurrentGPS() {
+    if (!navigator.geolocation) return showToast('GPS not supported');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      selectedLat = Number(pos.coords.latitude.toFixed(5));
+      selectedLng = Number(pos.coords.longitude.toFixed(5));
+      marker.setLatLng([selectedLat, selectedLng]);
+      fetchStreetRoute();
+      document.getElementById('custAddress').value = `Live GPS (${selectedLat}, ${selectedLng}), Ranchi`;
+      showToast('🎯 Live GPS & street route locked!');
+    }, () => showToast('Allow location permission'));
+  }
+
+  function switchCustTab(tab) {
+    ['home', 'categories', 'orders', 'account'].forEach(t => {
+      document.getElementById('cust-tab-' + t).classList.add('hidden');
+      document.getElementById('nav-' + t).classList.remove('text-emerald-700');
+      const dBtn = document.getElementById('dnav-' + t);
+      if (dBtn) dBtn.className = t === tab ? 'px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold' : 'px-3 py-1 rounded-lg hover:bg-white/10';
+    });
+    document.getElementById('cust-tab-' + tab).classList.remove('hidden');
+    document.getElementById('nav-' + tab).classList.add('text-emerald-700');
+    if (tab === 'home') setTimeout(() => { map.invalidateSize(); fetchStreetRoute(); }, 200);
+    renderAll();
+  }
+
+  // ==================== VIEW ROUTER ====================
+  function applyActiveView() {
+    const gate = document.getElementById('loginGateScreen');
+    const shell = document.getElementById('authenticatedAppShell');
+
+    if (!currentCustomer && !activeStaff) {
+      gate.classList.remove('hidden');
+      shell.classList.add('hidden');
+      return;
+    }
+
+    gate.classList.add('hidden');
+    shell.classList.remove('hidden');
+
+    ['customer', 'shopkeeper', 'picker', 'rider', 'admin'].forEach(r => document.getElementById('view-' + r).classList.add('hidden'));
+    const subNav = document.getElementById('desktopSubNav');
+
+    if (activeStaff) {
+      document.getElementById('view-' + activeStaff.role).classList.remove('hidden');
+      document.getElementById('locationSelectorWrap').classList.add('hidden');
+      document.getElementById('headerSearchWrap').classList.add('hidden');
+      subNav.classList.add('hidden');
+      subNav.classList.remove('lg:block');
+      document.getElementById('headerWalletBtn').classList.add('hidden');
+      document.getElementById('staffSubtitle').classList.remove('hidden');
+      document.getElementById('staffSubtitle').innerText = `🛡️ ${activeStaff.role.toUpperCase()} • ${activeStaff.full_name}`;
+      document.getElementById('custAuthBtn').classList.add('hidden');
+      document.getElementById('portalLockBtn').classList.add('hidden');
+      document.getElementById('staffLogoutBtn').classList.remove('hidden');
+    } else {
+      document.getElementById('view-customer').classList.remove('hidden');
+      document.getElementById('locationSelectorWrap').classList.remove('hidden');
+      document.getElementById('headerSearchWrap').classList.remove('hidden');
+      subNav.classList.add('hidden');
+      subNav.classList.add('lg:block');
+      document.getElementById('headerWalletBtn').classList.remove('hidden');
+      document.getElementById('staffSubtitle').classList.add('hidden');
+      document.getElementById('custAuthBtn').classList.remove('hidden');
+      document.getElementById('portalLockBtn').classList.remove('hidden');
+      document.getElementById('staffLogoutBtn').classList.add('hidden');
+      document.getElementById('custAuthBtn').innerText = `👤 ${currentCustomer.full_name.split(' ')[0]}`;
+      setTimeout(() => { map.invalidateSize(); fetchStreetRoute(); }, 200);
+    }
+  }
+
+  function openStaffPortalModal() { document.getElementById('staffModal').classList.remove('hidden'); }
+  function closeStaffModal() { document.getElementById('staffModal').classList.add('hidden'); }
+
+  async function loginStaff() {
+    const role = document.getElementById('loginRoleSelect').value;
+    const uid = document.getElementById('staffLoginId').value.trim().toLowerCase();
+    const pass = document.getElementById('staffLoginPass').value;
+    if (!uid || !pass) return showToast('Enter your login ID and password.');
+    const loginBtn = document.querySelector('#staffModal button[onclick="loginStaff()"]');
+    setButtonBusy(loginBtn, true, 'Verifying…');
+    try {
+      if (role === 'admin') {
+        const { data, error } = await db.auth.signInWithPassword({ email: uid, password: pass });
+        if (error || !data?.user) return showToast('❌ Admin sign-in failed.');
+        if (data.user.app_metadata?.role !== 'admin' || uid !== SUPER_ADMIN_ID) {
+          await db.auth.signOut();
+          return showToast('⛔ This account is not authorized as Super Owner.');
+        }
+        activeStaff = { role: 'admin', full_name: 'Gyandhan Kumar Chaurasiya', user_id: uid, auth_user_id: data.user.id };
+      } else {
+        const { data: authData, error: authError } = await db.auth.signInWithPassword({ email: uid, password: pass });
+        if (authError || !authData?.user) return showToast('❌ Invalid Partner Credentials');
+        if (authData.user.app_metadata?.role !== role) {
+          await db.auth.signOut();
+          return showToast('⛔ Your account is not authorized for this partner role.');
+        }
+        const { data: staffProfile, error: profileError } = await db.from('staff_accounts')
+          .select('id,full_name,role,user_id,is_active')
+          .eq('role', role).eq('user_id', uid).eq('is_active', true).single();
+        if (profileError || !staffProfile) {
+          await db.auth.signOut();
+          return showToast('Partner profile is inactive or unavailable. Contact the Super Owner.');
+        }
+        activeStaff = { ...staffProfile, auth_user_id: authData.user.id };
+      }
+      currentCustomer = null;
+      localStorage.removeItem('zippixy_customer');
+      sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
+      closeStaffModal(); applyActiveView(); await fetchData();
+    } catch (error) {
+      console.error('Staff login failed:', error);
+      showToast('Unable to sign in right now. Please try again.');
+    } finally { setButtonBusy(loginBtn, false); }
+  }
+  function logoutStaff() {
+    activeStaff = null; sessionStorage.removeItem('zippixy_staff');
+    db.auth.signOut().catch(error => console.warn('Sign-out error:', error));
+    currentCustomer = null; localStorage.removeItem('zippixy_customer');
+    applyActiveView(); renderAll();
+  }
+
+  // ==================== IMAGE COMPRESSION ====================
+  function compressImage(file, maxW = 500) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error('Choose a JPG, PNG or WEBP image.'));
+      if (file.size > 8 * 1024 * 1024) return reject(new Error('Each image must be 8 MB or smaller.'));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read the selected image.'));
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('The selected image is invalid.'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return reject(new Error('Image processing is unavailable in this browser.'));
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleProductImages(fileList) {
+    const files = Array.from(fileList).slice(0, 6);
+    uploadedBase64Images = [];
+    try {
+      for (const f of files) uploadedBase64Images.push(await compressImage(f));
+    } catch (error) { uploadedBase64Images = []; showToast(error.message || 'Image upload failed'); return; }
+    document.getElementById('photoCountBadge').innerText = `${uploadedBase64Images.length}/6 Photos`;
+    document.getElementById('imagePreviewGrid').innerHTML = uploadedBase64Images.map(src => `<img src="${src}" class="w-full h-10 object-cover rounded-lg border" />`).join('');
+  }
+
+  async function handleTicketImages(fileList) {
+    const files = Array.from(fileList).slice(0, 4);
+    ticketProofImages = [];
+    try {
+      for (const f of files) ticketProofImages.push(await compressImage(f));
+    } catch (error) { ticketProofImages = []; showToast(error.message || 'Image upload failed'); return; }
+    document.getElementById('ticketImgPreview').innerHTML = ticketProofImages.map(src => `<img src="${src}" class="w-full h-14 object-cover rounded-lg border" />`).join('');
+  }
+
+  async function handlePodPhoto(fileList) {
+    if (!fileList || !fileList[0]) return;
+    try { podPhotoBase64 = await compressImage(fileList[0], 500); }
+    catch (error) { showToast(error.message || 'Photo upload failed'); return; }
+    const img = document.getElementById('podPreviewImg');
+    img.src = podPhotoBase64; img.classList.remove('hidden');
+  }
+
+  // ==================== CATALOG & CART ====================
+  function openGallery(prodId) {
+    const p = getCatalog().find(x => String(x.id) === String(prodId));
+    if (!p) return;
+    const fallback = getUniqueSvgFallback(p.name, p.category);
+    const imgs = (p.images && p.images.length) ? p.images : [fallback];
+    document.getElementById('galCatBadge').innerText = (p.category || 'EXPRESS').toUpperCase();
+    document.getElementById('galTitle').innerText = `${p.name} (${escapeHTML(p.unit || '1 pc')})`;
+    document.getElementById('galDesc').innerText = p.desc || '100% Authentic & Quality Checked • Delivered in 10 minutes.';
+    const mainImg = document.getElementById('galMainImg');
+    mainImg.onerror = () => { mainImg.src = fallback; };
+    mainImg.src = imgs[0];
+    document.getElementById('galPrice').innerText = `₹${p.price}`;
+    document.getElementById('galMrp').innerText = (p.mrp && p.mrp > p.price) ? `₹${p.mrp}` : '';
+    document.getElementById('galAddBtn').onclick = () => { changeQty(p.id, 1); closeGallery(); showToast('Added to Cart!'); };
+    document.getElementById('galThumbs').innerHTML = imgs.map(src => `<img src="${src}" onerror="this.src='${fallback}'" onclick="document.getElementById('galMainImg').src='${src}'" class="w-full h-11 object-cover rounded-lg border-2 border-slate-200 hover:border-emerald-600 cursor-pointer" />`).join('');
+    document.getElementById('galleryModal').classList.remove('hidden');
+  }
+  function closeGallery() { document.getElementById('galleryModal').classList.add('hidden'); }
+
+  function renderCategories() {
+    const cats = ['All', ...CATEGORY_META.map(c => c.name)];
+    document.getElementById('categoryBar').innerHTML = cats.map(c => `<button onclick="activeCategory='${c}';renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${activeCategory === c ? 'bg-slate-950 text-amber-400 border-slate-950 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'}">${c}</button>`).join('');
+
+    document.getElementById('visualCategoryGrid').innerHTML = CATEGORY_META.map(c => `
+      <div onclick="activeCategory='${c.name}';switchCustTab('home')" class="${c.bg} border p-5 rounded-2xl cursor-pointer shadow-sm space-y-2 hover:shadow-md transition">
+        ${c.svg}
+        <h3 class="font-extrabold text-sm text-slate-900">${c.name}</h3>
+        <p class="text-xs text-slate-600">${c.desc}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderProducts() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+
+    let filtered = getCatalog().filter(p => (activeCategory === 'All' || (p.category || '').toLowerCase().includes(activeCategory.toLowerCase())) && (p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)));
+
+    if (sortBy === 'price-asc') filtered.sort((a, b) => Number(a.price) - Number(b.price));
+    else if (sortBy === 'price-desc') filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    else if (sortBy === 'discount') {
+      filtered.sort((a, b) => {
+        const offA = a.mrp > a.price ? ((a.mrp - a.price) / a.mrp) : 0;
+        const offB = b.mrp > b.price ? ((b.mrp - b.price) / b.mrp) : 0;
+        return offB - offA;
+      });
+    }
+
+    document.getElementById('itemCounter').innerText = `${filtered.length} Items`;
+    document.getElementById('catalogHeading').innerText = activeCategory === 'All' ? '🔥 Top Deals in Electronics, Appliances & Groceries' : `⚡ ${activeCategory}`;
+
+    document.getElementById('productGrid').innerHTML = filtered.map(p => {
+      const qty = cart[p.id] ? cart[p.id].qty : 0;
+      const fallback = getUniqueSvgFallback(p.name, p.category);
+      const imgs = (p.images && p.images.length) ? p.images : [];
+      const thumb = safeImageURL(imgs[0], fallback);
+      const productIdArg = jsArg(p.id);
+      const off = (p.mrp && p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return `
+        <div class="border border-slate-200 hover:border-amber-400 rounded-2xl p-3 flex flex-col justify-between bg-white hover:shadow-md transition relative">
+          ${off > 0 ? `<span class="absolute top-2.5 left-2.5 z-10 bg-rose-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded">${off}% OFF</span>` : ''}
+          <span class="absolute top-2.5 right-2.5 z-10 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded">⚡10m</span>
+          <div onclick="openGallery(${productIdArg})" class="cursor-pointer">
+            <img src="${escapeHTML(thumb)}" onerror="this.onerror=null;this.src='${escapeHTML(fallback)}'" loading="lazy" decoding="async" alt="${escapeHTML(p.name)}" class="w-full h-28 sm:h-32 object-cover rounded-xl bg-slate-50 mb-2.5" />
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-bold">
+              <span class="truncate max-w-[70%]">${p.unit || '1 pc'}</span>
+              <span class="text-amber-500">★ ${p.rating || 4.8}</span>
+            </div>
+            <h3 class="font-bold text-xs sm:text-[13px] text-slate-900 leading-snug line-clamp-2 mt-0.5">${escapeHTML(p.name)}</h3>
+          </div>
+          <div class="flex justify-between items-center mt-3 pt-2 border-t border-slate-100">
+            <div>
+              <span class="font-extrabold text-sm sm:text-base text-slate-950">₹${p.price}</span>
+              ${p.mrp && p.mrp > p.price ? `<span class="text-[10px] text-slate-400 line-through ml-1">₹${p.mrp}</span>` : ''}
+            </div>
+            ${qty === 0
+              ? `<button onclick="changeQty(${productIdArg}, 1)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition">ADD</button>`
+              : `<div class="flex items-center bg-slate-950 text-amber-400 rounded-xl overflow-hidden text-xs font-extrabold"><button onclick="changeQty(${productIdArg}, -1)" class="px-2.5 py-1.5">-</button><span class="px-2 text-white">${qty}</span><button onclick="changeQty(${productIdArg}, 1)" class="px-2.5 py-1.5">+</button></div>`}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function changeQty(id, delta, refreshDrawer = false) {
+    const prod = getCatalog().find(p => String(p.id) === String(id));
+    if (!prod) return;
+    if (!cart[id]) cart[id] = { id: prod.id, name: prod.name, unit: prod.unit, price: prod.price, mrp: prod.mrp || prod.price, qty: 0 };
+    cart[id].qty += delta;
+    if (cart[id].qty <= 0) delete cart[id];
+    updateCartUI(); renderProducts();
+    if (refreshDrawer) {
+      if (Object.keys(cart).length === 0) closeCheckout();
+      else openCheckout();
+    }
+  }
+
+  function getBillDetails() {
+    const items = Object.values(cart);
+    const count = items.reduce((s, i) => s + i.qty, 0);
+    const itemTotal = items.reduce((s, i) => s + (Number(i.price) * i.qty), 0);
+    const mrpTotal = items.reduce((s, i) => s + (Number(i.mrp || i.price) * i.qty), 0);
+    const deliveryFee = itemTotal >= 199 || itemTotal === 0 ? 0 : 15;
+    const discount = appliedDiscount;
+    const subAfterPromo = Math.max(0, itemTotal + deliveryFee - discount);
+    const useWallet = document.getElementById('useWalletCheck')?.checked;
+    const availWallet = getCustomerWalletBalance();
+    const walletUsed = useWallet ? Math.min(availWallet, subAfterPromo) : 0;
+    const grandTotal = Math.max(0, subAfterPromo - walletUsed);
+    const totalSavings = Math.max(0, (mrpTotal - itemTotal) + discount + walletUsed + (deliveryFee === 0 && itemTotal > 0 ? 15 : 0));
+    return { items, count, itemTotal, deliveryFee, discount, walletUsed, totalSavings, grandTotal };
+  }
+
+  function updateCartUI() {
+    const { count, grandTotal, totalSavings } = getBillDetails();
+    const bar = document.getElementById('cartBar');
+    if (count > 0 && !activeStaff) {
+      bar.classList.remove('hidden');
+      document.getElementById('cartCount').innerText = count;
+      document.getElementById('cartTotal').innerText = grandTotal;
+      document.getElementById('cartSaveInline').innerText = totalSavings > 0 ? `Saved ₹${totalSavings}` : '10-Min Express';
+    } else bar.classList.add('hidden');
+  }
+
+  function openCheckout() {
+    document.getElementById('checkoutWalletAvail').innerText = getCustomerWalletBalance();
+    const { items, itemTotal, deliveryFee, discount, walletUsed, grandTotal } = getBillDetails();
+    const pct = Math.min(100, Math.round((itemTotal / 199) * 100));
+    document.getElementById('freeDelivBar').style.width = pct + '%';
+    document.getElementById('freeDelivBanner').innerText = itemTotal >= 199 ? '🎉 FREE Delivery Unlocked!' : `⚡ Add ₹${199 - itemTotal} more for FREE Delivery!`;
+    document.getElementById('checkoutItems').innerHTML = items.map(i => { const itemIdArg = jsArg(i.id); return `
+      <div class="flex justify-between items-center text-xs bg-slate-50 p-2.5 rounded-xl border gap-2">
+        <div class="flex-1"><p class="font-bold text-slate-900">${escapeHTML(i.name)}</p><p class="text-[10px] text-slate-500">${escapeHTML(i.unit)} • ₹${safeNumber(i.price)} each</p></div>
+        <div class="flex items-center bg-slate-950 text-amber-400 rounded-lg overflow-hidden text-xs font-extrabold">
+          <button onclick="changeQty(${itemIdArg}, -1, true)" class="px-2 py-1">-</button>
+          <span class="px-2 text-white">${safeNumber(i.qty)}</span>
+          <button onclick="changeQty(${itemIdArg}, 1, true)" class="px-2 py-1">+</button>
+        </div>
+        <span class="font-extrabold w-12 text-right">₹${safeNumber(i.price) * safeNumber(i.qty)}</span>
+      </div>`; }).join('');
+    document.getElementById('billItemTotal').innerText = '₹' + itemTotal;
+    document.getElementById('billDelivery').innerText = deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee;
+    document.getElementById('billDiscount').innerText = '-₹' + discount;
+    document.getElementById('billWalletUsed').innerText = '-₹' + walletUsed;
+    document.getElementById('billGrand').innerText = '₹' + grandTotal;
+    document.getElementById('checkoutModal').classList.remove('hidden');
+  }
+  function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
+
+  function quickPromo(code) { document.getElementById('promoInput').value = code; applyPromo(); }
+  function applyPromo() {
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const { itemTotal } = getBillDetails();
+    if (code === 'ZIPP50' && itemTotal >= 149) { appliedDiscount = 50; showToast('🎉 ZIPP50 Applied! ₹50 OFF'); }
+    else if (code === 'FIRST100' && itemTotal >= 399) { appliedDiscount = 100; showToast('🎉 FIRST100 Applied! ₹100 OFF'); }
+    else if (code === 'HOME200' && itemTotal >= 799) { appliedDiscount = 200; showToast('🎉 HOME200 Applied! ₹200 OFF'); }
+    else return showToast('❌ Check minimum order amount');
+    openCheckout(); updateCartUI();
+  }
+
+  // ==================== VERIFIED DYNAMIC UPI QR & ORDER PLACEMENT ====================
+  function initiateOrder() {
+    const mode = document.getElementById('payMode').value;
+    const { grandTotal } = getBillDetails();
+    if (grandTotal === 0) {
+      return placeOrderFinal('WALLET PAID');
+    }
+    if (mode === 'UPI') {
+      const upiDeepLink = `upi://pay?pa=${MERCHANT_UPI_ID}&pn=${encodeURIComponent(MERCHANT_UPI_NAME)}&am=${grandTotal}&cu=INR`;
+      document.getElementById('upiAmountText').innerText = '₹' + grandTotal;
+      document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiDeepLink)}`;
+      document.getElementById('upiModal').classList.remove('hidden');
+    } else {
+      placeOrderFinal('COD');
+    }
+  }
+
+  function confirmDynamicUpiPayment() {
+    const utr = document.getElementById('upiRefInput').value.trim();
+    if (!/^[a-z0-9]{8,35}$/i.test(utr)) {
+      return showToast('Enter the UPI reference ID shown by your payment app (8–35 letters or numbers).');
+    }
+    document.getElementById('upiRefInput').value = '';
+    placeOrderFinal(`UPI • UTR:${utr}`);
+  }
+
+  async function placeOrderFinal(payTag) {
+    if (isPlacingOrder) return showToast('Your order is already being submitted.');
+    if (!currentCustomer) return showToast('Please log in before placing an order.');
+    const { items, itemTotal, deliveryFee, walletUsed, grandTotal } = getBillDetails();
+    if (!items.length) return showToast('Your cart is empty.');
+    if (!document.getElementById('custAddress').value.trim()) return showToast('Please add a delivery address.');
+    isPlacingOrder = true;
+    const orderButtons = Array.from(document.querySelectorAll('[onclick="initiateOrder()"]'));
+    orderButtons.forEach(button => { button.disabled = true; button.setAttribute('aria-busy', 'true'); });
+    try {
+    document.getElementById('upiModal').classList.add('hidden');
+
+    let walletBeforeOrder = null;
+    if (walletUsed > 0) {
+      walletBeforeOrder = getCustomerWalletBalance();
+      const walletUpdated = await setCustomerWalletBalance(currentCustomer.email, walletBeforeOrder - walletUsed);
+      if (!walletUpdated) { showToast('Wallet could not be updated. Order was not placed.'); return; }
+    }
+
+    const orderCode = 'ZP-' + Math.floor(1000 + Math.random() * 9000);
+    const otpCode = String(Math.floor(1000 + Math.random() * 9000));
+    const newOrder = {
+      order_code: orderCode,
+      customer_name: `${currentCustomer.full_name} (${currentCustomer.phone}) [${payTag}]`,
+      customer_email: currentCustomer.email,
+      shop_id: SHOP_ID, items, item_total: itemTotal, delivery_fee: deliveryFee, grand_total: grandTotal,
+      status: 'placed',
+      payment_method: String(payTag).startsWith('UPI') ? 'upi' : (payTag === 'COD' ? 'cod' : 'wallet'),
+      payment_status: String(payTag).startsWith('UPI') || payTag === 'COD' ? 'pending' : 'paid',
+      delivery_otp: otpCode,
+      delivery_address: document.getElementById('custAddress').value,
+      delivery_lat: selectedLat, delivery_lng: selectedLng
+    };
+    const { data, error } = await db.from('orders').insert([newOrder]).select().single();
+    if (error) {
+      if (walletUsed > 0 && walletBeforeOrder !== null) await setCustomerWalletBalance(currentCustomer.email, walletBeforeOrder);
+      showToast('Order could not be saved: ' + error.message); return;
+    }
+    cart = {}; appliedDiscount = 0;
+    if (document.getElementById('useWalletCheck')) document.getElementById('useWalletCheck').checked = false;
+    closeCheckout(); updateCartUI(); renderProducts();
+    etaCountdownSecs = 599;
+    await fetchData();
+
+    if (data) {
+      document.getElementById('succOrderCode').innerText = data.order_code;
+      document.getElementById('succOtpCode').innerText = data.delivery_otp;
+      document.getElementById('succPayBadge').innerText = getPaymentBadgeText(data);
+      document.getElementById('succPdfBtn').onclick = () => downloadInvoicePDF(data.id);
+      document.getElementById('orderSuccessModal').classList.remove('hidden');
+    }
+    } catch (error) {
+      console.error('Order submission failed:', error);
+      showToast('Something went wrong while placing your order. Please check Orders before retrying.');
+    } finally {
+      isPlacingOrder = false;
+      orderButtons.forEach(button => { button.disabled = false; button.removeAttribute('aria-busy'); });
+    }
+  }
+
+  // ==================== DELIVERED-ONLY REFUND & WALLET CREDIT ====================
+  function openHelpModal(prefillOrderCode = '') {
+    const deliveredOrders = currentCustomer
+      ? orders.filter(o => o.customer_email === currentCustomer.email && o.status === 'delivered')
+      : [];
+
+    const noticeEl = document.getElementById('noDeliveredOrdersNotice');
+    const formEl = document.getElementById('deliveredRefundForm');
+    const selectEl = document.getElementById('tOrderSelect');
+
+    if (deliveredOrders.length === 0) {
+      noticeEl.classList.remove('hidden');
+      formEl.classList.add('hidden');
+    } else {
+      noticeEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      selectEl.innerHTML = deliveredOrders.map(o => `<option value="${o.order_code}" data-amt="${o.grand_total}">${o.order_code} — ₹${o.grand_total} (Delivered)</option>`).join('');
+      if (prefillOrderCode) selectEl.value = prefillOrderCode;
+      autoFillRefundAmount();
+    }
+    document.getElementById('helpModal').classList.remove('hidden');
+  }
+
+  function autoFillRefundAmount() {
+    const sel = document.getElementById('tOrderSelect');
+    const opt = sel.options[sel.selectedIndex];
+    if (opt && opt.dataset.amt) document.getElementById('tRefundAmt').value = opt.dataset.amt;
+  }
+
+  function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
+
+  async function submitSupportTicket() {
+    if (!currentCustomer) return;
+    const order_code = document.getElementById('tOrderSelect').value;
+    const issue_type = document.getElementById('tIssueType').value;
+    const refund_amount = Number(document.getElementById('tRefundAmt').value) || 0;
+    const description = document.getElementById('tDesc').value.trim();
+
+    if (!order_code || !description) return showToast('Select delivered order & describe issue');
+    if (ticketProofImages.length === 0) return showToast('📸 Upload photo proof');
+
+    const { error } = await db.from('support_tickets').insert([{
+      ticket_code: 'TKT-' + Math.floor(1000 + Math.random() * 9000),
+      order_code, customer_email: currentCustomer.email, customer_name: currentCustomer.full_name,
+      issue_type, description, proof_images: ticketProofImages, refund_amount, status: 'open'
+    }]);
+    if (error) return showToast('Error: ' + error.message);
+
+    document.getElementById('tDesc').value = '';
+    ticketProofImages = []; document.getElementById('ticketImgPreview').innerHTML = '';
+    closeHelpModal(); showToast('🎫 Wallet Refund Claim Submitted!'); fetchData();
+  }
+
+  async function resolveTicket(id, status) {
+    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can resolve refund claims.');
+    if (!['refunded', 'rejected'].includes(status)) return showToast('Invalid ticket status.');
+    const tkt = tickets.find(x => String(x.id) === String(id));
+    if (!tkt || tkt.status !== 'open') return showToast('This refund ticket is already resolved or unavailable.');
+
+    // Compare-and-set prevents a double click from crediting the same ticket twice.
+    const { data: updated, error } = await db.from('support_tickets')
+      .update({ status }).eq('id', id).eq('status', 'open').select('id').maybeSingle();
+    if (error) return showToast('Ticket update failed: ' + error.message);
+    if (!updated) return showToast('Ticket was already processed by another session.');
+
+    if (status === 'refunded' && tkt.customer_email) {
+      const prev = safeNumber(allUsers.find(user => user.email === tkt.customer_email)?.wallet_balance, safeNumber(localStorage.getItem('zippixy_wallet_' + tkt.customer_email), 0));
+      const credited = await setCustomerWalletBalance(tkt.customer_email, prev + safeNumber(tkt.refund_amount));
+      if (!credited) {
+        await db.from('support_tickets').update({ status: 'open' }).eq('id', id).eq('status', 'refunded');
+        return showToast('Wallet credit failed. The ticket was reopened; try again after checking the wallet.');
+      }
+      showToast(`✅ ₹${tkt.refund_amount} credited to ${tkt.customer_email}'s Zippixy Wallet!`);
+    } else {
+      showToast(`Ticket ${status.toUpperCase()}`);
+    }
+    await fetchData();
+  }
+
+  async function adminAdjustUserWallet(email) {
+    const curr = safeNumber(allUsers.find(user => user.email === email)?.wallet_balance, safeNumber(localStorage.getItem('zippixy_wallet_' + email), 0));
+    const val = prompt(`Current Zippixy Wallet for ${email}: ₹${curr}\nEnter new Wallet Balance (₹):`, curr);
+    if (val === null || isNaN(Number(val)) || Number(val) < 0) return;
+    await setCustomerWalletBalance(email, Number(val));
+    showToast(`💰 Updated ${email} Wallet to ₹${val}`);
+    fetchData();
+  }
+
+  async function toggleBlockUser(id, currentState) { await db.from('users').update({ is_blocked: !currentState }).eq('id', id); showToast(!currentState ? '🚫 User Blocked!' : '✅ User Unblocked'); fetchData(); }
+
+  // ==================== SHOPKEEPER, PICKER, RIDER & SUPER OWNER CONTROLS ====================
+  async function addProduct() {
+    const name = document.getElementById('newProdName').value.trim();
+    const category = document.getElementById('newProdCat').value;
+    const unit = document.getElementById('newProdUnit').value.trim() || '1 pc';
+    const price = Number(document.getElementById('newProdPrice').value);
+    const mrp = Number(document.getElementById('newProdMrp').value) || price + 10;
+    const barcode = document.getElementById('newProdBarcode').value.trim() || '890123456';
+    if (!name || !Number.isFinite(price) || price <= 0) return showToast('Enter a valid product name and price greater than ₹0.');
+    if (!Number.isFinite(mrp) || mrp < price) return showToast('MRP must be a valid amount equal to or greater than the selling price.');
+
+    await db.from('products').insert([{ shop_id: SHOP_ID, name, category, unit, price, mrp, barcode, stock: 25, images: uploadedBase64Images }]);
+    ['newProdName', 'newProdUnit', 'newProdPrice', 'newProdMrp', 'newProdBarcode'].forEach(id => document.getElementById(id).value = '');
+    uploadedBase64Images = []; document.getElementById('imagePreviewGrid').innerHTML = ''; document.getElementById('photoCountBadge').innerText = '0/6 Photos';
+    showToast('✅ Product Published!'); fetchData();
+  }
+
+  async function toggleDbProductStock(id, currentStock) {
+    const nextStock = (currentStock === undefined || currentStock > 0) ? 0 : 25;
+    await db.from('products').update({ stock: nextStock }).eq('id', id);
+    showToast(nextStock > 0 ? '✅ Marked In-Stock' : '⚠️ Marked Out-of-Stock');
+    fetchData();
+  }
+
+  async function editDbProductPrice(id, oldPrice) {
+    const val = prompt('Enter new Selling Price (₹):', oldPrice);
+    if (!val || isNaN(Number(val)) || Number(val) <= 0) return;
+    await db.from('products').update({ price: Number(val) }).eq('id', id);
+    showToast(`✅ Price updated to ₹${val}`);
+    fetchData();
+  }
+
+  async function deleteDbProduct(id, name) {
+    if (!confirm(`Delete "${name}" permanently?`)) return;
+    await db.from('products').delete().eq('id', id);
+    showToast('🗑️ Product Deleted');
+    fetchData();
+  }
+
+  async function updateOrderStatus(id, nextStatus) {
+    await db.from('orders').update({ status: nextStatus }).eq('id', id);
+    showToast(`✅ Stage: ${getStageMeta(nextStatus).label}`);
+    fetchData();
+  }
+
+  function openPodModal(orderId, otp) {
+    activePodOrder = { id: orderId, otp: String(otp) }; podPhotoBase64 = "";
+    document.getElementById('podPreviewImg').classList.add('hidden');
+    document.getElementById('podOtpInput').value = '';
+    document.getElementById('podModal').classList.remove('hidden');
+  }
+  function closePodModal() { document.getElementById('podModal').classList.add('hidden'); }
+
+  async function confirmRiderDelivery() {
+    if (!activePodOrder) return;
+    if (!podPhotoBase64) return showToast('📷 Capture doorstep photo first!');
+    if (document.getElementById('podOtpInput').value.trim() !== activePodOrder.otp) return showToast('❌ Wrong Customer OTP!');
+    await db.from('orders').update({ status: 'delivered', delivery_photo: podPhotoBase64 }).eq('id', activePodOrder.id);
+    closePodModal(); showToast('🎉 Order Delivered & Verified!'); fetchData();
+  }
+
+  async function updatePaymentStatus(orderId, nextStatus) {
+    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can verify payments.');
+    if (!['pending', 'paid', 'failed'].includes(nextStatus)) return showToast('Invalid payment status.');
+    if (nextStatus === 'paid' && !confirm('Confirm that you checked the actual bank / UPI statement and the received amount matches this order?')) return;
+    const { error } = await db.from('orders').update({ payment_status: nextStatus }).eq('id', orderId);
+    if (error) return showToast('Payment status update failed: ' + error.message);
+    showToast(nextStatus === 'paid' ? '✅ UPI payment marked as verified.' : `Payment status: ${nextStatus}`);
+    await fetchData();
+  }
+
+  function toggleShopStatus() {
+    shopOnline = !shopOnline;
+    const btn = document.getElementById('shopToggleBtn');
+    btn.innerText = shopOnline ? '● STORE ONLINE' : '● STORE OFFLINE';
+    btn.className = shopOnline ? 'bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow' : 'bg-red-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow';
+  }
+
+  function openRiderModal() { document.getElementById('riderModal').classList.remove('hidden'); }
+  function closeRiderModal() { document.getElementById('riderModal').classList.add('hidden'); }
+
+  async function submitRiderForm() {
+    const app = {
+      full_name: document.getElementById('rName').value.trim(),
+      phone: document.getElementById('rPhone').value.trim(),
+      vehicle_type: document.getElementById('rVehicle').value,
+      license_number: 'Verified',
+      id_number: document.getElementById('rIdNum').value.trim(),
+      status: 'pending'
+    };
+    if (!app.full_name || !/^\d{10}$/.test(app.phone) || !app.id_number) return showToast('Enter name, a valid 10-digit phone number and Govt ID.');
+    await db.from('rider_applications').insert([app]);
+    closeRiderModal(); showToast('✅ Rider Application Submitted!'); fetchData();
+  }
+
+  async function updateRiderApp(id, status) { await db.from('rider_applications').update({ status }).eq('id', id); fetchData(); }
+
+  async function createStaffAccount() {
+    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can create staff accounts.');
+    const full_name = document.getElementById('staffNewName').value.trim();
+    const role = document.getElementById('staffNewRole').value;
+    const user_id = document.getElementById('staffNewId').value.trim().toLowerCase();
+    const password = document.getElementById('staffNewPass').value;
+    if (!full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user_id) || password.length < 12) {
+      return showToast('Enter a name, valid email and a password with at least 12 characters.');
+    }
+    if (!['shopkeeper', 'picker', 'rider'].includes(role)) return showToast('Invalid staff role.');
+
+    const button = document.querySelector('button[onclick="createStaffAccount()"]');
+    setButtonBusy(button, true, 'Creating secure account…');
+    try {
+      const { data, error } = await db.functions.invoke('staff-create', {
+        body: { full_name, role, email: user_id, password }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.message || 'Staff account could not be created.');
+      ['staffNewName', 'staffNewId', 'staffNewPass'].forEach(id => document.getElementById(id).value = '');
+      showToast('✅ Staff account created securely. Share the login details privately.');
+      await fetchData();
+    } catch (error) {
+      console.error('Staff account provisioning failed:', error);
+      showToast(error.message || 'Staff account provisioning failed. Deploy the staff-create Edge Function first.');
+    } finally { setButtonBusy(button, false); }
+  }
+
+  // ==================== CHARTS ====================
+  function renderAdminCharts() {
+    if (!activeStaff || activeStaff.role !== 'admin') return;
+    const stageCounts = ORDER_STAGES.map(st => orders.filter(o => o.status === st.key).length);
+    if (barChartInst) barChartInst.destroy();
+    barChartInst = new Chart(document.getElementById('ordersBarChart'), {
+      type: 'bar',
+      data: { labels: ['Placed', 'Accepted', 'Packing', 'Assigning', 'On Way', 'Delivered'], datasets: [{ label: 'Orders', data: stageCounts, backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#ec4899', '#10b981'], borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    const catMap = {};
+    getCatalog().forEach(p => { const c = p.category || 'General'; catMap[c] = (catMap[c] || 0) + 1; });
+    if (pieChartInst) pieChartInst.destroy();
+    pieChartInst = new Chart(document.getElementById('categoryPieChart'), {
+      type: 'doughnut',
+      data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f43f5e', '#8b5cf6'] }] },
+      options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
+    });
+
+    if (slaChartInst) slaChartInst.destroy();
+    slaChartInst = new Chart(document.getElementById('slaLineChart'), {
+      type: 'line',
+      data: { labels: ['9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], datasets: [{ label: 'Avg Delivery (Mins)', data: [9.1, 8.7, 9.3, 8.9, 8.5], borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.12)', fill: true, tension: 0.4 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { min: 5, max: 12 } } }
+    });
+  }
+
+  function renderAll() {
+    renderCategories(); renderProducts();
+
+    const wBal = getCustomerWalletBalance();
+    document.getElementById('headerWalletAmt').innerText = wBal;
+    document.getElementById('walletBalanceBig').innerText = wBal;
+
+    // Active Live Order 6-Stage Banner
+    const active = currentCustomer ? orders.find(o => o.customer_email === currentCustomer.email && o.status !== 'delivered' && o.status !== 'cancelled') : null;
+    const banner = document.getElementById('activeOrderBanner');
+    if (active) {
+      banner.classList.remove('hidden');
+      const stMeta = getStageMeta(active.status);
+      document.getElementById('trackCode').innerText = active.order_code;
+      document.getElementById('trackPayBadge').innerText = getPaymentBadgeText(active);
+      document.getElementById('trackStatus').innerText = stMeta.label;
+      document.getElementById('trackOtp').innerText = active.delivery_otp;
+      document.getElementById('trackInvoiceBtn').onclick = () => downloadInvoicePDF(active.id);
+      const msgs = {
+        placed: '⏳ Stage 1/6: Order Placed • Confirming with Dark Store',
+        accepted: '✅ Stage 2/6: Order Accepted by Store Partner',
+        packing: '📦 Stage 3/6: Dark Store Picker Packing Your Items',
+        assigning_rider: '🛵 Stage 4/6: Assigning Nearest Delivery Rider',
+        out_for_delivery: '🚀 Stage 5/6: Rider Out for Delivery — Follow Street Route Below!'
+      };
+      document.getElementById('liveRiderStatusText').innerText = msgs[active.status] || stMeta.label;
+      [1, 2, 3, 4, 5, 6].forEach(n => document.getElementById('st-bar-' + n).className = `h-2 rounded-full ${n <= stMeta.step ? 'bg-emerald-600' : 'bg-slate-200'}`);
+    } else banner.classList.add('hidden');
+
+    // Full Profile Section Population
+    if (currentCustomer) {
+      document.getElementById('profAvatar').innerText = (currentCustomer.full_name || 'Z')[0].toUpperCase();
+      document.getElementById('profFullName').innerText = currentCustomer.full_name || 'Zippixy Member';
+      document.getElementById('profEmail').innerText = currentCustomer.email || '-';
+      document.getElementById('profPhone').innerText = currentCustomer.phone || '-';
+      document.getElementById('myReferralCodeBox').innerText = 'ZIPP-' + (currentCustomer.full_name || 'USER').slice(0, 4).toUpperCase() + '50';
+
+      const addrs = getSavedAddresses();
+      document.getElementById('savedAddressesList').innerHTML = addrs.map((a, idx) => { const addressArg = jsArg(a); return `
+        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border">
+          <span class="truncate pr-2"><strong>#${idx + 1}:</strong> ${escapeHTML(a)}</span>
+          <button onclick="document.getElementById('custAddress').value=${addressArg};switchCustTab('home');showToast('📍 Delivery address selected!')" class="text-emerald-700 font-extrabold whitespace-nowrap">Deliver Here →</button>
+        </div>
+      `; }).join('');
+    }
+
+    const myTickets = currentCustomer ? tickets.filter(t => t.customer_email === currentCustomer.email) : [];
+    document.getElementById('custTicketsMiniList').innerHTML = myTickets.map(t => `
+      <div class="bg-slate-50 border p-3 rounded-xl flex justify-between items-center text-xs">
+        <div>
+          <p class="font-extrabold text-slate-900">🎫 ${t.ticket_code} • Delivered Order ${t.order_code}</p>
+          <p class="text-[11px] text-slate-500">${t.issue_type} • Wallet Claim: ₹${t.refund_amount}</p>
+        </div>
+        <span class="uppercase font-extrabold px-2.5 py-1 rounded-full text-[10px] ${t.status === 'refunded' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.status}</span>
+      </div>
+    `).join('');
+
+    const myOrders = currentCustomer ? orders.filter(o => o.customer_email === currentCustomer.email) : [];
+    document.getElementById('orderHistoryCount').innerText = `${myOrders.length} orders`;
+    document.getElementById('custOrdersList').innerHTML = myOrders.map(o => {
+      const stMeta = getStageMeta(o.status);
+      const isDelivered = o.status === 'delivered';
+      return `
+        <div class="border rounded-2xl p-4 bg-white shadow-sm space-y-2.5 text-xs">
+          <div class="flex flex-wrap justify-between items-center gap-1 font-extrabold">
+            <span class="text-sm">${o.order_code} • ₹${o.grand_total}</span>
+            <span class="uppercase px-2.5 py-0.5 rounded-full text-[10px] ${isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${stMeta.label}</span>
+          </div>
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="font-bold text-slate-600">${getPaymentBadgeText(o)}</span>
+            <span class="bg-slate-950 text-amber-400 font-extrabold px-2.5 py-0.5 rounded">OTP: ${o.delivery_otp}</span>
+          </div>
+          <p class="text-slate-600">${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</p>
+          <p class="text-[11px] text-slate-400">📍 ${o.delivery_address}</p>
+          ${o.delivery_photo ? `<img src="${o.delivery_photo}" class="w-full h-32 object-cover rounded-xl border" />` : ''}
+          <div class="grid ${isDelivered ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1">
+            <button onclick="downloadInvoicePDF('${o.id}')" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 rounded-xl">📄 Download PDF Bill</button>
+            ${isDelivered ? `<button onclick="openHelpModal('${o.order_code}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2 rounded-xl">🎧 Claim Wallet Refund</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') || '<p class="text-xs text-slate-400 text-center py-8 col-span-2">No orders yet. Shop from the store!</p>';
+
+    // Shopkeeper Orders (6-Stage Progression)
+    const totalSales = orders.reduce((s, o) => s + Number(o.grand_total || 0), 0);
+    document.getElementById('shopNetPayout').innerText = '₹' + Math.round(totalSales * 0.9);
+    document.getElementById('shopPlatformFee').innerText = '₹' + Math.round(totalSales * 0.1);
+    document.getElementById('shopCatalogCount').innerText = getCatalog().length;
+    document.getElementById('shopPendingCount').innerText = orders.filter(o => o.status === 'placed').length;
+
+    document.getElementById('shopOrdersList').innerHTML = orders.map(o => {
+      const stMeta = getStageMeta(o.status);
+      return `
+        <div class="border p-3.5 rounded-2xl bg-white shadow-sm space-y-2 text-xs">
+          <div class="flex justify-between font-extrabold"><span>${o.order_code} • ₹${o.grand_total} (${getPaymentBadgeText(o)})</span><span class="text-emerald-700 uppercase">${stMeta.label}</span></div>
+          <p class="text-slate-600">${(o.items || []).map(i => `${i.name} (×${i.qty})`).join(', ')}</p>
+          ${stMeta.nextKey && stMeta.nextKey !== 'delivered' ? `<button onclick="updateOrderStatus('${o.id}', '${stMeta.nextKey}')" class="w-full bg-emerald-600 text-white font-extrabold py-2 rounded-xl">${stMeta.nextLabel}</button>` : ''}
+        </div>
+      `;
+    }).join('') || '<p class="text-xs text-slate-400">No store orders yet.</p>';
+
+    const invFilter = (document.getElementById('shopInvSearch')?.value || '').toLowerCase();
+    const filteredDbProds = dbProducts.filter(p => p.name.toLowerCase().includes(invFilter));
+    document.getElementById('shopInventoryList').innerHTML = filteredDbProds.map(p => {
+      const inStock = p.stock === undefined || p.stock > 0;
+      return `
+        <div class="border rounded-xl p-3 bg-slate-50 flex flex-col justify-between gap-2 text-xs">
+          <div class="flex justify-between items-start gap-2">
+            <div><p class="font-extrabold text-slate-900">${p.name}</p><p class="text-[11px] text-slate-500">${p.category} • <strong>₹${p.price}</strong></p></div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${inStock ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${inStock ? 'IN STOCK' : 'OUT'}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button onclick="editDbProductPrice('${p.id}', ${p.price})" class="bg-white border font-bold py-1.5 rounded-lg">✏️ Price</button>
+            <button onclick="toggleDbProductStock('${p.id}', ${p.stock})" class="bg-amber-100 text-amber-950 font-bold py-1.5 rounded-lg">${inStock ? '⏸ Hide' : '▶ Show'}</button>
+            <button onclick="deleteDbProduct('${p.id}', '${p.name.replace(/'/g, '')}')" class="bg-red-600 text-white font-bold py-1.5 rounded-lg">🗑️ Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('') || '<p class="text-xs text-slate-400 col-span-3">Custom added products appear here with Edit Price, Stock Toggle & Delete buttons.</p>';
+
+    // Picker
+    document.getElementById('pickerOrdersList').innerHTML = orders.filter(o => o.status === 'accepted' || o.status === 'packing').map(o => {
+      const stMeta = getStageMeta(o.status);
+      return `
+        <div class="border-2 border-amber-400 p-4 rounded-2xl bg-amber-50/40 space-y-2.5 text-xs">
+          <div class="flex justify-between font-extrabold"><span>${o.order_code} — ${stMeta.label}</span><span class="text-amber-800">${(o.items || []).length} SKUs</span></div>
+          <div class="space-y-1.5 bg-white p-3 rounded-xl border">${(o.items || []).map(i => `<label class="flex items-center justify-between cursor-pointer"><span><input type="checkbox" class="mr-2 accent-emerald-600"><strong>${i.name}</strong> (${i.unit})</span><span class="font-extrabold text-emerald-700">×${i.qty}</span></label>`).join('')}</div>
+          <button onclick="updateOrderStatus('${o.id}', '${stMeta.nextKey}')" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl">${stMeta.nextLabel}</button>
+        </div>
+      `;
+    }).join('') || '<p class="text-xs text-slate-400 text-center py-8 col-span-2">No orders in Packing queue.</p>';
+
+    // Rider
+    document.getElementById('riderEarnings').innerText = 'Earned: ₹' + (orders.filter(o => o.status === 'delivered').length * 25);
+    document.getElementById('riderOrdersList').innerHTML = orders.filter(o => o.status === 'assigning_rider' || o.status === 'out_for_delivery').map(o => `
+      <div class="border-2 border-blue-400 p-4 rounded-2xl bg-blue-50/30 space-y-2.5 text-xs">
+        <div class="flex justify-between font-extrabold"><span>${o.order_code} • ${getPaymentBadgeText(o)}</span><span class="uppercase text-blue-700">${getStageMeta(o.status).label}</span></div>
+        <p class="text-slate-700 font-semibold">📍 ${o.delivery_address}</p>
+        <div class="flex gap-2">
+          <a href="https://www.google.com/maps/dir/?api=1&origin=${HUB_LAT},${HUB_LNG}&destination=${o.delivery_lat || 23.3775},${o.delivery_lng || 85.3240}&travelmode=two-wheeler" target="_blank" rel="noopener noreferrer" class="bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl">🛣️ Street Route</a>
+          ${o.status === 'assigning_rider'
+            ? `<button onclick="updateOrderStatus('${o.id}', 'out_for_delivery')" class="flex-1 bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">🚀 Accept & Out for Delivery</button>`
+            : `<button onclick="openPodModal('${o.id}', '${o.delivery_otp}')" class="flex-1 bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl">📸 POD Photo & Complete Delivery</button>`}
+        </div>
+      </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-8 col-span-2">No active deliveries right now.</p>';
+
+    // Super Owner Master Control
+    document.getElementById('adminRevenue').innerText = '₹' + totalSales;
+    document.getElementById('adminCommission').innerText = '₹' + Math.round(totalSales * 0.1);
+    document.getElementById('adminOrderCount').innerText = orders.length;
+    document.getElementById('adminSkuCount').innerText = getCatalog().length;
+    document.getElementById('adminTicketCount').innerText = tickets.length;
+    document.getElementById('adminUserCount').innerText = allUsers.length;
+
+    document.getElementById('adminAllOrders').innerHTML = orders.map(o => `
+      <div class="border p-3.5 rounded-2xl bg-slate-50 text-xs space-y-2">
+        <div class="flex justify-between items-center">
+          <strong>${o.order_code} • ₹${o.grand_total}</strong>
+          <span class="bg-slate-950 text-amber-400 font-extrabold px-2 py-0.5 rounded text-[10px]">OTP: ${o.delivery_otp}</span>
+        </div>
+        <p class="text-[11px] font-bold text-emerald-800">${getPaymentBadgeText(o)}</p>
+        <p class="text-[11px] text-slate-600">${o.customer_name}</p>
+        <div>
+          <label class="text-[10px] font-extrabold text-slate-500 uppercase">Change 6-Stage Order Status:</label>
+          <select onchange="updateOrderStatus('${o.id}', this.value)" class="w-full mt-1 border rounded-xl px-2.5 py-1.5 text-xs font-extrabold bg-white">
+            ${ORDER_STAGES.map(st => `<option value="${st.key}" ${o.status === st.key ? 'selected' : ''}>${st.step}. ${st.label}</option>`).join('')}
+          </select>
+        </div>
+        ${o.delivery_photo ? `<img src="${o.delivery_photo}" class="w-full h-24 object-cover rounded-lg border" />` : ''}
+        ${o.payment_method === 'upi' && o.payment_status !== 'paid' ? `<button onclick="updatePaymentStatus('${o.id}', 'paid')" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">✓ Verify UPI Receipt & Mark Paid</button>` : ''}
+        <button onclick="downloadInvoicePDF('${o.id}')" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">📄 Download PDF Tax Invoice</button>
+      </div>`).join('') || '<p class="text-xs text-slate-400">No orders placed yet.</p>';
+
+    document.getElementById('adminTicketsList').innerHTML = tickets.map(t => `
+      <div class="bg-white border p-3 rounded-xl text-xs space-y-2">
+        <div class="flex justify-between font-extrabold"><span>${t.ticket_code} • ${t.order_code} (₹${t.refund_amount})</span><span class="uppercase text-amber-700">${t.status}</span></div>
+        <p class="text-slate-600">${t.issue_type}: ${t.description}</p>
+        <div class="grid grid-cols-4 gap-1">${(t.proof_images || []).map(src => `<img src="${src}" class="w-full h-12 object-cover rounded border" />`).join('')}</div>
+        ${t.status === 'open' ? `<div class="flex gap-2"><button onclick="resolveTicket('${t.id}', 'refunded')" class="flex-1 bg-emerald-600 text-white font-bold py-1.5 rounded-lg">✓ Credit ₹${t.refund_amount} to Wallet</button><button onclick="resolveTicket('${t.id}', 'rejected')" class="bg-red-500 text-white font-bold px-3 py-1.5 rounded-lg">✕ Reject</button></div>` : ''}
+      </div>
+    `).join('') || '<p class="text-xs text-slate-500">No refund claims.</p>';
+
+    document.getElementById('adminUsersList').innerHTML = allUsers.map(u => {
+      const uWal = Number(localStorage.getItem('zippixy_wallet_' + u.email) || u.wallet_balance || 0);
+      return `
+        <div class="flex flex-wrap justify-between items-center gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border">
+          <div class="truncate">
+            <p class="font-extrabold text-slate-900">${u.full_name || 'User'} <span class="text-emerald-700">(Wallet: ₹${uWal})</span></p>
+            <p class="text-[11px] text-slate-500">${u.email}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="adminAdjustUserWallet('${u.email}')" class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg">💰 Wallet</button>
+            <button onclick="toggleBlockUser('${u.id}', ${!!u.is_blocked})" class="${u.is_blocked ? 'bg-emerald-600' : 'bg-red-600'} text-white font-bold px-2.5 py-1 rounded-lg">${u.is_blocked ? 'Unblock' : 'Block'}</button>
+          </div>
+        </div>
+      `;
+    }).join('') || '<p class="text-xs text-slate-400">No registered customers yet.</p>';
+
+    document.getElementById('staffAccountsList').innerHTML = staffList.map(s => `<div class="bg-slate-800 px-3 py-2 rounded-xl text-xs"><strong class="text-emerald-400">[${escapeHTML(String(s.role || '').toUpperCase())}]</strong> ${escapeHTML(s.user_id)} <span class="text-slate-400">• Password is never displayed</span></div>`).join('');
+
+    document.getElementById('adminRiderApps').innerHTML = riderApps.map(a => `<div class="border p-3 rounded-2xl flex justify-between items-center text-xs bg-slate-50"><div><p class="font-extrabold">${a.full_name} (${a.vehicle_type})</p><p class="text-[11px] text-slate-500">📞 ${a.phone} | Govt ID: ${a.id_number}</p></div>${a.status === 'pending' ? `<div class="flex gap-1.5"><button onclick="updateRiderApp('${a.id}', 'approved')" class="bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold">✓</button><button onclick="updateRiderApp('${a.id}', 'rejected')" class="bg-red-500 text-white px-3 py-1 rounded-lg font-bold">✕</button></div>` : `<span class="font-extrabold uppercase text-emerald-700">${a.status}</span>`}</div>`).join('') || '<p class="text-xs text-slate-400">No rider applications.</p>';
+
+    renderAdminCharts();
+  }
+
+  async function fetchData() {
+    if (isFetchingData || !navigator.onLine) return;
+    isFetchingData = true;
+    try {
+      const isAdmin = activeStaff?.role === 'admin';
+      const customerEmail = currentCustomer?.email || '__no_authenticated_customer__';
+      const orderQuery = db.from('orders').select('*').order('created_at', { ascending: false });
+      const ticketQuery = db.from('support_tickets').select('*').order('created_at', { ascending: false });
+      const userQuery = db.from('users').select('id,email,full_name,phone,role,is_blocked,wallet_balance,created_at').order('created_at', { ascending: false });
+      const [pRes, oRes, rRes, sRes, tRes, uRes] = await Promise.all([
+        db.from('products').select('*').order('created_at', { ascending: false }),
+        activeStaff ? orderQuery : orderQuery.eq('customer_email', customerEmail),
+        isAdmin ? db.from('rider_applications').select('*').order('created_at', { ascending: false }) : db.from('rider_applications').select('*').limit(0),
+        isAdmin ? db.from('staff_accounts').select('id,full_name,role,user_id,is_active,created_at').order('created_at', { ascending: false }) : db.from('staff_accounts').select('id,full_name,role,user_id,is_active').eq('user_id', customerEmail),
+        isAdmin ? ticketQuery : ticketQuery.eq('customer_email', customerEmail),
+        isAdmin ? userQuery : userQuery.eq('email', customerEmail)
+      ]);
+      const results = [pRes, oRes, rRes, sRes, tRes, uRes];
+      const failed = results.find(result => result.error);
+      if (failed) console.warn('One or more Zippixy data requests failed:', failed.error);
+      if (pRes.data) dbProducts = pRes.data;
+      if (oRes.data) orders = oRes.data;
+      if (rRes.data) riderApps = rRes.data;
+      if (sRes.data) staffList = sRes.data;
+      if (tRes.data) tickets = tRes.data;
+      if (uRes.data) allUsers = uRes.data;
+      renderAll();
+    } catch (error) {
+      console.error('Data refresh failed:', error);
+      showToast('Could not refresh store data. Check your connection.');
+    } finally { isFetchingData = false; }
+  }
+
+  async function restoreAuthState() {
+    try {
+      const { data: { session }, error } = await db.auth.getSession();
+      if (error) throw error;
+
+      if (activeStaff) {
+        const { data: { user } } = await db.auth.getUser();
+        const expectedRole = activeStaff.role;
+        let validStaff = !!user && user.app_metadata?.role === expectedRole;
+        if (validStaff && expectedRole === 'admin') {
+          validStaff = user.email?.toLowerCase() === SUPER_ADMIN_ID;
+        } else if (validStaff) {
+          const { data: staffProfile, error: staffError } = await db.from('staff_accounts')
+            .select('id,full_name,role,user_id,is_active')
+            .eq('user_id', user.email.toLowerCase()).eq('role', expectedRole).eq('is_active', true).maybeSingle();
+          validStaff = !staffError && !!staffProfile;
+          if (validStaff) activeStaff = { ...staffProfile, auth_user_id: user.id };
+        }
+        if (!validStaff) {
+          activeStaff = null;
+          sessionStorage.removeItem('zippixy_staff');
+          if (session) await db.auth.signOut();
+        }
+      }
+
+      if (!activeStaff && session?.user?.email) {
+        const email = session.user.email.toLowerCase();
+        const { data: profile, error: profileError } = await db.from('users')
+          .select('id,email,full_name,phone,role,is_blocked')
+          .eq('email', email).maybeSingle();
+        if (profileError) throw profileError;
+        if (profile && !profile.is_blocked) {
+          currentCustomer = { id: session.user.id, email, full_name: profile.full_name, phone: profile.phone, verified: true };
+          localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+        } else {
+          await db.auth.signOut();
+          currentCustomer = null;
+          localStorage.removeItem('zippixy_customer');
+        }
+      } else if (!session && !activeStaff) {
+        currentCustomer = null;
+        localStorage.removeItem('zippixy_customer');
+      }
+    } catch (error) {
+      console.error('Session restore failed:', error);
+      currentCustomer = null;
+      localStorage.removeItem('zippixy_customer');
+    }
+    applyActiveView();
+    await fetchData();
+  }
+
+  showPolicyTab('about'); applyActiveView(); fetchStreetRoute(); restoreAuthState();
+  // Poll less aggressively and pause while the tab is hidden to reduce database load.
+  setInterval(() => { if (!document.hidden) fetchData(); }, 15000);
+  window.addEventListener('online', fetchData);
+  window.addEventListener('offline', () => showToast('You are offline. Some features may not work.'));
+  window.addEventListener('error', event => console.error('Unexpected application error:', event.error || event.message));
+</script>
+</body>
+</html>
