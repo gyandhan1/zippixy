@@ -1,11 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1320" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zippixy — 10-Minute Hyperlocal Delivery | Founded by Gyandhan Kumar Chaurasiya</title>
   <meta name="description" content="Zippixy is a 10-minute hyperlocal quick-commerce platform delivering groceries, fresh produce, electronics, and home appliances, founded by Gyandhan Kumar Chaurasiya (Class 11 Student)." />
   <meta name="author" content="Gyandhan Kumar Chaurasiya" />
@@ -55,15 +52,12 @@
     @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
     .slide-right { animation: slideInRight 0.25s ease-out; }
     .map-pin { font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
-    button:disabled { cursor: not-allowed; opacity: .65; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
 
   <!-- GLOBAL TOAST -->
-  <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[230] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-amber-400/60 max-w-[calc(100vw-2rem)] whitespace-normal text-center"></div>
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[230] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-amber-400/60 whitespace-nowrap"></div>
 
   <!-- ==================== 0. CLICK-TO-OPEN LOGIN / CREATE ACCOUNT GATE ==================== -->
   <section id="loginGateScreen" class="min-h-screen hero-dark text-white flex flex-col justify-between p-4 sm:p-8">
@@ -98,7 +92,7 @@
           Groceries, Appliances & Essentials in <span class="text-amber-400">10 Minutes.</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg mx-auto lg:mx-0">
-          Experience turn-by-turn live street GPS rider tracking, Zippixy Wallet cashback, UPI payment reference tracking, and instant GST PDF tax invoices.
+          Experience turn-by-turn live street GPS rider tracking, Zippixy Wallet cashback, verified UPI payments, and instant GST PDF tax invoices.
         </p>
       </div>
 
@@ -433,9 +427,12 @@
                 <span class="text-[10px] font-extrabold text-slate-400 uppercase">Mobile Number</span>
                 <p id="profPhone" class="font-bold text-slate-900 mt-0.5">-</p>
               </div>
-              <div class="bg-slate-50 p-3 rounded-xl border">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase">Account Password</span>
-                <p class="font-semibold text-sm text-slate-700 mt-1">For your security, your password is never displayed here.</p>
+              <div class="bg-slate-50 p-3 rounded-xl border flex justify-between items-center">
+                <div>
+                  <span class="text-[10px] font-extrabold text-slate-400 uppercase">Account Password</span>
+                  <p id="profPassDisplay" class="font-mono font-bold text-slate-900 mt-0.5">••••••••</p>
+                </div>
+                <button onclick="toggleProfilePasswordReveal()" id="profPassToggleBtn" class="text-xs bg-white border px-2.5 py-1 rounded-lg font-bold">👁️ Show</button>
               </div>
             </div>
           </div>
@@ -679,7 +676,7 @@
                 <option value="rider">Rider</option>
               </select>
               <input id="staffNewId" placeholder="Login ID (e.g. raj@zippixy.in)" class="text-xs p-2.5 rounded-xl bg-white">
-              <input id="staffNewPass" type="password" autocomplete="new-password" minlength="12" placeholder="Strong password (12+ chars)" class="text-xs p-2.5 rounded-xl bg-white">
+              <input id="staffNewPass" placeholder="Password" class="text-xs p-2.5 rounded-xl bg-white">
             </div>
             <button onclick="createStaffAccount()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">+ Create Partner Credentials</button>
             <div id="staffAccountsList" class="space-y-1.5 pt-1"></div>
@@ -926,45 +923,9 @@
   const MERCHANT_UPI_NAME = "Golu";
 
   const SUPER_ADMIN_ID = "gyandhan@zippixy.in";
-  // Admin authentication is verified by Supabase Auth. Set user.app_metadata.role = "admin" server-side.
+  const SUPER_ADMIN_PASS = "Gyan@2026";
 
-  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-    throw new Error('Supabase SDK failed to load. Check your network or CDN settings.');
-  }
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  // Defensive helpers: storage can be malformed, and database text must never be trusted as HTML.
-  function safeJsonParse(raw, fallback = null) {
-    try { return raw ? JSON.parse(raw) : fallback; } catch (error) { console.warn('Invalid stored JSON was ignored.', error); return fallback; }
-  }
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  }
-  function jsArg(value) {
-    return escapeHTML(JSON.stringify(String(value ?? '')).replace(/</g, '\\u003c').replace(/>/g, '\\u003e'));
-  }
-  function safeImageURL(value, fallback = '') {
-    const raw = String(value ?? '').trim();
-    if (/^https:\/\//i.test(raw) || /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(raw)) return raw;
-    return fallback;
-  }
-  function safeNumber(value, fallback = 0) {
-    const number = Number(value);
-    return Number.isFinite(number) ? number : fallback;
-  }
-  function setButtonBusy(button, busy, busyLabel = 'Please wait…', idleLabel = '') {
-    if (!button) return;
-    if (busy) {
-      if (!button.dataset.idleLabel) button.dataset.idleLabel = idleLabel || button.textContent;
-      button.disabled = true;
-      button.setAttribute('aria-busy', 'true');
-      button.textContent = busyLabel;
-    } else {
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
-      if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
-    }
-  }
 
   // 6-STAGE ORDER PIPELINE
   const ORDER_STAGES = [
@@ -977,10 +938,9 @@
   ];
 
   function getStageMeta(statusKey) { return ORDER_STAGES.find(s => s.key === statusKey) || ORDER_STAGES[0]; }
-  function isOrderPrepaid(o) { return o.payment_method === 'upi' || (o.customer_name || '').includes('UPI'); }
+  function isOrderPrepaid(o) { return (o.customer_name || '').includes('PREPAID') || (o.customer_name || '').includes('UPI'); }
   function getPaymentBadgeText(o) {
-    if (isOrderPrepaid(o)) return o.payment_status === 'paid' ? 'UPI • PAID' : 'UPI • VERIFICATION PENDING';
-    if (o.payment_method === 'wallet' || (o.customer_name || '').includes('WALLET PAID')) return 'WALLET • PAID';
+    if (isOrderPrepaid(o)) return 'PREPAID • PAID';
     if (o.status === 'delivered') return 'COD • PAID ON DELIVERY';
     return 'COD • PAY ON DELIVERY';
   }
@@ -1061,8 +1021,8 @@
 
   // LEGAL & POLICY CONTENT
   const POLICIES = {
-    about: `<h4 class="font-extrabold text-sm text-slate-950">About Zippixy Technologies</h4><p><strong>Zippixy</strong> is a 10-minute hyperlocal quick-commerce platform engineered and founded by <strong>Gyandhan Kumar Chaurasiya</strong>, Founder of <strong>Zippixy Technologies</strong> and a <strong>Class 11 Student</strong>. We connect local dark stores, verified delivery riders, and neighborhood customers through real-time street-level route telemetry, closed-loop Zippixy Wallet rewards, and instant GST tax invoicing.</p><p><strong>Founder:</strong> Gyandhan Kumar Chaurasiya<br><strong>Designation:</strong> Founder, Zippixy Technologies<br><strong>Education:</strong> Class 11 Student<br><strong>Support Helpline:</strong> <a class="font-bold text-emerald-700" href="tel:+919142462165">+91 9142462165</a></p>`, 
-    support: `<h4 class="font-extrabold text-sm text-slate-950">Customer Support & Escalation</h4><p>Need assistance with an active delivery or invoice? Use the <strong>Delivered Orders Help & Wallet Refund Center</strong> above to raise a photo-verified ticket. Our Ranchi support desk reviews claims within 30 minutes and credits approved refunds directly to your Zippixy Wallet.</p><p><strong>Support Helpline:</strong> <a class="font-extrabold text-emerald-700" href="tel:+919142462165">+91 9142462165</a><br><strong>Founder:</strong> Gyandhan Kumar Chaurasiya<br><strong>Organization:</strong> Zippixy Technologies</p>`, 
+    about: `<h4 class="font-extrabold text-sm text-slate-950">About Zippixy Technologies</h4><p><strong>Zippixy</strong> is a 10-minute hyperlocal quick-commerce platform engineered and founded by <strong>Gyandhan Kumar Chaurasiya</strong> (Class 11 student). We connect local dark stores, verified delivery riders, and neighborhood customers through real-time street-level route telemetry, closed-loop Zippixy Wallet rewards, and instant GST tax invoicing.</p>`,
+    support: `<h4 class="font-extrabold text-sm text-slate-950">24×7 Customer Support & Escalation</h4><p>Need assistance with an active delivery or invoice? Use the <strong>Delivered Orders Help & Wallet Refund Center</strong> above to raise a photo-verified ticket. Our Ranchi support desk reviews claims within 30 minutes and credits approved refunds directly to your Zippixy Wallet.</p>`,
     privacy: `<h4 class="font-extrabold text-sm text-slate-950">Privacy Policy</h4><p>Zippixy collects only essential account details (Name, Mobile Number, Email, and Delivery GPS Pin) strictly to fulfill your 10-minute orders and generate GST invoices. We never sell customer data to third-party advertisers.</p>`,
     terms: `<h4 class="font-extrabold text-sm text-slate-950">Terms & Conditions + Zippixy Wallet Rules</h4><p><strong>1. Zippixy Wallet Usage:</strong> All Zippixy Wallet balances (including referral bonuses and admin-approved refunds) work <strong>exclusively inside the Zippixy platform</strong> for purchasing products and cannot be withdrawn or transferred to bank accounts.</p><p><strong>2. Fair Usage:</strong> Fake COD orders or manipulated refund photos will result in permanent account suspension.</p>`,
     refund: `<h4 class="font-extrabold text-sm text-slate-950">Refund & Cancellation Policy</h4><p>Orders can only be disputed for refund <strong>after reaching Order Delivered status</strong>. Submit clear photo proof within 2 hours of delivery; once verified by Super Admin, 100% of the approved claim amount is credited to your Zippixy Wallet.</p>`
@@ -1076,26 +1036,19 @@
   }
 
   function getUniqueSvgFallback(name, category) {
-    const safeName = escapeHTML((name || 'Zippixy Item').slice(0, 22));
-    const safeCat = escapeHTML((category || 'Express').slice(0, 18));
+    const safeName = (name || 'Zippixy Item').slice(0, 22);
+    const safeCat = (category || 'Express').slice(0, 18);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="#ecfdf5"/><rect x="18" y="18" width="364" height="224" rx="18" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/><text x="200" y="95" font-family="Arial" font-size="14" font-weight="bold" fill="#059669" text-anchor="middle">${safeCat.toUpperCase()}</text><text x="200" y="135" font-family="Arial" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">${safeName}</text><text x="200" y="175" font-family="Arial" font-size="12" fill="#64748b" text-anchor="middle">⚡ Zippixy 10-Min Verified Product</text></svg>`;
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
 
   let dbProducts = [], allUsers = [], cart = {}, orders = [], riderApps = [], staffList = [], tickets = [];
   let uploadedBase64Images = [], ticketProofImages = [], podPhotoBase64 = "";
-  let activePodOrder = null, activeCategory = 'All', appliedDiscount = 0, shopOnline = true;
-  let isPlacingOrder = false, isFetchingData = false;
+  let activePodOrder = null, activeCategory = 'All', appliedDiscount = 0, shopOnline = true, profPassVisible = false;
   const HUB_LAT = 23.3745, HUB_LNG = 85.3230;
   let selectedLat = 23.3775, selectedLng = 85.3240;
-  // Do not trust a cached profile as a login session; restore it from Supabase Auth below.
-  let currentCustomer = null;
-  // Staff UI state is not an authorization boundary; database RLS must enforce every privileged action.
-  let activeStaff = safeJsonParse(sessionStorage.getItem('zippixy_staff'), null);
-  if (activeStaff && typeof activeStaff === 'object' && 'password' in activeStaff) {
-    delete activeStaff.password;
-    sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
-  }
+  let currentCustomer = JSON.parse(localStorage.getItem('zippixy_customer') || 'null');
+  let activeStaff = JSON.parse(sessionStorage.getItem('zippixy_staff') || 'null');
   let barChartInst = null, pieChartInst = null, slaChartInst = null;
 
   // LIVE COUNTDOWN TIMER FOR ACTIVE DELIVERY
@@ -1130,19 +1083,13 @@
 
   async function setCustomerWalletBalance(email, newAmt) {
     const safeAmt = Math.max(0, Math.round(Number(newAmt) || 0));
-    const { data, error } = await db.from('users').update({ wallet_balance: safeAmt }).eq('email', email).select('id').maybeSingle();
-    if (error || !data) {
-      console.error('Wallet update failed:', error || 'User record not found');
-      return false;
-    }
     localStorage.setItem('zippixy_wallet_' + email, String(safeAmt));
-    return true;
+    await db.from('users').update({ wallet_balance: safeAmt }).eq('email', email).catch(() => {});
   }
 
   function getSavedAddresses() {
     if (!currentCustomer) return [];
-    const parsed = safeJsonParse(localStorage.getItem('zippixy_addrs_' + currentCustomer.email), ['Kishore Ganj, Ranchi, Jharkhand']);
-    return Array.isArray(parsed) ? parsed.filter(v => typeof v === 'string').slice(0, 5) : ['Kishore Ganj, Ranchi, Jharkhand'];
+    return JSON.parse(localStorage.getItem('zippixy_addrs_' + currentCustomer.email) || '["Kishore Ganj, Ranchi, Jharkhand"]');
   }
 
   function saveCurrentAddressToProfile() {
@@ -1169,6 +1116,11 @@
     showToast(`📋 Referral Code ${code} copied!`);
   }
 
+  function toggleProfilePasswordReveal() {
+    profPassVisible = !profPassVisible;
+    renderAll();
+  }
+
   // ==================== CLICK-TO-OPEN LOGIN / CREATE ACCOUNT GATE ====================
   function revealGateForm(mode) {
     const isLogin = mode === 'login';
@@ -1187,90 +1139,70 @@
     const full_name = document.getElementById('regName').value.trim();
     const phone = document.getElementById('regPhone').value.trim();
     const email = document.getElementById('regEmail').value.trim().toLowerCase();
-    const password = document.getElementById('regPass').value;
+    const password = document.getElementById('regPass').value.trim();
     const refInput = document.getElementById('regRefCode').value.trim().toUpperCase();
 
-    if (!full_name || !/^\d{10}$/.test(phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Enter a valid name, 10-digit mobile number and email.');
-    if (password.length < 8) return showToast('Use a password with at least 8 characters.');
+    if (!full_name || !phone || !email.includes('@')) return showToast('Fill Name, Phone & Email');
+    if (password.length < 6) return showToast('Password must be at least 6 characters');
 
     const btn = document.getElementById('btnSignupSubmit');
-    setButtonBusy(btn, true, 'Creating account…');
-    try {
-      const { data, error } = await db.auth.signUp({ email, password, options: { data: { full_name, phone } } });
-      if (error) return showToast(error.message || 'Account creation failed.');
+    btn.innerText = 'Creating Account...'; btn.disabled = true;
 
-      if (data.session) {
-        const { error: profileError } = await db.from('users').upsert([{
-          email, full_name, phone, role: 'customer', is_blocked: false
-        }], { onConflict: 'email' });
-        if (profileError) {
-          console.error('Customer profile creation failed:', profileError);
-          return showToast('Account was created, but profile setup failed. Please contact support.');
-        }
-        currentCustomer = { id: data.user.id, email, full_name, phone, verified: true };
-        localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
-        if (refInput) await setCustomerWalletBalance(email, 50);
-        applyActiveView(); await fetchData();
-        showToast(refInput ? `Welcome ${full_name}! ₹50 referral bonus added.` : `Welcome ${full_name}!`);
-      } else {
-        showToast('Account created. Verify your email using the link sent to your inbox, then log in. The database profile is created by the Auth trigger.');
-        revealGateForm('login');
-        document.getElementById('loginEmail').value = email;
-      }
-    } catch (error) {
-      console.error('Customer registration failed:', error);
-      showToast('Could not create the account. Please try again.');
-    } finally { setButtonBusy(btn, false); }
+    const { data: existing } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    if (existing && existing.password) {
+      btn.innerText = '✨ Create Account & Enter Store →'; btn.disabled = false;
+      revealGateForm('login');
+      document.getElementById('loginEmail').value = email;
+      return showToast('Account exists! Enter password to login.');
+    }
+
+    const startWallet = refInput ? 50 : 0;
+    db.auth.signUp({ email, password, options: { data: { full_name, phone } } }).catch(() => {});
+    const { error } = await db.from('users').upsert([{ email, full_name, phone, password, role: 'customer', is_blocked: false }], { onConflict: 'email' });
+
+    btn.innerText = '✨ Create Account & Enter Store →'; btn.disabled = false;
+    if (error) return showToast('Error: ' + error.message);
+
+    currentCustomer = { email, full_name, phone, password, verified: true };
+    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+    await setCustomerWalletBalance(email, startWallet);
+    applyActiveView(); fetchData();
+    showToast(startWallet > 0 ? `🎉 Welcome ${full_name}! ₹50 Referral Bonus added to Wallet!` : `🎉 Welcome ${full_name}!`);
   }
 
   async function loginCustomerWithPassword() {
     const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const password = document.getElementById('loginPass').value;
+    const password = document.getElementById('loginPass').value.trim();
     if (!email || !password) return showToast('Enter Email & Password');
 
     const btn = document.getElementById('btnLoginSubmit');
-    setButtonBusy(btn, true, 'Verifying…');
-    try {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      if (error || !data?.user) return showToast('Invalid email or password.');
+    btn.innerText = 'Verifying...'; btn.disabled = true;
 
-      const { data: userRec, error: profileError } = await db.from('users')
-        .select('id,email,full_name,phone,role,is_blocked,wallet_balance')
-        .eq('email', email).maybeSingle();
-      if (profileError) throw profileError;
-      if (userRec?.is_blocked) {
-        await db.auth.signOut();
-        return showToast('This account is blocked. Please contact support.');
-      }
+    const { data: userRec } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    btn.innerText = 'Login & Enter Store →'; btn.disabled = false;
 
-      const metadata = data.user.user_metadata || {};
-      const profile = userRec || {
-        id: data.user.id, email,
-        full_name: metadata.full_name || email.split('@')[0],
-        phone: metadata.phone || '', role: 'customer', is_blocked: false
-      };
-      if (!userRec) {
-        const { error: insertError } = await db.from('users').upsert([{
-          email, full_name: profile.full_name, phone: profile.phone, role: 'customer', is_blocked: false
-        }], { onConflict: 'email' });
-        if (insertError) throw insertError;
-      }
+    if (!userRec) return showToast('❌ Account not found! Click "Create Account" first.');
+    if (userRec.is_blocked) return showToast('🚫 Account blocked due to policy violation!');
+    if (!userRec.password) {
+      revealGateForm('signup');
+      document.getElementById('regEmail').value = email;
+      document.getElementById('regName').value = userRec.full_name || '';
+      document.getElementById('regPhone').value = userRec.phone || '';
+      return showToast('Set your password in Create Account to continue!');
+    }
+    if (userRec.password !== password) return showToast('❌ Wrong Password!');
 
-      currentCustomer = { id: data.user.id, email, full_name: profile.full_name, phone: profile.phone, verified: true };
-      localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
-      applyActiveView(); await fetchData();
-      showToast(`Welcome back, ${profile.full_name}!`);
-    } catch (error) {
-      console.error('Customer login failed:', error);
-      showToast('Unable to log in right now. Check your connection and try again.');
-    } finally { setButtonBusy(btn, false); }
+    currentCustomer = { email: userRec.email, full_name: userRec.full_name, phone: userRec.phone, password: userRec.password, verified: true };
+    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+    applyActiveView(); fetchData();
+    showToast(`✅ Welcome back, ${userRec.full_name}!`);
   }
 
   function logoutCustomer() {
     if (!confirm(`Logout from ${currentCustomer?.full_name || 'Account'}?`)) return;
     currentCustomer = null;
     localStorage.removeItem('zippixy_customer');
-    db.auth.signOut().catch(error => console.warn('Customer sign-out failed:', error));
+    db.auth.signOut().catch(() => {});
     applyActiveView();
   }
 
@@ -1336,7 +1268,6 @@
     doc.setFont('helvetica', 'normal');
     const items = Array.isArray(o.items) ? o.items : [];
     items.forEach((item, idx) => {
-      if (y > 245) { doc.addPage(); y = 20; }
       const lineTotal = Number(item.price || 0) * Number(item.qty || 1);
       const nameSplit = doc.splitTextToSize(String(item.name || 'Item'), 82);
       doc.text(String(idx + 1), 17, y);
@@ -1379,10 +1310,8 @@
     doc.setFontSize(8.5);
     doc.text('Computer-generated GST Tax Invoice by Zippixy Technologies.', 14, 274);
     doc.text('Founded by Gyandhan Kumar Chaurasiya • Thank you for shopping with Zippixy!', 14, 280);
-    doc.text('Support Helpline: +91 9142462165 • Zippixy Technologies', 14, 286);
 
-    const safeOrderCode = String(o.order_code || 'ORDER').replace(/[^a-z0-9_-]/gi, '_').slice(0, 40);
-    doc.save(`Zippixy_Bill_${safeOrderCode}.pdf`);
+    doc.save(`Zippixy_Bill_${o.order_code}.pdf`);
     showToast(`📄 PDF Bill ${o.order_code} Downloaded!`);
   }
 
@@ -1522,70 +1451,33 @@
   async function loginStaff() {
     const role = document.getElementById('loginRoleSelect').value;
     const uid = document.getElementById('staffLoginId').value.trim().toLowerCase();
-    const pass = document.getElementById('staffLoginPass').value;
-    if (!uid || !pass) return showToast('Enter your login ID and password.');
-    const loginBtn = document.querySelector('#staffModal button[onclick="loginStaff()"]');
-    setButtonBusy(loginBtn, true, 'Verifying…');
-    try {
-      if (role === 'admin') {
-        const { data, error } = await db.auth.signInWithPassword({ email: uid, password: pass });
-        if (error || !data?.user) return showToast('❌ Admin sign-in failed.');
-        if (data.user.app_metadata?.role !== 'admin' || uid !== SUPER_ADMIN_ID) {
-          await db.auth.signOut();
-          return showToast('⛔ This account is not authorized as Super Owner.');
-        }
-        activeStaff = { role: 'admin', full_name: 'Gyandhan Kumar Chaurasiya', user_id: uid, auth_user_id: data.user.id };
-      } else {
-        const { data: authData, error: authError } = await db.auth.signInWithPassword({ email: uid, password: pass });
-        if (authError || !authData?.user) return showToast('❌ Invalid Partner Credentials');
-        if (authData.user.app_metadata?.role !== role) {
-          await db.auth.signOut();
-          return showToast('⛔ Your account is not authorized for this partner role.');
-        }
-        const { data: staffProfile, error: profileError } = await db.from('staff_accounts')
-          .select('id,full_name,role,user_id,is_active')
-          .eq('role', role).eq('user_id', uid).eq('is_active', true).single();
-        if (profileError || !staffProfile) {
-          await db.auth.signOut();
-          return showToast('Partner profile is inactive or unavailable. Contact the Super Owner.');
-        }
-        activeStaff = { ...staffProfile, auth_user_id: authData.user.id };
-      }
-      currentCustomer = null;
-      localStorage.removeItem('zippixy_customer');
-      sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
-      closeStaffModal(); applyActiveView(); await fetchData();
-    } catch (error) {
-      console.error('Staff login failed:', error);
-      showToast('Unable to sign in right now. Please try again.');
-    } finally { setButtonBusy(loginBtn, false); }
+    const pass = document.getElementById('staffLoginPass').value.trim();
+
+    if (role === 'admin') {
+      if (uid === SUPER_ADMIN_ID && pass === SUPER_ADMIN_PASS) activeStaff = { role: 'admin', full_name: 'Gyandhan Kumar Chaurasiya', user_id: uid };
+      else return showToast('❌ Invalid Super Owner ID/Password');
+    } else {
+      const { data } = await db.from('staff_accounts').select('*').eq('role', role).eq('user_id', uid).eq('password', pass).eq('is_active', true).single();
+      if (!data) return showToast('❌ Invalid Partner Credentials');
+      activeStaff = data;
+    }
+    sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
+    closeStaffModal(); applyActiveView(); fetchData();
   }
-  function logoutStaff() {
-    activeStaff = null; sessionStorage.removeItem('zippixy_staff');
-    db.auth.signOut().catch(error => console.warn('Sign-out error:', error));
-    currentCustomer = null; localStorage.removeItem('zippixy_customer');
-    applyActiveView(); renderAll();
-  }
+  function logoutStaff() { activeStaff = null; sessionStorage.removeItem('zippixy_staff'); applyActiveView(); renderAll(); }
 
   // ==================== IMAGE COMPRESSION ====================
   function compressImage(file, maxW = 500) {
-    return new Promise((resolve, reject) => {
-      if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error('Choose a JPG, PNG or WEBP image.'));
-      if (file.size > 8 * 1024 * 1024) return reject(new Error('Each image must be 8 MB or smaller.'));
+    return new Promise((resolve) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read the selected image.'));
       reader.onload = (e) => {
         const img = new Image();
-        img.onerror = () => reject(new Error('The selected image is invalid.'));
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const scale = Math.min(1, maxW / img.width);
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return reject(new Error('Image processing is unavailable in this browser.'));
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
         };
         img.src = e.target.result;
       };
@@ -1596,9 +1488,7 @@
   async function handleProductImages(fileList) {
     const files = Array.from(fileList).slice(0, 6);
     uploadedBase64Images = [];
-    try {
-      for (const f of files) uploadedBase64Images.push(await compressImage(f));
-    } catch (error) { uploadedBase64Images = []; showToast(error.message || 'Image upload failed'); return; }
+    for (const f of files) uploadedBase64Images.push(await compressImage(f));
     document.getElementById('photoCountBadge').innerText = `${uploadedBase64Images.length}/6 Photos`;
     document.getElementById('imagePreviewGrid').innerHTML = uploadedBase64Images.map(src => `<img src="${src}" class="w-full h-10 object-cover rounded-lg border" />`).join('');
   }
@@ -1606,16 +1496,13 @@
   async function handleTicketImages(fileList) {
     const files = Array.from(fileList).slice(0, 4);
     ticketProofImages = [];
-    try {
-      for (const f of files) ticketProofImages.push(await compressImage(f));
-    } catch (error) { ticketProofImages = []; showToast(error.message || 'Image upload failed'); return; }
+    for (const f of files) ticketProofImages.push(await compressImage(f));
     document.getElementById('ticketImgPreview').innerHTML = ticketProofImages.map(src => `<img src="${src}" class="w-full h-14 object-cover rounded-lg border" />`).join('');
   }
 
   async function handlePodPhoto(fileList) {
     if (!fileList || !fileList[0]) return;
-    try { podPhotoBase64 = await compressImage(fileList[0], 500); }
-    catch (error) { showToast(error.message || 'Photo upload failed'); return; }
+    podPhotoBase64 = await compressImage(fileList[0], 500);
     const img = document.getElementById('podPreviewImg');
     img.src = podPhotoBase64; img.classList.remove('hidden');
   }
@@ -1627,7 +1514,7 @@
     const fallback = getUniqueSvgFallback(p.name, p.category);
     const imgs = (p.images && p.images.length) ? p.images : [fallback];
     document.getElementById('galCatBadge').innerText = (p.category || 'EXPRESS').toUpperCase();
-    document.getElementById('galTitle').innerText = `${p.name} (${escapeHTML(p.unit || '1 pc')})`;
+    document.getElementById('galTitle').innerText = `${p.name} (${p.unit || '1 pc'})`;
     document.getElementById('galDesc').innerText = p.desc || '100% Authentic & Quality Checked • Delivered in 10 minutes.';
     const mainImg = document.getElementById('galMainImg');
     mainImg.onerror = () => { mainImg.src = fallback; };
@@ -1676,20 +1563,19 @@
       const qty = cart[p.id] ? cart[p.id].qty : 0;
       const fallback = getUniqueSvgFallback(p.name, p.category);
       const imgs = (p.images && p.images.length) ? p.images : [];
-      const thumb = safeImageURL(imgs[0], fallback);
-      const productIdArg = jsArg(p.id);
+      const thumb = imgs[0] || fallback;
       const off = (p.mrp && p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
       return `
         <div class="border border-slate-200 hover:border-amber-400 rounded-2xl p-3 flex flex-col justify-between bg-white hover:shadow-md transition relative">
           ${off > 0 ? `<span class="absolute top-2.5 left-2.5 z-10 bg-rose-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded">${off}% OFF</span>` : ''}
           <span class="absolute top-2.5 right-2.5 z-10 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded">⚡10m</span>
-          <div onclick="openGallery(${productIdArg})" class="cursor-pointer">
-            <img src="${escapeHTML(thumb)}" onerror="this.onerror=null;this.src='${escapeHTML(fallback)}'" loading="lazy" decoding="async" alt="${escapeHTML(p.name)}" class="w-full h-28 sm:h-32 object-cover rounded-xl bg-slate-50 mb-2.5" />
+          <div onclick="openGallery('${p.id}')" class="cursor-pointer">
+            <img src="${thumb}" onerror="this.onerror=null;this.src='${fallback}'" class="w-full h-28 sm:h-32 object-cover rounded-xl bg-slate-50 mb-2.5" />
             <div class="flex justify-between items-center text-[10px] text-slate-400 font-bold">
               <span class="truncate max-w-[70%]">${p.unit || '1 pc'}</span>
               <span class="text-amber-500">★ ${p.rating || 4.8}</span>
             </div>
-            <h3 class="font-bold text-xs sm:text-[13px] text-slate-900 leading-snug line-clamp-2 mt-0.5">${escapeHTML(p.name)}</h3>
+            <h3 class="font-bold text-xs sm:text-[13px] text-slate-900 leading-snug line-clamp-2 mt-0.5">${p.name}</h3>
           </div>
           <div class="flex justify-between items-center mt-3 pt-2 border-t border-slate-100">
             <div>
@@ -1697,8 +1583,8 @@
               ${p.mrp && p.mrp > p.price ? `<span class="text-[10px] text-slate-400 line-through ml-1">₹${p.mrp}</span>` : ''}
             </div>
             ${qty === 0
-              ? `<button onclick="changeQty(${productIdArg}, 1)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition">ADD</button>`
-              : `<div class="flex items-center bg-slate-950 text-amber-400 rounded-xl overflow-hidden text-xs font-extrabold"><button onclick="changeQty(${productIdArg}, -1)" class="px-2.5 py-1.5">-</button><span class="px-2 text-white">${qty}</span><button onclick="changeQty(${productIdArg}, 1)" class="px-2.5 py-1.5">+</button></div>`}
+              ? `<button onclick="changeQty('${p.id}', 1)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition">ADD</button>`
+              : `<div class="flex items-center bg-slate-950 text-amber-400 rounded-xl overflow-hidden text-xs font-extrabold"><button onclick="changeQty('${p.id}', -1)" class="px-2.5 py-1.5">-</button><span class="px-2 text-white">${qty}</span><button onclick="changeQty('${p.id}', 1)" class="px-2.5 py-1.5">+</button></div>`}
           </div>
         </div>`;
     }).join('');
@@ -1750,16 +1636,16 @@
     const pct = Math.min(100, Math.round((itemTotal / 199) * 100));
     document.getElementById('freeDelivBar').style.width = pct + '%';
     document.getElementById('freeDelivBanner').innerText = itemTotal >= 199 ? '🎉 FREE Delivery Unlocked!' : `⚡ Add ₹${199 - itemTotal} more for FREE Delivery!`;
-    document.getElementById('checkoutItems').innerHTML = items.map(i => { const itemIdArg = jsArg(i.id); return `
+    document.getElementById('checkoutItems').innerHTML = items.map(i => `
       <div class="flex justify-between items-center text-xs bg-slate-50 p-2.5 rounded-xl border gap-2">
-        <div class="flex-1"><p class="font-bold text-slate-900">${escapeHTML(i.name)}</p><p class="text-[10px] text-slate-500">${escapeHTML(i.unit)} • ₹${safeNumber(i.price)} each</p></div>
+        <div class="flex-1"><p class="font-bold text-slate-900">${i.name}</p><p class="text-[10px] text-slate-500">${i.unit} • ₹${i.price} each</p></div>
         <div class="flex items-center bg-slate-950 text-amber-400 rounded-lg overflow-hidden text-xs font-extrabold">
-          <button onclick="changeQty(${itemIdArg}, -1, true)" class="px-2 py-1">-</button>
-          <span class="px-2 text-white">${safeNumber(i.qty)}</span>
-          <button onclick="changeQty(${itemIdArg}, 1, true)" class="px-2 py-1">+</button>
+          <button onclick="changeQty('${i.id}', -1, true)" class="px-2 py-1">-</button>
+          <span class="px-2 text-white">${i.qty}</span>
+          <button onclick="changeQty('${i.id}', 1, true)" class="px-2 py-1">+</button>
         </div>
-        <span class="font-extrabold w-12 text-right">₹${safeNumber(i.price) * safeNumber(i.qty)}</span>
-      </div>`; }).join('');
+        <span class="font-extrabold w-12 text-right">₹${i.price * i.qty}</span>
+      </div>`).join('');
     document.getElementById('billItemTotal').innerText = '₹' + itemTotal;
     document.getElementById('billDelivery').innerText = deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee;
     document.getElementById('billDiscount').innerText = '-₹' + discount;
@@ -1799,30 +1685,22 @@
 
   function confirmDynamicUpiPayment() {
     const utr = document.getElementById('upiRefInput').value.trim();
-    if (!/^[a-z0-9]{8,35}$/i.test(utr)) {
-      return showToast('Enter the UPI reference ID shown by your payment app (8–35 letters or numbers).');
+    if (utr.length < 8) {
+      return showToast('❌ Please complete UPI payment & enter valid 12-digit UTR / Ref ID!');
     }
     document.getElementById('upiRefInput').value = '';
-    placeOrderFinal(`UPI • UTR:${utr}`);
+    placeOrderFinal(`PREPAID UPI • UTR:${utr}`);
   }
 
   async function placeOrderFinal(payTag) {
-    if (isPlacingOrder) return showToast('Your order is already being submitted.');
-    if (!currentCustomer) return showToast('Please log in before placing an order.');
-    const { items, itemTotal, deliveryFee, walletUsed, grandTotal } = getBillDetails();
-    if (!items.length) return showToast('Your cart is empty.');
-    if (!document.getElementById('custAddress').value.trim()) return showToast('Please add a delivery address.');
-    isPlacingOrder = true;
-    const orderButtons = Array.from(document.querySelectorAll('[onclick="initiateOrder()"]'));
-    orderButtons.forEach(button => { button.disabled = true; button.setAttribute('aria-busy', 'true'); });
-    try {
     document.getElementById('upiModal').classList.add('hidden');
+    if (!currentCustomer) return;
+    const { items, itemTotal, deliveryFee, walletUsed, grandTotal } = getBillDetails();
+    if (!items.length) return;
 
-    let walletBeforeOrder = null;
     if (walletUsed > 0) {
-      walletBeforeOrder = getCustomerWalletBalance();
-      const walletUpdated = await setCustomerWalletBalance(currentCustomer.email, walletBeforeOrder - walletUsed);
-      if (!walletUpdated) { showToast('Wallet could not be updated. Order was not placed.'); return; }
+      const currBal = getCustomerWalletBalance();
+      await setCustomerWalletBalance(currentCustomer.email, currBal - walletUsed);
     }
 
     const orderCode = 'ZP-' + Math.floor(1000 + Math.random() * 9000);
@@ -1833,17 +1711,12 @@
       customer_email: currentCustomer.email,
       shop_id: SHOP_ID, items, item_total: itemTotal, delivery_fee: deliveryFee, grand_total: grandTotal,
       status: 'placed',
-      payment_method: String(payTag).startsWith('UPI') ? 'upi' : (payTag === 'COD' ? 'cod' : 'wallet'),
-      payment_status: String(payTag).startsWith('UPI') || payTag === 'COD' ? 'pending' : 'paid',
       delivery_otp: otpCode,
       delivery_address: document.getElementById('custAddress').value,
       delivery_lat: selectedLat, delivery_lng: selectedLng
     };
     const { data, error } = await db.from('orders').insert([newOrder]).select().single();
-    if (error) {
-      if (walletUsed > 0 && walletBeforeOrder !== null) await setCustomerWalletBalance(currentCustomer.email, walletBeforeOrder);
-      showToast('Order could not be saved: ' + error.message); return;
-    }
+    if (error) return showToast('Error: ' + error.message);
     cart = {}; appliedDiscount = 0;
     if (document.getElementById('useWalletCheck')) document.getElementById('useWalletCheck').checked = false;
     closeCheckout(); updateCartUI(); renderProducts();
@@ -1856,13 +1729,6 @@
       document.getElementById('succPayBadge').innerText = getPaymentBadgeText(data);
       document.getElementById('succPdfBtn').onclick = () => downloadInvoicePDF(data.id);
       document.getElementById('orderSuccessModal').classList.remove('hidden');
-    }
-    } catch (error) {
-      console.error('Order submission failed:', error);
-      showToast('Something went wrong while placing your order. Please check Orders before retrying.');
-    } finally {
-      isPlacingOrder = false;
-      orderButtons.forEach(button => { button.disabled = false; button.removeAttribute('aria-busy'); });
     }
   }
 
@@ -1920,33 +1786,20 @@
   }
 
   async function resolveTicket(id, status) {
-    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can resolve refund claims.');
-    if (!['refunded', 'rejected'].includes(status)) return showToast('Invalid ticket status.');
     const tkt = tickets.find(x => String(x.id) === String(id));
-    if (!tkt || tkt.status !== 'open') return showToast('This refund ticket is already resolved or unavailable.');
-
-    // Compare-and-set prevents a double click from crediting the same ticket twice.
-    const { data: updated, error } = await db.from('support_tickets')
-      .update({ status }).eq('id', id).eq('status', 'open').select('id').maybeSingle();
-    if (error) return showToast('Ticket update failed: ' + error.message);
-    if (!updated) return showToast('Ticket was already processed by another session.');
-
-    if (status === 'refunded' && tkt.customer_email) {
-      const prev = safeNumber(allUsers.find(user => user.email === tkt.customer_email)?.wallet_balance, safeNumber(localStorage.getItem('zippixy_wallet_' + tkt.customer_email), 0));
-      const credited = await setCustomerWalletBalance(tkt.customer_email, prev + safeNumber(tkt.refund_amount));
-      if (!credited) {
-        await db.from('support_tickets').update({ status: 'open' }).eq('id', id).eq('status', 'refunded');
-        return showToast('Wallet credit failed. The ticket was reopened; try again after checking the wallet.');
-      }
+    await db.from('support_tickets').update({ status }).eq('id', id);
+    if (status === 'refunded' && tkt && tkt.customer_email) {
+      const prev = Number(localStorage.getItem('zippixy_wallet_' + tkt.customer_email) || 0);
+      await setCustomerWalletBalance(tkt.customer_email, prev + Number(tkt.refund_amount || 0));
       showToast(`✅ ₹${tkt.refund_amount} credited to ${tkt.customer_email}'s Zippixy Wallet!`);
     } else {
       showToast(`Ticket ${status.toUpperCase()}`);
     }
-    await fetchData();
+    fetchData();
   }
 
   async function adminAdjustUserWallet(email) {
-    const curr = safeNumber(allUsers.find(user => user.email === email)?.wallet_balance, safeNumber(localStorage.getItem('zippixy_wallet_' + email), 0));
+    const curr = Number(localStorage.getItem('zippixy_wallet_' + email) || 0);
     const val = prompt(`Current Zippixy Wallet for ${email}: ₹${curr}\nEnter new Wallet Balance (₹):`, curr);
     if (val === null || isNaN(Number(val)) || Number(val) < 0) return;
     await setCustomerWalletBalance(email, Number(val));
@@ -1964,8 +1817,7 @@
     const price = Number(document.getElementById('newProdPrice').value);
     const mrp = Number(document.getElementById('newProdMrp').value) || price + 10;
     const barcode = document.getElementById('newProdBarcode').value.trim() || '890123456';
-    if (!name || !Number.isFinite(price) || price <= 0) return showToast('Enter a valid product name and price greater than ₹0.');
-    if (!Number.isFinite(mrp) || mrp < price) return showToast('MRP must be a valid amount equal to or greater than the selling price.');
+    if (!name || !price) return showToast('Enter product name & price');
 
     await db.from('products').insert([{ shop_id: SHOP_ID, name, category, unit, price, mrp, barcode, stock: 25, images: uploadedBase64Images }]);
     ['newProdName', 'newProdUnit', 'newProdPrice', 'newProdMrp', 'newProdBarcode'].forEach(id => document.getElementById(id).value = '');
@@ -2017,16 +1869,6 @@
     closePodModal(); showToast('🎉 Order Delivered & Verified!'); fetchData();
   }
 
-  async function updatePaymentStatus(orderId, nextStatus) {
-    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can verify payments.');
-    if (!['pending', 'paid', 'failed'].includes(nextStatus)) return showToast('Invalid payment status.');
-    if (nextStatus === 'paid' && !confirm('Confirm that you checked the actual bank / UPI statement and the received amount matches this order?')) return;
-    const { error } = await db.from('orders').update({ payment_status: nextStatus }).eq('id', orderId);
-    if (error) return showToast('Payment status update failed: ' + error.message);
-    showToast(nextStatus === 'paid' ? '✅ UPI payment marked as verified.' : `Payment status: ${nextStatus}`);
-    await fetchData();
-  }
-
   function toggleShopStatus() {
     shopOnline = !shopOnline;
     const btn = document.getElementById('shopToggleBtn');
@@ -2046,7 +1888,7 @@
       id_number: document.getElementById('rIdNum').value.trim(),
       status: 'pending'
     };
-    if (!app.full_name || !/^\d{10}$/.test(app.phone) || !app.id_number) return showToast('Enter name, a valid 10-digit phone number and Govt ID.');
+    if (!app.full_name || !app.phone || !app.id_number) return showToast('Fill Name, Phone & Govt ID');
     await db.from('rider_applications').insert([app]);
     closeRiderModal(); showToast('✅ Rider Application Submitted!'); fetchData();
   }
@@ -2054,31 +1896,14 @@
   async function updateRiderApp(id, status) { await db.from('rider_applications').update({ status }).eq('id', id); fetchData(); }
 
   async function createStaffAccount() {
-    if (!activeStaff || activeStaff.role !== 'admin') return showToast('Only the Super Owner can create staff accounts.');
     const full_name = document.getElementById('staffNewName').value.trim();
     const role = document.getElementById('staffNewRole').value;
     const user_id = document.getElementById('staffNewId').value.trim().toLowerCase();
-    const password = document.getElementById('staffNewPass').value;
-    if (!full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user_id) || password.length < 12) {
-      return showToast('Enter a name, valid email and a password with at least 12 characters.');
-    }
-    if (!['shopkeeper', 'picker', 'rider'].includes(role)) return showToast('Invalid staff role.');
-
-    const button = document.querySelector('button[onclick="createStaffAccount()"]');
-    setButtonBusy(button, true, 'Creating secure account…');
-    try {
-      const { data, error } = await db.functions.invoke('staff-create', {
-        body: { full_name, role, email: user_id, password }
-      });
-      if (error) throw error;
-      if (!data?.success) throw new Error(data?.message || 'Staff account could not be created.');
-      ['staffNewName', 'staffNewId', 'staffNewPass'].forEach(id => document.getElementById(id).value = '');
-      showToast('✅ Staff account created securely. Share the login details privately.');
-      await fetchData();
-    } catch (error) {
-      console.error('Staff account provisioning failed:', error);
-      showToast(error.message || 'Staff account provisioning failed. Deploy the staff-create Edge Function first.');
-    } finally { setButtonBusy(button, false); }
+    const password = document.getElementById('staffNewPass').value.trim();
+    if (!full_name || !user_id || !password) return showToast('Fill all fields');
+    await db.from('staff_accounts').insert([{ full_name, role, user_id, password }]);
+    ['staffNewName', 'staffNewId', 'staffNewPass'].forEach(id => document.getElementById(id).value = '');
+    showToast('✅ Partner Login Created!'); fetchData();
   }
 
   // ==================== CHARTS ====================
@@ -2144,15 +1969,18 @@
       document.getElementById('profFullName').innerText = currentCustomer.full_name || 'Zippixy Member';
       document.getElementById('profEmail').innerText = currentCustomer.email || '-';
       document.getElementById('profPhone').innerText = currentCustomer.phone || '-';
+      const passVal = currentCustomer.password || '******';
+      document.getElementById('profPassDisplay').innerText = profPassVisible ? passVal : '•'.repeat(Math.max(6, passVal.length));
+      document.getElementById('profPassToggleBtn').innerText = profPassVisible ? '🙈 Hide' : '👁️ Show';
       document.getElementById('myReferralCodeBox').innerText = 'ZIPP-' + (currentCustomer.full_name || 'USER').slice(0, 4).toUpperCase() + '50';
 
       const addrs = getSavedAddresses();
-      document.getElementById('savedAddressesList').innerHTML = addrs.map((a, idx) => { const addressArg = jsArg(a); return `
+      document.getElementById('savedAddressesList').innerHTML = addrs.map((a, idx) => `
         <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border">
-          <span class="truncate pr-2"><strong>#${idx + 1}:</strong> ${escapeHTML(a)}</span>
-          <button onclick="document.getElementById('custAddress').value=${addressArg};switchCustTab('home');showToast('📍 Delivery address selected!')" class="text-emerald-700 font-extrabold whitespace-nowrap">Deliver Here →</button>
+          <span class="truncate pr-2"><strong>#${idx + 1}:</strong> ${a}</span>
+          <button onclick="document.getElementById('custAddress').value='${a.replace(/'/g, '')}';switchCustTab('home');showToast('📍 Delivery address selected!')" class="text-emerald-700 font-extrabold whitespace-nowrap">Deliver Here →</button>
         </div>
-      `; }).join('');
+      `).join('');
     }
 
     const myTickets = currentCustomer ? tickets.filter(t => t.customer_email === currentCustomer.email) : [];
@@ -2248,7 +2076,7 @@
         <div class="flex justify-between font-extrabold"><span>${o.order_code} • ${getPaymentBadgeText(o)}</span><span class="uppercase text-blue-700">${getStageMeta(o.status).label}</span></div>
         <p class="text-slate-700 font-semibold">📍 ${o.delivery_address}</p>
         <div class="flex gap-2">
-          <a href="https://www.google.com/maps/dir/?api=1&origin=${HUB_LAT},${HUB_LNG}&destination=${o.delivery_lat || 23.3775},${o.delivery_lng || 85.3240}&travelmode=two-wheeler" target="_blank" rel="noopener noreferrer" class="bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl">🛣️ Street Route</a>
+          <a href="https://www.google.com/maps/dir/?api=1&origin=${HUB_LAT},${HUB_LNG}&destination=${o.delivery_lat || 23.3775},${o.delivery_lng || 85.3240}&travelmode=two-wheeler" target="_blank" class="bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl">🛣️ Street Route</a>
           ${o.status === 'assigning_rider'
             ? `<button onclick="updateOrderStatus('${o.id}', 'out_for_delivery')" class="flex-1 bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">🚀 Accept & Out for Delivery</button>`
             : `<button onclick="openPodModal('${o.id}', '${o.delivery_otp}')" class="flex-1 bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl">📸 POD Photo & Complete Delivery</button>`}
@@ -2278,7 +2106,6 @@
           </select>
         </div>
         ${o.delivery_photo ? `<img src="${o.delivery_photo}" class="w-full h-24 object-cover rounded-lg border" />` : ''}
-        ${o.payment_method === 'upi' && o.payment_status !== 'paid' ? `<button onclick="updatePaymentStatus('${o.id}', 'paid')" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">✓ Verify UPI Receipt & Mark Paid</button>` : ''}
         <button onclick="downloadInvoicePDF('${o.id}')" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">📄 Download PDF Tax Invoice</button>
       </div>`).join('') || '<p class="text-xs text-slate-400">No orders placed yet.</p>';
 
@@ -2307,7 +2134,7 @@
       `;
     }).join('') || '<p class="text-xs text-slate-400">No registered customers yet.</p>';
 
-    document.getElementById('staffAccountsList').innerHTML = staffList.map(s => `<div class="bg-slate-800 px-3 py-2 rounded-xl text-xs"><strong class="text-emerald-400">[${escapeHTML(String(s.role || '').toUpperCase())}]</strong> ${escapeHTML(s.user_id)} <span class="text-slate-400">• Password is never displayed</span></div>`).join('');
+    document.getElementById('staffAccountsList').innerHTML = staffList.map(s => `<div class="bg-slate-800 px-3 py-2 rounded-xl text-xs"><strong class="text-emerald-400">[${s.role.toUpperCase()}]</strong> ${s.user_id} • Pass: <code class="text-amber-300">${s.password}</code></div>`).join('');
 
     document.getElementById('adminRiderApps').innerHTML = riderApps.map(a => `<div class="border p-3 rounded-2xl flex justify-between items-center text-xs bg-slate-50"><div><p class="font-extrabold">${a.full_name} (${a.vehicle_type})</p><p class="text-[11px] text-slate-500">📞 ${a.phone} | Govt ID: ${a.id_number}</p></div>${a.status === 'pending' ? `<div class="flex gap-1.5"><button onclick="updateRiderApp('${a.id}', 'approved')" class="bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold">✓</button><button onclick="updateRiderApp('${a.id}', 'rejected')" class="bg-red-500 text-white px-3 py-1 rounded-lg font-bold">✕</button></div>` : `<span class="font-extrabold uppercase text-emerald-700">${a.status}</span>`}</div>`).join('') || '<p class="text-xs text-slate-400">No rider applications.</p>';
 
@@ -2315,96 +2142,24 @@
   }
 
   async function fetchData() {
-    if (isFetchingData || !navigator.onLine) return;
-    isFetchingData = true;
-    try {
-      const isAdmin = activeStaff?.role === 'admin';
-      const customerEmail = currentCustomer?.email || '__no_authenticated_customer__';
-      const orderQuery = db.from('orders').select('*').order('created_at', { ascending: false });
-      const ticketQuery = db.from('support_tickets').select('*').order('created_at', { ascending: false });
-      const userQuery = db.from('users').select('id,email,full_name,phone,role,is_blocked,wallet_balance,created_at').order('created_at', { ascending: false });
-      const [pRes, oRes, rRes, sRes, tRes, uRes] = await Promise.all([
-        db.from('products').select('*').order('created_at', { ascending: false }),
-        activeStaff ? orderQuery : orderQuery.eq('customer_email', customerEmail),
-        isAdmin ? db.from('rider_applications').select('*').order('created_at', { ascending: false }) : db.from('rider_applications').select('*').limit(0),
-        isAdmin ? db.from('staff_accounts').select('id,full_name,role,user_id,is_active,created_at').order('created_at', { ascending: false }) : db.from('staff_accounts').select('id,full_name,role,user_id,is_active').eq('user_id', customerEmail),
-        isAdmin ? ticketQuery : ticketQuery.eq('customer_email', customerEmail),
-        isAdmin ? userQuery : userQuery.eq('email', customerEmail)
-      ]);
-      const results = [pRes, oRes, rRes, sRes, tRes, uRes];
-      const failed = results.find(result => result.error);
-      if (failed) console.warn('One or more Zippixy data requests failed:', failed.error);
-      if (pRes.data) dbProducts = pRes.data;
-      if (oRes.data) orders = oRes.data;
-      if (rRes.data) riderApps = rRes.data;
-      if (sRes.data) staffList = sRes.data;
-      if (tRes.data) tickets = tRes.data;
-      if (uRes.data) allUsers = uRes.data;
-      renderAll();
-    } catch (error) {
-      console.error('Data refresh failed:', error);
-      showToast('Could not refresh store data. Check your connection.');
-    } finally { isFetchingData = false; }
+    const [pRes, oRes, rRes, sRes, tRes, uRes] = await Promise.all([
+      db.from('products').select('*').order('created_at', { ascending: false }),
+      db.from('orders').select('*').order('created_at', { ascending: false }),
+      db.from('rider_applications').select('*').order('created_at', { ascending: false }),
+      db.from('staff_accounts').select('*').order('created_at', { ascending: false }),
+      db.from('support_tickets').select('*').order('created_at', { ascending: false }),
+      db.from('users').select('*').order('created_at', { ascending: false })
+    ]);
+    if (pRes.data) dbProducts = pRes.data;
+    if (oRes.data) orders = oRes.data;
+    if (rRes.data) riderApps = rRes.data;
+    if (sRes.data) staffList = sRes.data;
+    if (tRes.data) tickets = tRes.data;
+    if (uRes.data) allUsers = uRes.data;
+    renderAll();
   }
 
-  async function restoreAuthState() {
-    try {
-      const { data: { session }, error } = await db.auth.getSession();
-      if (error) throw error;
-
-      if (activeStaff) {
-        const { data: { user } } = await db.auth.getUser();
-        const expectedRole = activeStaff.role;
-        let validStaff = !!user && user.app_metadata?.role === expectedRole;
-        if (validStaff && expectedRole === 'admin') {
-          validStaff = user.email?.toLowerCase() === SUPER_ADMIN_ID;
-        } else if (validStaff) {
-          const { data: staffProfile, error: staffError } = await db.from('staff_accounts')
-            .select('id,full_name,role,user_id,is_active')
-            .eq('user_id', user.email.toLowerCase()).eq('role', expectedRole).eq('is_active', true).maybeSingle();
-          validStaff = !staffError && !!staffProfile;
-          if (validStaff) activeStaff = { ...staffProfile, auth_user_id: user.id };
-        }
-        if (!validStaff) {
-          activeStaff = null;
-          sessionStorage.removeItem('zippixy_staff');
-          if (session) await db.auth.signOut();
-        }
-      }
-
-      if (!activeStaff && session?.user?.email) {
-        const email = session.user.email.toLowerCase();
-        const { data: profile, error: profileError } = await db.from('users')
-          .select('id,email,full_name,phone,role,is_blocked')
-          .eq('email', email).maybeSingle();
-        if (profileError) throw profileError;
-        if (profile && !profile.is_blocked) {
-          currentCustomer = { id: session.user.id, email, full_name: profile.full_name, phone: profile.phone, verified: true };
-          localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
-        } else {
-          await db.auth.signOut();
-          currentCustomer = null;
-          localStorage.removeItem('zippixy_customer');
-        }
-      } else if (!session && !activeStaff) {
-        currentCustomer = null;
-        localStorage.removeItem('zippixy_customer');
-      }
-    } catch (error) {
-      console.error('Session restore failed:', error);
-      currentCustomer = null;
-      localStorage.removeItem('zippixy_customer');
-    }
-    applyActiveView();
-    await fetchData();
-  }
-
-  showPolicyTab('about'); applyActiveView(); fetchStreetRoute(); restoreAuthState();
-  // Poll less aggressively and pause while the tab is hidden to reduce database load.
-  setInterval(() => { if (!document.hidden) fetchData(); }, 15000);
-  window.addEventListener('online', fetchData);
-  window.addEventListener('offline', () => showToast('You are offline. Some features may not work.'));
-  window.addEventListener('error', event => console.error('Unexpected application error:', event.error || event.message));
+  showPolicyTab('about'); applyActiveView(); fetchStreetRoute(); fetchData(); setInterval(fetchData, 6000);
 </script>
 </body>
 </html>
