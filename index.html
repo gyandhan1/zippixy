@@ -40,505 +40,639 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f6fb; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .brand-grad { background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%); }
-    .gold-grad { background: linear-gradient(135deg, #090d16 0%, #1e293b 65%, #064e3b 100%); }
+    .brand-grad { background: linear-gradient(135deg, #042f2e 0%, #065f46 55%, #059669 100%); }
+    .hero-dark { background: radial-gradient(circle at top right, #065f46 0%, #0f172a 55%, #020617 100%); }
     @keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
     .pulse-soft { animation: pulseSoft 2.2s infinite; }
     @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
     .slide-right { animation: slideInRight 0.25s ease-out; }
+    .rider-pin { font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35)); }
   </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-12 text-slate-900">
+<body class="min-h-screen text-slate-900">
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[150] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-slate-700 whitespace-nowrap"></div>
+  <!-- GLOBAL TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[200] bg-slate-950 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl border border-slate-700 whitespace-nowrap"></div>
 
-  <!-- RESPONSIVE ENTERPRISE HEADER -->
-  <header class="brand-grad text-white sticky top-0 z-40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-wrap justify-between items-center gap-3">
-        <!-- Brand & Location -->
-        <div class="flex items-center gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="bg-amber-400 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-md shadow-sm">⚡ 10 MINS</span>
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight cursor-pointer" onclick="switchCustTab('home')">Zippixy</h1>
-              <span class="text-[9px] bg-white/15 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Ranchi</span>
-            </div>
-            <div id="locationSelectorWrap" class="flex items-center gap-1 mt-1">
-              <span class="text-xs text-amber-300">📍</span>
-              <select id="ranchiArea" onchange="changeArea(this.value)" class="bg-transparent text-white text-xs font-bold outline-none cursor-pointer max-w-[210px] truncate">
-                <option class="text-slate-900" value="Kishore Ganj, Ranchi|23.3775|85.3240">Kishore Ganj, Ranchi ▼</option>
-                <option class="text-slate-900" value="Kumhartoli, Ranchi|23.3792|85.3268">Kumhartoli, Ranchi ▼</option>
-                <option class="text-slate-900" value="Lalpur Chowk, Ranchi|23.3728|85.3355">Lalpur Chowk, Ranchi ▼</option>
-                <option class="text-slate-900" value="Upper Bazar, Ranchi|23.3715|85.3210">Upper Bazar, Ranchi ▼</option>
-                <option class="text-slate-900" value="Firayalal Chowk, Ranchi|23.3688|85.3254">Firayalal Chowk, Ranchi ▼</option>
-                <option class="text-slate-900" value="Morabadi Ground, Ranchi|23.3955|85.3318">Morabadi Ground, Ranchi ▼</option>
-                <option class="text-slate-900" value="Kanke Road, Ranchi|23.4020|85.3215">Kanke Road, Ranchi ▼</option>
-                <option class="text-slate-900" value="Harmu Housing Colony, Ranchi|23.3602|85.3080">Harmu Housing Colony, Ranchi ▼</option>
-                <option class="text-slate-900" value="Doranda, Ranchi|23.3375|85.3228">Doranda, Ranchi ▼</option>
-                <option class="text-slate-900" value="Ranchi Railway Station|23.3510|85.3348">Ranchi Railway Station ▼</option>
-              </select>
-            </div>
-            <p id="staffSubtitle" class="hidden text-[11px] text-amber-300 font-extrabold mt-1"></p>
+  <!-- ==================== 0. MANDATORY LOGIN-FIRST GATE (OPENS FIRST BEFORE ANYTHING ELSE) ==================== -->
+  <section id="loginGateScreen" class="min-h-screen hero-dark text-white flex flex-col justify-between p-4 sm:p-8">
+    <!-- Top Bar -->
+    <div class="max-w-7xl w-full mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg">Z</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-xl tracking-tight">Zippixy</span>
+            <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-md">⚡ 10 MINS</span>
+          </div>
+          <p class="text-[11px] text-emerald-300 font-semibold">Hyperlocal Quick-Commerce • Ranchi</p>
+        </div>
+      </div>
+
+      <button onclick="openStaffPortalModal()" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl backdrop-blur-md transition flex items-center gap-2">
+        <span>🔐</span>
+        <span>Partner / Super Owner Login</span>
+      </button>
+    </div>
+
+    <!-- Center Split Auth Card -->
+    <div class="max-w-5xl w-full mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Value Proposition (Zepto / Blinkit Enterprise Pitch) -->
+      <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-emerald-300">
+          <span>🚀 RANCHI'S FASTEST 10-MINUTE DELIVERY NETWORK</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+          Groceries, Appliances & Essentials in <span class="text-amber-400">10 Minutes.</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg mx-auto lg:mx-0">
+          Sign in to unlock live GPS rider tracking, instant GST PDF tax invoices, 1-tap reorder, and 10-minute doorstep delivery across Ranchi.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0 pt-2">
+          <div class="bg-white/5 border border-white/10 p-3 rounded-2xl">
+            <p class="text-lg font-extrabold text-emerald-400">9 Mins</p>
+            <p class="text-[11px] text-slate-400">Avg. Ranchi ETA</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 p-3 rounded-2xl">
+            <p class="text-lg font-extrabold text-amber-400">40+ SKUs</p>
+            <p class="text-[11px] text-slate-400">Daily & Appliances</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 p-3 rounded-2xl">
+            <p class="text-lg font-extrabold text-sky-400">OTP + GPS</p>
+            <p class="text-[11px] text-slate-400">Live Doorstep Radar</p>
           </div>
         </div>
+      </div>
 
-        <!-- Search & Sort Bar -->
-        <div id="headerSearchWrap" class="order-3 md:order-2 w-full md:flex-1 md:max-w-xl flex gap-2">
-          <div class="relative flex-1">
-            <input id="searchBox" onkeyup="switchCustTab('home');renderProducts()" type="text" placeholder='Search "kettle", "induction", "Amul milk", "paneer", "atta"...' class="w-full bg-white text-slate-900 pl-9 pr-3 py-2.5 rounded-xl text-xs font-semibold outline-none shadow-inner">
-            <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+      <!-- Right Crisp Login / Sign Up Box -->
+      <div class="lg:col-span-6">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-md mx-auto border border-slate-200 space-y-4">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-950">Welcome to Zippixy</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Login or create an account to enter the store</p>
+            </div>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full">SECURE</span>
           </div>
-          <select id="sortSelect" onchange="renderProducts()" class="bg-emerald-950/80 text-white border border-emerald-400/30 rounded-xl px-2.5 py-2 text-[11px] font-bold outline-none cursor-pointer">
-            <option value="popular">Popular</option>
-            <option value="price-asc">Price: Low → High</option>
-            <option value="price-desc">Price: High → Low</option>
-            <option value="discount">Highest % OFF</option>
-          </select>
-        </div>
 
-        <!-- Desktop Navigation & Auth Buttons (Fixed: Strictly hidden on Mobile via style/media) -->
-        <div class="order-2 md:order-3 flex items-center gap-2">
-          <div id="desktopNavLinks" class="hidden lg:flex items-center gap-1 bg-black/20 p-1 rounded-xl text-xs font-extrabold mr-1">
-            <button onclick="switchCustTab('home')" id="dnav-home" class="px-3 py-1.5 rounded-lg bg-white text-emerald-950">🏠 Store</button>
-            <button onclick="switchCustTab('categories')" id="dnav-categories" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">🗂️ Categories</button>
-            <button onclick="switchCustTab('orders')" id="dnav-orders" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">📦 Orders & PDF</button>
-            <button onclick="switchCustTab('account')" id="dnav-account" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">👤 Account</button>
+          <!-- Login / Sign Up Toggle Tabs -->
+          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
+            <button id="gateTabLogin" onclick="switchGateTab('login')" class="py-2.5 rounded-xl bg-white text-emerald-950 shadow-sm transition">🔑 Login</button>
+            <button id="gateTabSignup" onclick="switchGateTab('signup')" class="py-2.5 rounded-xl text-slate-600 transition">✨ Create Account</button>
           </div>
-          <button id="headerRiderBtn" onclick="openRiderModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap shadow">🛵 Rider</button>
-          <button id="custAuthBtn" onclick="openCustomerAuth('login')" class="bg-white text-emerald-950 text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-xl shadow whitespace-nowrap">👤 Login / Sign Up</button>
-          <button id="staffLogoutBtn" onclick="logoutStaff()" class="hidden bg-red-500 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow">Logout</button>
-          <button id="portalLockBtn" onclick="openStaffPortalModal()" title="Super Owner, Store, Picker & Rider Portal" class="bg-black/25 hover:bg-black/40 text-white w-8 h-8 rounded-xl flex items-center justify-center text-xs">🔐</button>
+
+          <!-- PANE A: INSTANT PASSWORD LOGIN -->
+          <div id="gateLoginPane" class="space-y-3">
+            <div>
+              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Gmail Address</label>
+              <input id="loginEmail" type="email" placeholder="you@gmail.com" class="w-full mt-1 text-sm border border-slate-300 focus:border-emerald-600 px-3.5 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            </div>
+            <div>
+              <label class="text-[11px] font-extrabold text-slate-600 uppercase">Password</label>
+              <input id="loginPass" type="password" placeholder="Enter your password" class="w-full mt-1 text-sm border border-slate-300 focus:border-emerald-600 px-3.5 py-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            </div>
+            <button id="btnLoginSubmit" onclick="loginCustomerWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
+              Login & Enter Zippixy Store →
+            </button>
+            <p class="text-center text-xs text-slate-500 pt-1">
+              New customer? <button onclick="switchGateTab('signup')" class="text-emerald-700 font-extrabold underline">Create a Free Account</button>
+            </p>
+          </div>
+
+          <!-- PANE B: CREATE NEW ACCOUNT -->
+          <div id="gateSignupPane" class="hidden space-y-2.5">
+            <input id="regName" placeholder="Full Name *" class="w-full text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            <input id="regPhone" placeholder="10-Digit Mobile Number *" class="w-full text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            <input id="regEmail" type="email" placeholder="Gmail Address (name@gmail.com) *" class="w-full text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            <input id="regPass" type="password" placeholder="Create Password (min 6 chars) *" class="w-full text-xs border border-slate-300 focus:border-emerald-600 p-3 rounded-xl bg-slate-50 outline-none font-semibold">
+            <label class="flex items-start gap-2 text-[11px] text-slate-600 pt-0.5">
+              <input id="agreeTermsCheck" type="checkbox" checked class="mt-0.5 accent-emerald-600">
+              <span>I agree to Zippixy Terms & Anti-Fraud Policy. Fake orders or refund abuse will permanently block my account.</span>
+            </label>
+            <button id="btnSignupSubmit" onclick="registerCustomerAccount()" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
+              ✨ Create Account & Enter Store →
+            </button>
+            <p class="text-center text-xs text-slate-500">
+              Already registered? <button onclick="switchGateTab('login')" class="text-emerald-700 font-extrabold underline">Login here</button>
+            </p>
+          </div>
+
+          <!-- Partner Quick Access Strip -->
+          <div class="border-t pt-3 flex justify-between items-center text-[11px] text-slate-500">
+            <span>Store, Rider or Admin?</span>
+            <button onclick="openStaffPortalModal()" class="text-slate-900 font-extrabold hover:text-emerald-700">Open Partner Console →</button>
+          </div>
         </div>
       </div>
     </div>
-  </header>
 
-  <!-- MAIN RESPONSIVE CONTAINER -->
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- Bottom Founder Footer on Login Gate -->
+    <div class="max-w-7xl w-full mx-auto border-t border-white/10 pt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
+      <span>© 2026 Zippixy Technologies • All Rights Reserved</span>
+      <span>Architected & Founded by <strong class="text-white">Gyandhan Kumar Chaurasiya</strong> (Class 11 Student)</span>
+    </div>
+  </section>
 
-    <!-- ==================== 1. CUSTOMER APP ==================== -->
-    <div id="view-customer">
+  <!-- ==================== MAIN AUTHENTICATED APP SHELL (HIDDEN UNTIL LOGIN) ==================== -->
+  <div id="authenticatedAppShell" class="hidden pb-24 lg:pb-12">
 
-      <!-- TAB 1: HOME STORE -->
-      <main id="cust-tab-home" class="space-y-5">
+    <!-- STICKY ENTERPRISE HEADER -->
+    <header class="brand-grad text-white sticky top-0 z-40 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <!-- Brand & Live Ranchi GPS Selector -->
+          <div class="flex items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-amber-400 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-md shadow-sm">⚡ 9 MINS</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight cursor-pointer" onclick="switchCustTab('home')">Zippixy</h1>
+                <span class="text-[9px] bg-white/15 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Ranchi</span>
+              </div>
+              <div id="locationSelectorWrap" class="flex items-center gap-1 mt-1">
+                <span class="text-xs text-amber-300">📍</span>
+                <select id="ranchiArea" onchange="changeArea(this.value)" class="bg-transparent text-white text-xs font-bold outline-none cursor-pointer max-w-[220px] truncate">
+                  <option class="text-slate-900" value="Kishore Ganj, Ranchi|23.3775|85.3240">Kishore Ganj, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Kumhartoli, Ranchi|23.3792|85.3268">Kumhartoli, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Lalpur Chowk, Ranchi|23.3728|85.3355">Lalpur Chowk, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Upper Bazar, Ranchi|23.3715|85.3210">Upper Bazar, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Firayalal Chowk, Ranchi|23.3688|85.3254">Firayalal Chowk, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Morabadi Ground, Ranchi|23.3955|85.3318">Morabadi Ground, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Kanke Road, Ranchi|23.4020|85.3215">Kanke Road, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Harmu Housing Colony, Ranchi|23.3602|85.3080">Harmu Housing Colony, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Doranda, Ranchi|23.3375|85.3228">Doranda, Ranchi ▼</option>
+                  <option class="text-slate-900" value="Ranchi Railway Station|23.3510|85.3348">Ranchi Railway Station ▼</option>
+                </select>
+              </div>
+              <p id="staffSubtitle" class="hidden text-[11px] text-amber-300 font-extrabold mt-1"></p>
+            </div>
+          </div>
 
-        <!-- Trending Quick Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span class="text-[11px] font-extrabold text-slate-400 uppercase whitespace-nowrap">Trending:</span>
-          <button onclick="quickSearch('Kettle')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">⚡ Electric Kettle</button>
-          <button onclick="quickSearch('Induction')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🍳 Induction</button>
-          <button onclick="quickSearch('Milk')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🥛 Amul Milk</button>
-          <button onclick="quickSearch('Paneer')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🧀 Fresh Paneer</button>
-          <button onclick="quickSearch('Maggi')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🍜 Maggi</button>
-          <button onclick="quickSearch('Atta')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🌾 Aashirvaad Atta</button>
+          <!-- Search & Sort Bar -->
+          <div id="headerSearchWrap" class="order-3 md:order-2 w-full md:flex-1 md:max-w-xl flex gap-2">
+            <div class="relative flex-1">
+              <input id="searchBox" onkeyup="switchCustTab('home');renderProducts()" type="text" placeholder='Search "kettle", "induction", "Amul milk", "paneer", "atta"...' class="w-full bg-white text-slate-900 pl-9 pr-3 py-2.5 rounded-xl text-xs font-semibold outline-none shadow-inner">
+              <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+            </div>
+            <select id="sortSelect" onchange="renderProducts()" class="bg-emerald-950/80 text-white border border-emerald-400/30 rounded-xl px-2.5 py-2 text-[11px] font-bold outline-none cursor-pointer">
+              <option value="popular">Popular</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+              <option value="discount">Highest % OFF</option>
+            </select>
+          </div>
+
+          <!-- Desktop Navigation & User Pill -->
+          <div class="order-2 md:order-3 flex items-center gap-2">
+            <div id="desktopNavLinks" class="hidden lg:flex items-center gap-1 bg-black/20 p-1 rounded-xl text-xs font-extrabold mr-1">
+              <button onclick="switchCustTab('home')" id="dnav-home" class="px-3 py-1.5 rounded-lg bg-white text-emerald-950">🏠 Store</button>
+              <button onclick="switchCustTab('categories')" id="dnav-categories" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">🗂️ Categories</button>
+              <button onclick="switchCustTab('orders')" id="dnav-orders" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">📦 Orders & PDF</button>
+              <button onclick="switchCustTab('account')" id="dnav-account" class="px-3 py-1.5 rounded-lg text-white hover:bg-white/10">👤 Account</button>
+            </div>
+            <button id="headerRiderBtn" onclick="openRiderModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap shadow">🛵 Rider</button>
+            <button id="custAuthBtn" onclick="logoutCustomer()" class="bg-white text-emerald-950 text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-xl shadow whitespace-nowrap">👤 User</button>
+            <button id="staffLogoutBtn" onclick="logoutStaff()" class="hidden bg-red-500 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow">Logout</button>
+            <button id="portalLockBtn" onclick="openStaffPortalModal()" title="Switch to Partner / Owner Console" class="bg-black/25 hover:bg-black/40 text-white w-8 h-8 rounded-xl flex items-center justify-center text-xs">🔐</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+
+      <!-- ==================== 1. CUSTOMER APP ==================== -->
+      <div id="view-customer">
+
+        <!-- TAB 1: HOME STORE -->
+        <main id="cust-tab-home" class="space-y-5">
+
+          <!-- Trending Quick Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span class="text-[11px] font-extrabold text-slate-400 uppercase whitespace-nowrap">Trending:</span>
+            <button onclick="quickSearch('Kettle')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">⚡ Electric Kettle</button>
+            <button onclick="quickSearch('Induction')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🍳 Induction</button>
+            <button onclick="quickSearch('Milk')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🥛 Amul Milk</button>
+            <button onclick="quickSearch('Paneer')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🧀 Fresh Paneer</button>
+            <button onclick="quickSearch('Headphones')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🎧 Earbuds</button>
+            <button onclick="quickSearch('Atta')" class="text-xs bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1 rounded-full font-bold text-slate-700 whitespace-nowrap">🌾 Aashirvaad Atta</button>
+          </div>
+
+          <!-- Promo Hero Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="hero-dark text-white p-5 rounded-2xl flex justify-between items-center shadow-md">
+              <div>
+                <span class="text-[10px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">RANCHI LAUNCH OFFER</span>
+                <h2 class="font-extrabold text-lg mt-1.5">Flat ₹50 OFF on ₹149+</h2>
+                <p class="text-xs text-slate-300 mt-0.5">Code: <strong class="text-emerald-400">ZIPP50</strong> • Free Delivery ₹199+</p>
+              </div>
+              <div class="text-4xl">⚡🛍️</div>
+            </div>
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 p-5 rounded-2xl flex justify-between items-center shadow-md">
+              <div>
+                <span class="text-[10px] bg-slate-950 text-white font-extrabold px-2.5 py-0.5 rounded uppercase">CAFE & GROCERY</span>
+                <h2 class="font-extrabold text-lg mt-1.5">₹100 OFF on ₹399+</h2>
+                <p class="text-xs font-extrabold mt-0.5">Use Code: <span class="underline">FIRST100</span></p>
+              </div>
+              <div class="text-4xl">🍜☕</div>
+            </div>
+            <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white p-5 rounded-2xl flex justify-between items-center shadow-md">
+              <div>
+                <span class="text-[10px] bg-sky-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">APPLIANCES & TECH</span>
+                <h2 class="font-extrabold text-lg mt-1.5">₹200 OFF on ₹799+</h2>
+                <p class="text-xs text-sky-200 mt-0.5">Code: <strong class="text-amber-300">HOME200</strong> • 10-Min Express</p>
+              </div>
+              <div class="text-4xl">🔌🎧</div>
+            </div>
+          </div>
+
+          <!-- Flash Steal Deals Timer Strip -->
+          <div class="bg-rose-50 border border-rose-200 px-4 py-3 rounded-2xl flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md pulse-soft">⚡ FLASH STEAL DEALS</span>
+              <span class="text-xs sm:text-sm font-extrabold text-rose-950">Up to 45% OFF on Appliances, Electronics, Dairy & Essentials</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-rose-800">Ends in:</span>
+              <span id="flashTimer" class="bg-slate-950 text-amber-400 text-xs font-extrabold px-3 py-1 rounded-lg tracking-wider">09:59</span>
+            </div>
+          </div>
+
+          <!-- ZOMATO / BLINKIT STYLE LIVE ORDER & RIDER GPS RADAR BANNER -->
+          <div id="activeOrderBanner" class="hidden bg-white border-2 border-emerald-500 p-4 rounded-2xl shadow-lg space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-950">LIVE RIDER RADAR: <span id="trackCode" class="text-emerald-700"></span></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="trackInvoiceBtn" class="bg-slate-900 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg">📄 PDF Bill</button>
+                <span id="trackStatus" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">PLACED</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <div id="step-1" class="h-2 rounded-full bg-emerald-600"></div>
+              <div id="step-2" class="h-2 rounded-full bg-slate-200"></div>
+              <div id="step-3" class="h-2 rounded-full bg-slate-200"></div>
+              <div id="step-4" class="h-2 rounded-full bg-slate-200"></div>
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 bg-emerald-50/80 border border-emerald-200 px-3.5 py-2.5 rounded-xl">
+              <div>
+                <p id="liveRiderStatusText" class="text-xs text-emerald-950 font-extrabold">🛵 Rider assigned at Kishore Ganj Dark Store • ETA: 8 mins</p>
+                <p class="text-[11px] text-slate-600">Share this 4-Digit Doorstep OTP only upon receiving your sealed bag</p>
+              </div>
+              <span id="trackOtp" class="bg-slate-950 text-amber-400 font-extrabold text-sm px-4 py-1.5 rounded-xl tracking-widest shadow">----</span>
+            </div>
+          </div>
+
+          <!-- Horizontal Category Filter Bar -->
+          <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+          <!-- Responsive Product Catalog Grid -->
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <h3 id="catalogHeading" class="font-extrabold text-slate-900 text-base sm:text-lg">🔥 Bestsellers, Appliances & Daily Groceries</h3>
+              <span id="itemCounter" class="text-xs text-slate-600 font-bold bg-white border px-3 py-1 rounded-full shadow-sm"></span>
+            </div>
+            <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+          </div>
+
+          <!-- Bottom 2-Column Section: Blinkit/Zomato Live GPS Radar Map + Flagship Founder Showcase -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+            <!-- Interactive Live GPS Delivery Radar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-sm flex flex-col justify-between">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <p class="text-xs sm:text-sm font-extrabold text-slate-900">🛰️ Live GPS Delivery Radar & Doorstep Pin</p>
+                  <p id="gpsDistanceBadge" class="text-[11px] text-emerald-700 font-bold">Distance from Dark Store: 1.4 km • Express ETA: 9 mins</p>
+                </div>
+                <button onclick="useCurrentGPS()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm">🎯 Detect My GPS</button>
+              </div>
+              <div id="map" class="h-48 rounded-xl z-10 border"></div>
+              <input id="custAddress" type="text" value="Kishore Ganj, Ranchi, Jharkhand" placeholder="House No. / Flat / Street / Landmark" class="w-full text-xs bg-slate-50 border px-3 py-2.5 rounded-xl font-semibold">
+            </div>
+
+            <!-- Flagship Founder & Architecture Showcase (Privacy Protected) -->
+            <footer class="bg-slate-950 text-white p-5 sm:p-6 rounded-2xl space-y-3.5 shadow-xl border border-slate-800 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold px-3 py-1 rounded-full tracking-wider">FOUNDER & ARCHITECTURE</span>
+                  <span class="text-xs text-amber-400 font-extrabold">Zippixy Technologies • 2026</span>
+                </div>
+                <h3 class="font-extrabold text-lg sm:text-xl text-white">Built & Founded by <span class="text-emerald-400">Gyandhan Kumar Chaurasiya</span></h3>
+                <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong>Zippixy</strong> is an end-to-end 10-minute hyperlocal quick-commerce ecosystem conceptualized, architected, and engineered by <strong>Gyandhan Kumar Chaurasiya</strong>, a <strong>Class 11 student</strong> with a mission to empower local stores with instant GPS logistics, automated GST tax invoicing, and zero-fraud delivery verification.
+                </p>
+                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
+                    <p class="text-xs font-extrabold text-emerald-400">9–10 Mins</p>
+                    <p class="text-[10px] text-slate-400">Hyperlocal SLA</p>
+                  </div>
+                  <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
+                    <p class="text-xs font-extrabold text-amber-400">5 Portals</p>
+                    <p class="text-[10px] text-slate-400">Unified Ecosystem</p>
+                  </div>
+                  <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
+                    <p class="text-xs font-extrabold text-sky-400">OTP + POD</p>
+                    <p class="text-[10px] text-slate-400">Zero-Fraud Tech</p>
+                  </div>
+                </div>
+              </div>
+              <div class="border-t border-slate-800 pt-3 flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
+                <span>© 2026 Zippixy Technologies • All Rights Reserved</span>
+                <div class="flex gap-3">
+                  <button onclick="openHelpModal()" class="text-amber-400 font-bold hover:underline">24×7 Support</button>
+                  <button onclick="switchCustTab('account')" class="text-emerald-400 font-bold hover:underline">Terms & Policy</button>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </main>
+
+        <!-- TAB 2: VISUAL CATEGORIES -->
+        <main id="cust-tab-categories" class="hidden space-y-4">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">🗂️ Explore All Categories</h2>
+            <p class="text-xs text-slate-500">Tap any category to shop 10-minute doorstep essentials, electronics & home appliances</p>
+          </div>
+          <div id="visualCategoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+        </main>
+
+        <!-- TAB 3: MY ORDERS + 1-TAP REORDER + PDF TAX INVOICE + SUPPORT CENTER -->
+        <main id="cust-tab-orders" class="hidden space-y-4">
+          <div class="hero-dark text-white p-5 rounded-2xl shadow-md flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <span class="text-[10px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">24×7 CUSTOMER SUPPORT & TICKETS</span>
+              <h2 class="font-extrabold text-base sm:text-lg mt-1">🎧 Need Help, Replacement or Instant Refund?</h2>
+              <p class="text-xs text-slate-300">Download official PDF GST Tax Invoices, 1-Tap Reorder, or raise a support ticket with photo proof.</p>
+            </div>
+            <button onclick="openHelpModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow">+ Raise Support Ticket</button>
+          </div>
+
+          <div id="custTicketsMiniList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+          <div class="flex justify-between items-center pt-1">
+            <h2 class="font-extrabold text-base sm:text-lg text-slate-900">📦 Order History, 1-Tap Reorder & PDF Invoices</h2>
+            <span id="orderHistoryCount" class="text-xs text-slate-500 font-bold"></span>
+          </div>
+          <div id="custOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </main>
+
+        <!-- TAB 4: ACCOUNT, PASS, WISHLIST & TERMS -->
+        <main id="cust-tab-account" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="accountProfileCard" class="bg-white border rounded-2xl p-4 shadow-sm flex justify-between items-center"></div>
+            <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 p-4 rounded-2xl shadow-md flex justify-between items-center">
+              <div>
+                <span class="text-[9px] bg-slate-950 text-amber-400 font-extrabold px-2 py-0.5 rounded">ZIPPIXY PASS</span>
+                <h3 class="font-extrabold text-sm mt-1">Unlimited Free 10-Min Deliveries</h3>
+                <p class="text-[11px] font-bold">Extra 5% savings on every order • ₹49/mo</p>
+              </div>
+              <button onclick="showToast('👑 Zippixy Pass Free Trial Activated!')" class="bg-slate-950 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">Try Free</button>
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h3 class="font-extrabold text-sm text-slate-900">❤️ Saved Wishlist Items</h3>
+            <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="bg-white border rounded-2xl p-5 space-y-2.5 text-xs text-slate-700 leading-relaxed shadow-sm">
+            <div class="border-b pb-2">
+              <h3 class="font-extrabold text-base text-emerald-950">📜 Zippixy Terms, GST Billing & Anti-Fraud Policy</h3>
+              <p class="text-[11px] text-slate-400">© 2026 Zippixy Technologies • Founded by Gyandhan Kumar Chaurasiya</p>
+            </div>
+            <p><strong>1. About Platform & Founder:</strong> Zippixy is a 10-minute hyperlocal quick-commerce delivery platform founded and built by <strong>Gyandhan Kumar Chaurasiya</strong> (Class 11 student), delivering groceries, fresh produce, cafe snacks, electronics, and home appliances with live GPS tracking and instant PDF GST invoices.</p>
+            <p><strong>2. Security & Photo Refunds:</strong> Every delivery is verified via 4-digit customer OTP and Rider doorstep photo proof (POD). Damaged, defective, or missing item refund claims must be submitted within 2 hours of delivery with photo proof inside the Orders & Support section.</p>
+            <div class="bg-red-50 border border-red-200 p-3 rounded-xl text-red-900">
+              <strong>3. Anti-Fraud & Permanent Account Block Policy:</strong> Placing fake COD orders, refusing doorstep deliveries repeatedly, uploading fake/edited refund photos, or misbehaving with riders/staff will result in <strong>immediate permanent blocking</strong> of your account and email ID.
+            </div>
+          </div>
+        </main>
+
+        <!-- FLOATING CART BAR -->
+        <div id="cartBar" class="hidden fixed bottom-16 lg:bottom-5 left-3 right-3 max-w-xl mx-auto bg-emerald-600 text-white p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-40 border border-emerald-400/40">
+          <div>
+            <p class="text-[11px] text-emerald-100 font-extrabold uppercase"><span id="cartCount">0</span> Items • <span id="cartSaveInline" class="text-amber-300"></span></p>
+            <p class="font-extrabold text-base">₹<span id="cartTotal">0</span> <span class="text-xs font-normal text-emerald-100">Total</span></p>
+          </div>
+          <button onclick="openCheckout()" class="bg-white text-emerald-950 font-extrabold px-5 py-2.5 rounded-xl text-xs shadow">View Cart & Checkout →</button>
         </div>
 
-        <!-- Promo Hero Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="gold-grad text-white p-5 rounded-2xl flex justify-between items-center shadow-md">
-            <div>
-              <span class="text-[10px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">RANCHI LAUNCH OFFER</span>
-              <h2 class="font-extrabold text-lg mt-1.5">Flat ₹50 OFF on ₹149+</h2>
-              <p class="text-xs text-slate-300 mt-0.5">Code: <strong class="text-emerald-400">ZIPP50</strong> • Free Delivery ₹199+</p>
-            </div>
-            <div class="text-4xl">⚡🛍️</div>
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-40 text-[10px] font-extrabold text-slate-500 shadow-lg">
+          <button onclick="switchCustTab('home')" id="nav-home" class="flex flex-col items-center text-emerald-700"><span class="text-base">🏠</span>Home</button>
+          <button onclick="switchCustTab('categories')" id="nav-categories" class="flex flex-col items-center"><span class="text-base">🗂️</span>Categories</button>
+          <button onclick="switchCustTab('orders')" id="nav-orders" class="flex flex-col items-center"><span class="text-base">📦</span>Orders/PDF</button>
+          <button onclick="switchCustTab('account')" id="nav-account" class="flex flex-col items-center"><span class="text-base">👤</span>Account</button>
+        </nav>
+      </div>
+
+      <!-- ==================== 2. SHOPKEEPER PARTNER DASHBOARD ==================== -->
+      <main id="view-shopkeeper" class="hidden space-y-5">
+        <div class="bg-emerald-50 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3 border border-emerald-200">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">🏪 Zippixy Merchant & Dark Store Partner Console</h2>
+            <p class="text-xs text-slate-500">Add, Edit Price, Toggle Stock, Delete SKUs & Manage 90% Automated Payouts</p>
           </div>
-          <div class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 p-5 rounded-2xl flex justify-between items-center shadow-md">
-            <div>
-              <span class="text-[10px] bg-slate-950 text-white font-extrabold px-2.5 py-0.5 rounded uppercase">CAFE & GROCERY</span>
-              <h2 class="font-extrabold text-lg mt-1.5">₹100 OFF on ₹399+</h2>
-              <p class="text-xs font-extrabold mt-0.5">Use Code: <span class="underline">FIRST100</span></p>
-            </div>
-            <div class="text-4xl">🍜☕</div>
+          <button id="shopToggleBtn" onclick="toggleShopStatus()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow">● STORE ONLINE</button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-900 text-white p-4 rounded-2xl">
+            <p class="text-xs text-slate-400">Net Store Payout (90%)</p>
+            <p id="shopNetPayout" class="text-xl font-extrabold text-emerald-400 mt-1">₹0</p>
           </div>
-          <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white p-5 rounded-2xl flex justify-between items-center shadow-md">
-            <div>
-              <span class="text-[10px] bg-sky-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">HOME APPLIANCES</span>
-              <h2 class="font-extrabold text-lg mt-1.5">₹200 OFF on ₹799+</h2>
-              <p class="text-xs text-sky-200 mt-0.5">Code: <strong class="text-amber-300">HOME200</strong> • 10-Min Express</p>
-            </div>
-            <div class="text-4xl">🔌🍳</div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl">
+            <p class="text-xs text-slate-400">Platform Fee (10%)</p>
+            <p id="shopPlatformFee" class="text-xl font-extrabold text-rose-400 mt-1">₹0</p>
+          </div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl">
+            <p class="text-xs text-slate-400">Live Catalog SKUs</p>
+            <p id="shopCatalogCount" class="text-xl font-extrabold text-amber-400 mt-1">0</p>
+          </div>
+          <div class="bg-slate-900 text-white p-4 rounded-2xl">
+            <p class="text-xs text-slate-400">Pending Acceptance</p>
+            <p id="shopPendingCount" class="text-xl font-extrabold text-sky-400 mt-1">0</p>
           </div>
         </div>
 
-        <!-- Flash Steal Deals Timer Strip -->
-        <div class="bg-rose-50 border border-rose-200 px-4 py-3 rounded-2xl flex flex-wrap justify-between items-center gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md pulse-soft">⚡ FLASH STEAL DEALS</span>
-            <span class="text-xs sm:text-sm font-extrabold text-rose-950">Up to 45% OFF on Home Appliances, Dairy & Daily Essentials</span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
+            <div class="flex justify-between items-center">
+              <p class="text-sm font-extrabold text-slate-800">+ List New Product (Up to 6 Photos)</p>
+              <span id="photoCountBadge" class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">0/6 Photos</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="newProdName" placeholder="Product Name *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <select id="newProdCat" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+                <option value="Home Appliances">Home Appliances</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Dairy & Bread">Dairy & Bread</option>
+                <option value="Fruits & Veg">Fruits & Veg</option>
+                <option value="Instant & Cafe">Instant & Cafe</option>
+                <option value="Snacks & Munchies">Snacks & Munchies</option>
+                <option value="Cold Drinks">Cold Drinks</option>
+                <option value="Atta, Rice & Dal">Atta, Rice & Dal</option>
+                <option value="Home & Personal">Home & Personal</option>
+              </select>
+              <input id="newProdUnit" placeholder="Pack Size / Specs (e.g. 1.5 L / 500 g)" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdPrice" type="number" placeholder="Selling Price ₹ *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdMrp" type="number" placeholder="MRP ₹" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+              <input id="newProdBarcode" placeholder="SKU / Barcode #" class="text-xs p-2.5 border rounded-xl bg-slate-50">
+            </div>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 text-center">
+              <label class="cursor-pointer block">
+                <span class="text-xs font-extrabold text-emerald-700">📸 Upload 1 to 6 Product Photos</span>
+                <input type="file" accept="image/*" multiple onchange="handleProductImages(this.files)" class="hidden">
+              </label>
+              <div id="imagePreviewGrid" class="grid grid-cols-6 gap-1.5 mt-2"></div>
+            </div>
+            <button id="publishProdBtn" onclick="addProduct()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-3 rounded-xl">Publish Product to Store</button>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-800">🔔 Incoming Store Orders</h3>
+            <div id="shopOrdersList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">📦 Store Inventory Manager (Edit Price, Stock & Delete)</h3>
+              <p class="text-[11px] text-slate-500">Manage all products listed by your store or hide/delete any item anytime</p>
+            </div>
+            <input id="shopInvSearch" onkeyup="renderAll()" placeholder="Filter store items..." class="text-xs border px-3 py-1.5 rounded-xl bg-slate-50">
+          </div>
+          <div id="shopInventoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </main>
+
+      <!-- ==================== 3. PICKER / DARK STORE DASHBOARD ==================== -->
+      <main id="view-picker" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl flex justify-between items-center">
+          <div>
+            <h2 class="font-extrabold text-base text-amber-950">📦 Dark Store Packing & QC Console</h2>
+            <p class="text-xs text-amber-800 mt-0.5">Verify every SKU barcode, check expiry/seal, and hand over tamper-proof bag to Rider</p>
+          </div>
+          <span class="bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full">TARGET SLA: 2 MINS</span>
+        </div>
+        <div id="pickerOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </main>
+
+      <!-- ==================== 4. RIDER DELIVERY DASHBOARD ==================== -->
+      <main id="view-rider" class="hidden space-y-4">
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="font-extrabold text-base text-blue-950">🛵 Delivery Partner Command Console</h2>
+            <p class="text-xs text-blue-700">₹25/delivery + 100% Customer Tips • Mandatory Doorstep POD Photo + 4-Digit OTP</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="bg-blue-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">● ON DUTY</span>
+            <p id="riderEarnings" class="text-sm font-extrabold text-blue-950 bg-white px-3 py-1 rounded-xl border">Earned: ₹0</p>
+          </div>
+        </div>
+        <div id="riderOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </main>
+
+      <!-- ==================== 5. SUPER OWNER / ADMIN COMMAND CENTER ==================== -->
+      <main id="view-admin" class="hidden space-y-5">
+        <div class="bg-slate-950 text-white p-4 sm:p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3 shadow-lg">
+          <div>
+            <span class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider">FOUNDER & SUPER OWNER COMMAND CENTER</span>
+            <h2 class="font-extrabold text-base sm:text-lg">Gyandhan Kumar Chaurasiya • Zippixy Technologies</h2>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold text-rose-800">Ends in:</span>
-            <span id="flashTimer" class="bg-slate-950 text-amber-400 text-xs font-extrabold px-3 py-1 rounded-lg tracking-wider">09:59</span>
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold px-3 py-1 rounded-xl">● SYSTEM LIVE</span>
+            <span class="text-2xl">👑</span>
           </div>
         </div>
 
-        <!-- Live Order Tracking Banner -->
-        <div id="activeOrderBanner" class="hidden bg-white border-2 border-emerald-500 p-4 rounded-2xl shadow-md space-y-2.5">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="text-xs sm:text-sm font-extrabold text-emerald-950">🟢 LIVE ORDER TRACKING: <span id="trackCode"></span></span>
-            <div class="flex items-center gap-2">
-              <button id="trackInvoiceBtn" class="bg-slate-900 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg">📄 Download PDF Bill</button>
-              <span id="trackStatus" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">PLACED</span>
-            </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Gross GMV Sales</p>
+            <p id="adminRevenue" class="text-lg font-extrabold text-emerald-400 mt-0.5">₹0</p>
           </div>
-          <div class="grid grid-cols-4 gap-2 pt-1">
-            <div id="step-1" class="h-2 rounded-full bg-emerald-600"></div>
-            <div id="step-2" class="h-2 rounded-full bg-slate-200"></div>
-            <div id="step-3" class="h-2 rounded-full bg-slate-200"></div>
-            <div id="step-4" class="h-2 rounded-full bg-slate-200"></div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Net Profit (10%)</p>
+            <p id="adminCommission" class="text-lg font-extrabold text-amber-400 mt-0.5">₹0</p>
           </div>
-          <div class="flex justify-between items-center pt-1 bg-slate-50 px-3 py-2 rounded-xl">
-            <p class="text-xs text-slate-700 font-bold">Arriving at doorstep in ~9 mins • Share 4-Digit Delivery OTP:</p>
-            <span id="trackOtp" class="bg-slate-950 text-amber-400 font-extrabold text-sm px-3.5 py-1 rounded-lg tracking-widest">----</span>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Total Orders</p>
+            <p id="adminOrderCount" class="text-lg font-extrabold text-sky-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Catalog Products</p>
+            <p id="adminSkuCount" class="text-lg font-extrabold text-purple-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Support Tickets</p>
+            <p id="adminTicketCount" class="text-lg font-extrabold text-rose-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
+            <p class="text-[11px] text-slate-400">Verified Users</p>
+            <p id="adminUserCount" class="text-lg font-extrabold text-teal-400 mt-0.5">0</p>
           </div>
         </div>
 
-        <!-- Horizontal Category Filter Bar -->
-        <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
-
-        <!-- Responsive Product Catalog Grid -->
-        <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 id="catalogHeading" class="font-extrabold text-slate-900 text-base sm:text-lg">🔥 Bestsellers, Groceries & Home Appliances</h3>
-            <span id="itemCounter" class="text-xs text-slate-600 font-bold bg-white border px-3 py-1 rounded-full shadow-sm"></span>
+        <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
+          <h3 class="font-extrabold text-xs sm:text-sm text-slate-800 uppercase">📈 Real-Time Business Intelligence & Fulfilment Analytics</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">Order Pipeline Status</p><canvas id="ordersBarChart" height="165"></canvas></div>
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">Catalog Category Mix</p><canvas id="categoryPieChart" height="165"></canvas></div>
+            <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">10-Min SLA Speed Trend (Mins)</p><canvas id="slaLineChart" height="165"></canvas></div>
           </div>
-          <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
         </div>
 
-        <!-- Bottom 2-Column Section: GPS Map + Flagship Founder Showcase -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-sm flex flex-col justify-between">
-            <div class="flex justify-between items-center">
-              <p class="text-xs sm:text-sm font-extrabold text-slate-800">📍 Pin Ranchi Delivery Doorstep</p>
-              <button onclick="useCurrentGPS()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm">🎯 Use Live GPS</button>
-            </div>
-            <div id="map" class="h-44 rounded-xl z-10 border"></div>
-            <input id="custAddress" type="text" value="Kishore Ganj, Ranchi, Jharkhand" placeholder="House No. / Flat / Street / Landmark" class="w-full text-xs bg-slate-50 border px-3 py-2.5 rounded-xl font-semibold">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-2.5">
+            <h3 class="font-extrabold text-xs sm:text-sm text-amber-950 uppercase">🎫 Customer Support & Refund Claims (Photo Verification)</h3>
+            <div id="adminTicketsList" class="space-y-2"></div>
           </div>
 
-          <footer class="bg-slate-950 text-white p-5 sm:p-6 rounded-2xl space-y-3.5 shadow-xl border border-slate-800 flex flex-col justify-between">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold px-3 py-1 rounded-full tracking-wider">FOUNDER & ARCHITECTURE</span>
-                <span class="text-xs text-amber-400 font-extrabold">Zippixy Technologies • 2026</span>
-              </div>
-              <h3 class="font-extrabold text-lg sm:text-xl text-white">Built & Founded by <span class="text-emerald-400">Gyandhan Kumar Chaurasiya</span></h3>
-              <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
-                <strong>Zippixy</strong> is an end-to-end 10-minute hyperlocal quick-commerce ecosystem conceptualized, architected, and engineered by <strong>Gyandhan Kumar Chaurasiya</strong>, a <strong>Class 11 student</strong> with a vision to power hyperlocal dark stores with instant logistics, automated GST tax invoicing, and zero-fraud delivery verification.
-              </p>
-              <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-                <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
-                  <p class="text-xs font-extrabold text-emerald-400">10 Mins</p>
-                  <p class="text-[10px] text-slate-400">Hyperlocal SLA</p>
-                </div>
-                <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
-                  <p class="text-xs font-extrabold text-amber-400">5 Portals</p>
-                  <p class="text-[10px] text-slate-400">Unified Ecosystem</p>
-                </div>
-                <div class="bg-white/5 border border-white/10 p-2 rounded-xl">
-                  <p class="text-xs font-extrabold text-sky-400">OTP + POD</p>
-                  <p class="text-[10px] text-slate-400">Zero-Fraud Tech</p>
-                </div>
-              </div>
+          <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h3 class="font-extrabold text-xs sm:text-sm text-red-700 uppercase">🚫 Anti-Fraud Customer Control (Block / Unblock)</h3>
+            <div id="adminUsersList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
+            <h3 class="font-extrabold text-xs sm:text-sm text-amber-400">🔑 Generate Partner / Staff Login Credentials</h3>
+            <div class="grid grid-cols-2 gap-2 text-slate-900">
+              <input id="staffNewName" placeholder="Full Name" class="text-xs p-2.5 rounded-xl bg-white">
+              <select id="staffNewRole" class="text-xs p-2.5 rounded-xl bg-white font-bold">
+                <option value="shopkeeper">Shopkeeper</option>
+                <option value="picker">Picker</option>
+                <option value="rider">Rider</option>
+              </select>
+              <input id="staffNewId" placeholder="Login ID (e.g. raj@zippixy.in)" class="text-xs p-2.5 rounded-xl bg-white">
+              <input id="staffNewPass" placeholder="Password" class="text-xs p-2.5 rounded-xl bg-white">
             </div>
-            <div class="border-t border-slate-800 pt-3 flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
-              <span>© 2026 Zippixy Technologies • All Rights Reserved</span>
-              <div class="flex gap-3">
-                <button onclick="openHelpModal()" class="text-amber-400 font-bold hover:underline">24×7 Support</button>
-                <button onclick="switchCustTab('account')" class="text-emerald-400 font-bold hover:underline">Terms & Policy</button>
-              </div>
-            </div>
-          </footer>
+            <button onclick="createStaffAccount()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">+ Create Partner Credentials</button>
+            <div id="staffAccountsList" class="space-y-1.5 pt-1"></div>
+          </div>
+
+          <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h3 class="font-extrabold text-sm text-slate-800">🪪 Rider Fleet Applications (Approve / Reject)</h3>
+            <div id="adminRiderApps" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
+          <h3 class="font-extrabold text-sm text-slate-800">📊 Master Orders Ledger, PDF Invoices & Delivery POD Photos</h3>
+          <div id="adminAllOrders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </main>
-
-      <!-- TAB 2: VISUAL CATEGORIES -->
-      <main id="cust-tab-categories" class="hidden space-y-4">
-        <div>
-          <h2 class="font-extrabold text-lg text-slate-900">🗂️ Explore All Categories</h2>
-          <p class="text-xs text-slate-500">Tap any category to shop 10-minute doorstep essentials & home appliances</p>
-        </div>
-        <div id="visualCategoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
-      </main>
-
-      <!-- TAB 3: MY ORDERS + 1-TAP REORDER + PDF TAX INVOICE + SUPPORT CENTER -->
-      <main id="cust-tab-orders" class="hidden space-y-4">
-        <div class="gold-grad text-white p-5 rounded-2xl shadow-md flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <span class="text-[10px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded uppercase">24×7 CUSTOMER SUPPORT & TICKETS</span>
-            <h2 class="font-extrabold text-base sm:text-lg mt-1">🎧 Need Help, Replacement or Instant Refund?</h2>
-            <p class="text-xs text-slate-300">Download official PDF GST Tax Invoices, 1-Tap Reorder, or raise a support ticket with photo proof.</p>
-          </div>
-          <button onclick="openHelpModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow">+ Raise Support Ticket</button>
-        </div>
-
-        <div id="custTicketsMiniList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-
-        <div class="flex justify-between items-center pt-1">
-          <h2 class="font-extrabold text-base sm:text-lg text-slate-900">📦 Order History, 1-Tap Reorder & PDF Invoices</h2>
-          <span id="orderHistoryCount" class="text-xs text-slate-500 font-bold"></span>
-        </div>
-        <div id="custOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </main>
-
-      <!-- TAB 4: ACCOUNT, PASS, WISHLIST & TERMS -->
-      <main id="cust-tab-account" class="hidden space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div id="accountProfileCard" class="bg-white border rounded-2xl p-4 shadow-sm flex justify-between items-center"></div>
-          <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 p-4 rounded-2xl shadow-md flex justify-between items-center">
-            <div>
-              <span class="text-[9px] bg-slate-950 text-amber-400 font-extrabold px-2 py-0.5 rounded">ZIPPIXY PASS</span>
-              <h3 class="font-extrabold text-sm mt-1">Unlimited Free 10-Min Deliveries</h3>
-              <p class="text-[11px] font-bold">Extra 5% savings on every order • ₹49/mo</p>
-            </div>
-            <button onclick="showToast('👑 Zippixy Pass Free Trial Activated!')" class="bg-slate-950 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">Try Free</button>
-          </div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
-          <h3 class="font-extrabold text-sm text-slate-900">❤️ Saved Wishlist Items</h3>
-          <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-5 space-y-2.5 text-xs text-slate-700 leading-relaxed shadow-sm">
-          <div class="border-b pb-2">
-            <h3 class="font-extrabold text-base text-emerald-950">📜 Zippixy Terms, GST Billing & Anti-Fraud Policy</h3>
-            <p class="text-[11px] text-slate-400">© 2026 Zippixy Technologies • Founded by Gyandhan Kumar Chaurasiya</p>
-          </div>
-          <p><strong>1. About Platform & Founder:</strong> Zippixy is a 10-minute hyperlocal quick-commerce delivery platform founded and built by <strong>Gyandhan Kumar Chaurasiya</strong> (Class 11 student), delivering groceries, fresh produce, cafe snacks, and home appliances with live tracking and instant PDF GST invoices.</p>
-          <p><strong>2. Security & Photo Refunds:</strong> Every delivery is verified via 4-digit customer OTP and Rider doorstep photo proof (POD). Damaged, defective, or missing item refund claims must be submitted within 2 hours of delivery with photo proof inside the Orders & Support section.</p>
-          <div class="bg-red-50 border border-red-200 p-3 rounded-xl text-red-900">
-            <strong>3. Anti-Fraud & Permanent Account Block Policy:</strong> Placing fake COD orders, refusing doorstep deliveries repeatedly, uploading fake/edited refund photos, or misbehaving with riders/staff will result in <strong>immediate permanent blocking</strong> of your account and email ID.
-          </div>
-        </div>
-      </main>
-
-      <!-- FLOATING CART BAR -->
-      <div id="cartBar" class="hidden fixed bottom-16 lg:bottom-5 left-3 right-3 max-w-xl mx-auto bg-emerald-600 text-white p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-40 border border-emerald-400/40">
-        <div>
-          <p class="text-[11px] text-emerald-100 font-extrabold uppercase"><span id="cartCount">0</span> Items • <span id="cartSaveInline" class="text-amber-300"></span></p>
-          <p class="font-extrabold text-base">₹<span id="cartTotal">0</span> <span class="text-xs font-normal text-emerald-100">Total</span></p>
-        </div>
-        <button onclick="openCheckout()" class="bg-white text-emerald-950 font-extrabold px-5 py-2.5 rounded-xl text-xs shadow">View Cart & Checkout →</button>
-      </div>
-
-      <!-- MOBILE BOTTOM NAVIGATION BAR (Strictly hidden on Desktop lg+) -->
-      <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-40 text-[10px] font-extrabold text-slate-500 shadow-lg">
-        <button onclick="switchCustTab('home')" id="nav-home" class="flex flex-col items-center text-emerald-700"><span class="text-base">🏠</span>Home</button>
-        <button onclick="switchCustTab('categories')" id="nav-categories" class="flex flex-col items-center"><span class="text-base">🗂️</span>Categories</button>
-        <button onclick="switchCustTab('orders')" id="nav-orders" class="flex flex-col items-center"><span class="text-base">📦</span>Orders/PDF</button>
-        <button onclick="switchCustTab('account')" id="nav-account" class="flex flex-col items-center"><span class="text-base">👤</span>Account</button>
-      </nav>
     </div>
-
-    <!-- ==================== 2. SHOPKEEPER PARTNER DASHBOARD (WITH FULL INVENTORY CONTROL) ==================== -->
-    <main id="view-shopkeeper" class="hidden space-y-5">
-      <div class="bg-emerald-50 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3 border border-emerald-200">
-        <div>
-          <h2 class="font-extrabold text-base text-slate-900">🏪 Zippixy Merchant & Dark Store Partner Console</h2>
-          <p class="text-xs text-slate-500">Add, Edit Price, Toggle Stock, Delete SKUs & Manage 90% Automated Payouts</p>
-        </div>
-        <button id="shopToggleBtn" onclick="toggleShopStatus()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow">● STORE ONLINE</button>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="bg-slate-900 text-white p-4 rounded-2xl">
-          <p class="text-xs text-slate-400">Net Store Payout (90%)</p>
-          <p id="shopNetPayout" class="text-xl font-extrabold text-emerald-400 mt-1">₹0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-4 rounded-2xl">
-          <p class="text-xs text-slate-400">Platform Fee (10%)</p>
-          <p id="shopPlatformFee" class="text-xl font-extrabold text-rose-400 mt-1">₹0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-4 rounded-2xl">
-          <p class="text-xs text-slate-400">Live Catalog SKUs</p>
-          <p id="shopCatalogCount" class="text-xl font-extrabold text-amber-400 mt-1">0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-4 rounded-2xl">
-          <p class="text-xs text-slate-400">Pending Acceptance</p>
-          <p id="shopPendingCount" class="text-xl font-extrabold text-sky-400 mt-1">0</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Add Product Box -->
-        <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
-          <div class="flex justify-between items-center">
-            <p class="text-sm font-extrabold text-slate-800">+ List New Product (Up to 6 Photos)</p>
-            <span id="photoCountBadge" class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">0/6 Photos</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input id="newProdName" placeholder="Product Name *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-            <select id="newProdCat" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-              <option value="Home Appliances">Home Appliances</option>
-              <option value="Dairy & Bread">Dairy & Bread</option>
-              <option value="Fruits & Veg">Fruits & Veg</option>
-              <option value="Instant & Cafe">Instant & Cafe</option>
-              <option value="Snacks & Munchies">Snacks & Munchies</option>
-              <option value="Cold Drinks">Cold Drinks</option>
-              <option value="Atta, Rice & Dal">Atta, Rice & Dal</option>
-              <option value="Home & Personal">Home & Personal</option>
-            </select>
-            <input id="newProdUnit" placeholder="Pack Size / Specs (e.g. 1.5 L / 500 g)" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-            <input id="newProdPrice" type="number" placeholder="Selling Price ₹ *" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-            <input id="newProdMrp" type="number" placeholder="MRP ₹" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-            <input id="newProdBarcode" placeholder="SKU / Barcode #" class="text-xs p-2.5 border rounded-xl bg-slate-50">
-          </div>
-          <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 text-center">
-            <label class="cursor-pointer block">
-              <span class="text-xs font-extrabold text-emerald-700">📸 Upload 1 to 6 Product Photos</span>
-              <input type="file" accept="image/*" multiple onchange="handleProductImages(this.files)" class="hidden">
-            </label>
-            <div id="imagePreviewGrid" class="grid grid-cols-6 gap-1.5 mt-2"></div>
-          </div>
-          <button id="publishProdBtn" onclick="addProduct()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-3 rounded-xl">Publish Product to Store</button>
-        </div>
-
-        <!-- Incoming Orders Box -->
-        <div class="space-y-3">
-          <h3 class="font-extrabold text-sm text-slate-800">🔔 Incoming Store Orders</h3>
-          <div id="shopOrdersList" class="space-y-2.5"></div>
-        </div>
-      </div>
-
-      <!-- Shopkeeper Live Inventory Manager (Edit Price / Toggle Stock / Delete Product) -->
-      <div class="bg-white p-4 rounded-2xl border space-y-3 shadow-sm">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h3 class="font-extrabold text-sm text-slate-900">📦 Store Inventory Manager (Edit Price, Stock & Delete)</h3>
-            <p class="text-[11px] text-slate-500">Manage all products listed by your store or hide/delete any item anytime</p>
-          </div>
-          <input id="shopInvSearch" onkeyup="renderAll()" placeholder="Filter store items..." class="text-xs border px-3 py-1.5 rounded-xl bg-slate-50">
-        </div>
-        <div id="shopInventoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-      </div>
-    </main>
-
-    <!-- ==================== 3. PICKER / DARK STORE DASHBOARD ==================== -->
-    <main id="view-picker" class="hidden space-y-4">
-      <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl flex justify-between items-center">
-        <div>
-          <h2 class="font-extrabold text-base text-amber-950">📦 Dark Store Packing & QC Console</h2>
-          <p class="text-xs text-amber-800 mt-0.5">Verify every SKU barcode, check expiry/seal, and hand over tamper-proof bag to Rider</p>
-        </div>
-        <span class="bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full">TARGET SLA: 2 MINS</span>
-      </div>
-      <div id="pickerOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </main>
-
-    <!-- ==================== 4. RIDER DELIVERY DASHBOARD ==================== -->
-    <main id="view-rider" class="hidden space-y-4">
-      <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h2 class="font-extrabold text-base text-blue-950">🛵 Delivery Partner Command Console</h2>
-          <p class="text-xs text-blue-700">₹25/delivery + 100% Customer Tips • Mandatory Doorstep POD Photo + 4-Digit OTP</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="bg-blue-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">● ON DUTY</span>
-          <p id="riderEarnings" class="text-sm font-extrabold text-blue-950 bg-white px-3 py-1 rounded-xl border">Earned: ₹0</p>
-        </div>
-      </div>
-      <div id="riderOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </main>
-
-    <!-- ==================== 5. SUPER OWNER / ADMIN COMMAND CENTER ==================== -->
-    <main id="view-admin" class="hidden space-y-5">
-      <div class="bg-slate-950 text-white p-4 sm:p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3 shadow-lg">
-        <div>
-          <span class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider">FOUNDER & SUPER OWNER COMMAND CENTER</span>
-          <h2 class="font-extrabold text-base sm:text-lg">Gyandhan Kumar Chaurasiya • Zippixy Technologies</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold px-3 py-1 rounded-xl">● SYSTEM LIVE</span>
-          <span class="text-2xl">👑</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Gross GMV Sales</p>
-          <p id="adminRevenue" class="text-lg font-extrabold text-emerald-400 mt-0.5">₹0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Net Profit (10%)</p>
-          <p id="adminCommission" class="text-lg font-extrabold text-amber-400 mt-0.5">₹0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Total Orders</p>
-          <p id="adminOrderCount" class="text-lg font-extrabold text-sky-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Catalog Products</p>
-          <p id="adminSkuCount" class="text-lg font-extrabold text-purple-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Support Tickets</p>
-          <p id="adminTicketCount" class="text-lg font-extrabold text-rose-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-900 text-white p-3.5 rounded-2xl">
-          <p class="text-[11px] text-slate-400">Verified Users</p>
-          <p id="adminUserCount" class="text-lg font-extrabold text-teal-400 mt-0.5">0</p>
-        </div>
-      </div>
-
-      <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
-        <h3 class="font-extrabold text-xs sm:text-sm text-slate-800 uppercase">📈 Real-Time Business Intelligence & Fulfilment Analytics</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">Order Pipeline Status</p><canvas id="ordersBarChart" height="165"></canvas></div>
-          <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">Catalog Category Mix</p><canvas id="categoryPieChart" height="165"></canvas></div>
-          <div class="bg-slate-50 p-3 rounded-xl border"><p class="text-[11px] font-bold text-slate-500 mb-2">10-Min SLA Speed Trend (Mins)</p><canvas id="slaLineChart" height="165"></canvas></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl space-y-2.5">
-          <h3 class="font-extrabold text-xs sm:text-sm text-amber-950 uppercase">🎫 Customer Support & Refund Claims (Photo Verification)</h3>
-          <div id="adminTicketsList" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
-          <h3 class="font-extrabold text-xs sm:text-sm text-red-700 uppercase">🚫 Anti-Fraud Customer Control (Block / Unblock)</h3>
-          <div id="adminUsersList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
-          <h3 class="font-extrabold text-xs sm:text-sm text-amber-400">🔑 Generate Partner / Staff Login Credentials</h3>
-          <div class="grid grid-cols-2 gap-2 text-slate-900">
-            <input id="staffNewName" placeholder="Full Name" class="text-xs p-2.5 rounded-xl bg-white">
-            <select id="staffNewRole" class="text-xs p-2.5 rounded-xl bg-white font-bold">
-              <option value="shopkeeper">Shopkeeper</option>
-              <option value="picker">Picker</option>
-              <option value="rider">Rider</option>
-            </select>
-            <input id="staffNewId" placeholder="Login ID (e.g. raj@zippixy.in)" class="text-xs p-2.5 rounded-xl bg-white">
-            <input id="staffNewPass" placeholder="Password" class="text-xs p-2.5 rounded-xl bg-white">
-          </div>
-          <button onclick="createStaffAccount()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">+ Create Partner Credentials</button>
-          <div id="staffAccountsList" class="space-y-1.5 pt-1"></div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm">
-          <h3 class="font-extrabold text-sm text-slate-800">🪪 Rider Fleet Applications (Approve / Reject)</h3>
-          <div id="adminRiderApps" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="bg-white border rounded-2xl p-4 space-y-3 shadow-sm">
-        <h3 class="font-extrabold text-sm text-slate-800">📊 Master Orders Ledger, PDF Invoices & Delivery POD Photos</h3>
-        <div id="adminAllOrders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-    </main>
   </div>
 
-  <!-- ==================== MODALS & SLIDE DRAWERS ==================== -->
+  <!-- ==================== SHARED MODALS & DRAWERS ==================== -->
 
   <!-- 1. PRODUCT QUICK-VIEW & 6-PHOTO GALLERY MODAL -->
   <div id="galleryModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
@@ -563,43 +697,22 @@
     </div>
   </div>
 
-  <!-- 2. CUSTOMER LOGIN & CREATE NEW ACCOUNT MODAL (INSTANT PASSWORD LOGIN + SIGN UP) -->
-  <div id="custAuthModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl">
+  <!-- 2. STAFF & SUPER OWNER LOGIN MODAL (ACCESSIBLE FROM LOGIN GATE TOO!) -->
+  <div id="staffModal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border border-slate-700">
       <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-base text-slate-900">👤 Customer Account</h3>
-        <button onclick="closeCustomerAuth()" class="bg-slate-100 w-7 h-7 rounded-full font-bold text-slate-500">✕</button>
+        <h3 class="font-extrabold text-base text-emerald-400">🔐 Partner & Super Owner Portal</h3>
+        <button onclick="closeStaffModal()" class="text-slate-400 font-bold text-lg">✕</button>
       </div>
-
-      <!-- Switch Tabs: Login vs Create New Account -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
-        <button id="tabAuthLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-emerald-900 shadow-sm">🔑 Login</button>
-        <button id="tabAuthSignup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-slate-600">✨ Create Account</button>
-      </div>
-
-      <!-- MODE A: INSTANT EMAIL + PASSWORD LOGIN (NO REPEATED OTP NEEDED!) -->
-      <div id="authLoginPane" class="space-y-2.5">
-        <p class="text-[11px] text-slate-500">Sign in instantly with your registered Gmail & Password—no OTP wait needed!</p>
-        <input id="loginEmail" type="email" placeholder="Registered Gmail Address *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <input id="loginPass" type="password" placeholder="Your Password *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <button id="btnLoginSubmit" onclick="loginCustomerWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">Login Instantly →</button>
-        <p class="text-center text-[11px] text-slate-500 pt-1">New to Zippixy? <button onclick="switchAuthMode('signup')" class="text-emerald-700 font-extrabold underline">Create a New Account</button></p>
-      </div>
-
-      <!-- MODE B: CREATE NEW ACCOUNT (SIGN UP WITH PASSWORD) -->
-      <div id="authSignupPane" class="hidden space-y-2.5">
-        <p class="text-[11px] text-slate-500">Create your Zippixy account once and log in anytime with your password.</p>
-        <input id="regName" placeholder="Full Name *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <input id="regPhone" placeholder="10-Digit Mobile Number *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <input id="regEmail" type="email" placeholder="Gmail Address (name@gmail.com) *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <input id="regPass" type="password" placeholder="Create Password (min 6 chars) *" class="w-full text-xs border p-2.5 rounded-xl bg-slate-50">
-        <label class="flex items-start gap-2 text-[10px] text-slate-600">
-          <input id="agreeTermsCheck" type="checkbox" checked class="mt-0.5 accent-emerald-600">
-          <span>I agree to Zippixy Terms & Anti-Fraud Policy. Fake orders or refund abuse will permanently block my account.</span>
-        </label>
-        <button id="btnSignupSubmit" onclick="registerCustomerAccount()" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs shadow">✨ Create New Account</button>
-        <p class="text-center text-[11px] text-slate-500 pt-1">Already have an account? <button onclick="switchAuthMode('login')" class="text-emerald-700 font-extrabold underline">Login here</button></p>
-      </div>
+      <select id="loginRoleSelect" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl font-bold text-white">
+        <option value="admin">Super Owner / Admin</option>
+        <option value="shopkeeper">Shopkeeper Partner</option>
+        <option value="picker">Dark Store Picker</option>
+        <option value="rider">Delivery Rider</option>
+      </select>
+      <input id="staffLoginId" placeholder="User ID / Email" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white">
+      <input id="staffLoginPass" type="password" placeholder="Secret Password" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white">
+      <button onclick="loginStaff()" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow">Unlock Console →</button>
     </div>
   </div>
 
@@ -631,26 +744,7 @@
     </div>
   </div>
 
-  <!-- 4. STAFF & SUPER OWNER LOGIN MODAL -->
-  <div id="staffModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 text-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border border-slate-700">
-      <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-base text-emerald-400">🔐 Partner & Super Owner Portal</h3>
-        <button onclick="closeStaffModal()" class="text-slate-400 font-bold text-lg">✕</button>
-      </div>
-      <select id="loginRoleSelect" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl font-bold text-white">
-        <option value="admin">Super Owner / Admin</option>
-        <option value="shopkeeper">Shopkeeper Partner</option>
-        <option value="picker">Dark Store Picker</option>
-        <option value="rider">Delivery Rider</option>
-      </select>
-      <input id="staffLoginId" placeholder="User ID / Email" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white">
-      <input id="staffLoginPass" type="password" placeholder="Secret Password" class="w-full text-xs bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white">
-      <button onclick="loginStaff()" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow">Unlock Console →</button>
-    </div>
-  </div>
-
-  <!-- 5. RIDER POD PHOTO MODAL -->
+  <!-- 4. RIDER POD PHOTO MODAL -->
   <div id="podModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center">
@@ -670,14 +764,14 @@
     </div>
   </div>
 
-  <!-- 6. SLIDE-IN RIGHT SIDE CART & CHECKOUT DRAWER (BLINKIT / ZEPTO STYLE) -->
+  <!-- 5. SLIDE-IN RIGHT SIDE CART & CHECKOUT DRAWER -->
   <div id="checkoutModal" class="hidden fixed inset-0 bg-black/60 z-50 flex justify-end">
     <div class="bg-white w-full max-w-md h-full p-5 space-y-3 overflow-y-auto shadow-2xl slide-right flex flex-col justify-between">
       <div class="space-y-3">
         <div class="flex justify-between items-center border-b pb-2.5">
           <div>
             <h3 class="font-extrabold text-base">🛒 Your Zippixy Cart</h3>
-            <p class="text-[11px] text-emerald-700 font-bold">⚡ Delivery in 10 mins to Ranchi doorstep</p>
+            <p class="text-[11px] text-emerald-700 font-bold">⚡ Delivery in 9 mins to Ranchi doorstep</p>
           </div>
           <button onclick="closeCheckout()" class="bg-slate-100 w-8 h-8 rounded-full font-bold text-slate-600">✕</button>
         </div>
@@ -689,10 +783,8 @@
           </div>
         </div>
 
-        <!-- Cart Items with Live +/- Controls -->
         <div id="checkoutItems" class="space-y-2"></div>
 
-        <!-- Delivery Slot Selector -->
         <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
           <button onclick="setDeliverySlot('Express 10 Mins')" id="slot-express" class="p-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900">⚡ Express 10 Mins</button>
           <button onclick="setDeliverySlot('Scheduled Evening')" id="slot-sched" class="p-2 rounded-xl border bg-white text-slate-600">🕒 Schedule Later</button>
@@ -749,7 +841,7 @@
     </div>
   </div>
 
-  <!-- 7. INSTANT UPI QR MODAL -->
+  <!-- 6. INSTANT UPI QR MODAL -->
   <div id="upiModal" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center space-y-3 shadow-2xl">
       <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full">ZIPPIXY INSTANT UPI</span>
@@ -761,7 +853,7 @@
     </div>
   </div>
 
-  <!-- 8. RIDER APPLICATION MODAL -->
+  <!-- 7. RIDER APPLICATION MODAL -->
   <div id="riderModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center">
@@ -791,9 +883,9 @@
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // 36 DISTINCT PRODUCTS WITH 100% ACCURATE MATCHING HD IMAGES
+  // 40 DISTINCT PRODUCTS WITH UNIQUE HD PHOTOS ACROSS 9 CATEGORIES
   const STARTER_PRODUCTS = [
-    // Home Appliances
+    // Home Appliances (8 Items)
     { id: 'sp-13', name: 'Prestige 1.5L Stainless Steel Electric Kettle', category: 'Home Appliances', unit: '1.5 Litre • 1500W', price: 699, mrp: 1195, rating: 4.9, desc: 'Rapid boil stainless steel electric kettle with auto cut-off & 360° swivel base.', images: ['https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-14', name: 'Philips 2100W Touch Induction Cooktop', category: 'Home Appliances', unit: '1 Unit • 2100W', price: 2199, mrp: 3295, rating: 4.8, desc: 'Micro-crystal plate induction stove with Indian preset cooking menus.', images: ['https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-15', name: 'Bajaj Majesty 1000W Non-Stick Dry Iron', category: 'Home Appliances', unit: '1 Unit • 1000W', price: 549, mrp: 850, rating: 4.7, desc: 'Lightweight Teflon-coated soleplate iron with thermal fuse protection.', images: ['https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=500&q=80'] },
@@ -803,7 +895,13 @@
     { id: 'sp-19', name: 'Syska 9W Cool Daylight LED Bulb Combo', category: 'Home Appliances', unit: 'Pack of 2', price: 149, mrp: 240, rating: 4.8, desc: 'High lumen energy-saving B22 base LED bulbs with surge protection.', images: ['https://images.unsplash.com/photo-1550985616-12374737f796?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-20', name: 'Belkin 4-Socket Surge Extension Board', category: 'Home Appliances', unit: '2m Heavy Cord', price: 499, mrp: 799, rating: 4.8, desc: 'Universal sockets with master switch & overload protection for laptop/TV.', images: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=500&q=80'] },
 
-    // Dairy & Bread
+    // Electronics (4 Items)
+    { id: 'sp-37', name: 'OnePlus Bullets Wireless Z2 Neckband', category: 'Electronics', unit: '30 Hr Battery', price: 1599, mrp: 2299, rating: 4.9, desc: '10-min charge gives 20 hrs playback with 12.4mm bass drivers & IP55 rating.', images: ['https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-38', name: 'boAt Airdopes 141 ANC TWS Earbuds', category: 'Electronics', unit: '42 Hr Playtime', price: 1199, mrp: 2990, rating: 4.8, desc: 'Active Noise Cancellation, BEAST low-latency mode & ASAP fast charge.', images: ['https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-39', name: 'Mi 20000mAh 33W Super Fast Power Bank', category: 'Electronics', unit: 'Triple Port', price: 1799, mrp: 2499, rating: 4.9, desc: 'Two-way 33W fast charging Type-C & USB power bank with 12-layer protection.', images: ['https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=500&q=80'] },
+    { id: 'sp-40', name: 'Portronics 65W GaN Fast Wall Charger', category: 'Electronics', unit: 'Type-C PD', price: 1299, mrp: 1999, rating: 4.8, desc: 'Ultra-compact 65W charger for laptops, iPhones & Android flagships.', images: ['https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=500&q=80'] },
+
+    // Dairy & Bread (6 Items)
     { id: 'sp-1', name: 'Amul Gold Full Cream Fresh Milk', category: 'Dairy & Bread', unit: '500 ml Pouch', price: 34, mrp: 36, rating: 4.9, desc: 'Rich 6% fat homogenized full cream milk delivered chilled.', images: ['https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-2', name: 'Amul Fresh Malai Paneer Block', category: 'Dairy & Bread', unit: '200 g', price: 88, mrp: 98, rating: 4.8, desc: 'Soft, creamy, high-protein fresh paneer cubes for curries & snacks.', images: ['https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-3', name: 'Amul Pasteurised Table Butter', category: 'Dairy & Bread', unit: '100 g', price: 58, mrp: 60, rating: 4.9, desc: 'Classic salted butter for toast, parathas & baking.', images: ['https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=500&q=80'] },
@@ -811,7 +909,7 @@
     { id: 'sp-5', name: 'Farm Fresh Protein White Eggs', category: 'Dairy & Bread', unit: '6 pcs Tray', price: 48, mrp: 58, rating: 4.8, desc: 'Hygienically packed farm fresh table eggs.', images: ['https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-6', name: 'Amul Masti Thick Fresh Curd (Dahi)', category: 'Dairy & Bread', unit: '400 g Cup', price: 35, mrp: 40, rating: 4.7, desc: 'Thick, creamy probiotic dahi made from pasteurised milk.', images: ['https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=500&q=80'] },
 
-    // Fruits & Veg
+    // Fruits & Veg (6 Items)
     { id: 'sp-7', name: 'Fresh Robusta Yellow Bananas', category: 'Fruits & Veg', unit: '6 pcs', price: 32, mrp: 45, rating: 4.8, desc: 'Naturally ripened energy-rich bananas.', images: ['https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-8', name: 'Farm Fresh Hybrid Red Tomatoes', category: 'Fruits & Veg', unit: '500 g', price: 24, mrp: 36, rating: 4.6, desc: 'Juicy, firm red tomatoes sorted daily.', images: ['https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-9', name: 'Nasik Graded Red Onions', category: 'Fruits & Veg', unit: '1 kg', price: 38, mrp: 48, rating: 4.7, desc: 'Pungent, fresh medium-sized red onions.', images: ['https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=500&q=80'] },
@@ -819,35 +917,36 @@
     { id: 'sp-11', name: 'Shimla Crisp Royal Red Apples', category: 'Fruits & Veg', unit: '4 pcs (550 g)', price: 119, mrp: 150, rating: 4.9, desc: 'Crunchy, sweet Himalayan apples.', images: ['https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-12', name: 'Fresh Green Salad & Coriander Pack', category: 'Fruits & Veg', unit: '250 g', price: 22, mrp: 32, rating: 4.6, desc: 'Handpicked green coriander, chillies & salad greens.', images: ['https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80'] },
 
-    // Instant & Cafe
+    // Instant & Cafe (4 Items)
     { id: 'sp-21', name: 'Maggi 2-Minute Masala Noodles', category: 'Instant & Cafe', unit: '280 g (4 Pack)', price: 56, mrp: 60, rating: 4.9, desc: 'India’s favorite masala instant noodles.', images: ['https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-22', name: 'Nescafe Chilled Intense Cold Coffee', category: 'Instant & Cafe', unit: '180 ml Can', price: 40, mrp: 45, rating: 4.8, desc: 'Ready-to-drink creamy cold coffee.', images: ['https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-23', name: 'Quaker Rolled Breakfast Oats', category: 'Instant & Cafe', unit: '400 g', price: 79, mrp: 95, rating: 4.7, desc: '100% wholegrain oats for quick healthy breakfast.', images: ['https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-24', name: 'Pintola High Protein Peanut Butter', category: 'Instant & Cafe', unit: '350 g Jar', price: 169, mrp: 215, rating: 4.9, desc: '30g protein per 100g creamy roasted peanut butter.', images: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80'] },
 
-    // Snacks & Munchies
+    // Snacks & Munchies (4 Items)
     { id: 'sp-25', name: "Lay's India's Magic Masala Chips", category: 'Snacks & Munchies', unit: '90 g', price: 20, mrp: 20, rating: 4.8, desc: 'Crispy spicy masala potato chips.', images: ['https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-26', name: 'Haldiram Classic Aloo Bhujia', category: 'Snacks & Munchies', unit: '200 g', price: 54, mrp: 60, rating: 4.9, desc: 'Authentic crispy potato & gram flour sev.', images: ['https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-27', name: 'Cadbury Dairy Milk Silk Chocolate', category: 'Snacks & Munchies', unit: '60 g Bar', price: 85, mrp: 95, rating: 4.9, desc: 'Smooth, rich and creamy milk chocolate bar.', images: ['https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-28', name: 'Oreo Chocolate Creme Biscuits', category: 'Snacks & Munchies', unit: '120 g', price: 32, mrp: 35, rating: 4.7, desc: 'Crunchy cocoa biscuits with rich vanilla creme.', images: ['https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=500&q=80'] },
 
-    // Cold Drinks
+    // Cold Drinks (2 Items)
     { id: 'sp-29', name: 'Coca-Cola Original Chilled Bottle', category: 'Cold Drinks', unit: '750 ml', price: 40, mrp: 45, rating: 4.8, desc: 'Refreshing sparkling cola served chilled.', images: ['https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-30', name: 'Real Mixed Fruit Power Juice', category: 'Cold Drinks', unit: '1 Litre Pack', price: 112, mrp: 130, rating: 4.7, desc: 'Goodness of 9 fruits with no added preservatives.', images: ['https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80'] },
 
-    // Atta, Rice & Dal
+    // Atta, Rice & Dal (4 Items)
     { id: 'sp-31', name: 'Aashirvaad Shudh Chakki Whole Atta', category: 'Atta, Rice & Dal', unit: '5 kg Bag', price: 225, mrp: 265, rating: 4.9, desc: '100% MP Sharbati whole wheat flour for soft rotis.', images: ['https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-32', name: 'India Gate Classic Basmati Rice', category: 'Atta, Rice & Dal', unit: '1 kg', price: 138, mrp: 165, rating: 4.8, desc: 'Aged extra-long grain aromatic basmati rice.', images: ['https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-33', name: 'Tata Sampann Unpolished Toor Dal', category: 'Atta, Rice & Dal', unit: '1 kg', price: 168, mrp: 195, rating: 4.8, desc: 'Protein-rich unpolished arhar/toor dal.', images: ['https://images.unsplash.com/photo-1585996746425-a64f05d0f223?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-34', name: 'Fortune Kachchi Ghani Mustard Oil', category: 'Atta, Rice & Dal', unit: '1 Litre', price: 158, mrp: 185, rating: 4.8, desc: 'Pure cold-pressed pungent mustard cooking oil.', images: ['https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=500&q=80'] },
 
-    // Home & Personal
+    // Home & Personal (2 Items)
     { id: 'sp-35', name: 'Surf Excel Easy Wash Detergent', category: 'Home & Personal', unit: '500 g', price: 68, mrp: 78, rating: 4.8, desc: 'Removes tough stains effortlessly in bucket & machine.', images: ['https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=500&q=80'] },
     { id: 'sp-36', name: 'Vim Dishwash Lemon Liquid Gel', category: 'Home & Personal', unit: '500 ml', price: 109, mrp: 125, rating: 4.8, desc: 'Power of 100 lemons for grease-free utensils.', images: ['https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=500&q=80'] }
   ];
 
   const CATEGORY_META = [
     { name: 'Home Appliances', icon: '🔌', desc: 'Kettle, Induction, Iron & Mixer', bg: 'bg-indigo-50 border-indigo-200' },
+    { name: 'Electronics', icon: '🎧', desc: 'Neckbands, TWS, Powerbanks & GaN', bg: 'bg-cyan-50 border-cyan-200' },
     { name: 'Dairy & Bread', icon: '🥛', desc: 'Milk, Paneer, Butter, Eggs & Curd', bg: 'bg-sky-50 border-sky-200' },
     { name: 'Fruits & Veg', icon: '🍅', desc: 'Farm Fresh Daily Produce', bg: 'bg-emerald-50 border-emerald-200' },
     { name: 'Instant & Cafe', icon: '🍜', desc: 'Maggi, Cold Coffee & Oats', bg: 'bg-amber-50 border-amber-200' },
@@ -868,6 +967,7 @@
   let wishlist = JSON.parse(localStorage.getItem('zippixy_wishlist') || '[]');
   let uploadedBase64Images = [], ticketProofImages = [], podPhotoBase64 = "";
   let activePodOrder = null, activeCategory = 'All', appliedDiscount = 0, riderTip = 0, deliveryInstruction = 'Call on arrival', deliverySlot = 'Express 10 Mins', shopOnline = true;
+  const HUB_LAT = 23.3745, HUB_LNG = 85.3230;
   let selectedLat = 23.3775, selectedLng = 85.3240;
   let currentCustomer = JSON.parse(localStorage.getItem('zippixy_customer') || 'null');
   let activeStaff = JSON.parse(sessionStorage.getItem('zippixy_staff') || 'null');
@@ -892,6 +992,88 @@
     t.innerText = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 3400);
+  }
+
+  // ==================== LOGIN-FIRST GATE CONTROLLER ====================
+  function switchGateTab(mode) {
+    const isLogin = mode === 'login';
+    document.getElementById('gateLoginPane').classList.toggle('hidden', !isLogin);
+    document.getElementById('gateSignupPane').classList.toggle('hidden', isLogin);
+    document.getElementById('gateTabLogin').className = isLogin ? 'py-2.5 rounded-xl bg-white text-emerald-950 shadow-sm transition' : 'py-2.5 rounded-xl text-slate-600 transition';
+    document.getElementById('gateTabSignup').className = !isLogin ? 'py-2.5 rounded-xl bg-white text-emerald-950 shadow-sm transition' : 'py-2.5 rounded-xl text-slate-600 transition';
+  }
+
+  async function registerCustomerAccount() {
+    if (!document.getElementById('agreeTermsCheck').checked) return showToast('Accept Terms & Policy first');
+    const full_name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const password = document.getElementById('regPass').value.trim();
+
+    if (!full_name || !phone || !email.includes('@')) return showToast('Fill Name, Phone & Gmail');
+    if (password.length < 6) return showToast('Password must be at least 6 characters');
+
+    const btn = document.getElementById('btnSignupSubmit');
+    btn.innerText = 'Creating Account...'; btn.disabled = true;
+
+    const { data: existing } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    if (existing && existing.password) {
+      btn.innerText = '✨ Create Account & Enter Store →'; btn.disabled = false;
+      switchGateTab('login');
+      document.getElementById('loginEmail').value = email;
+      return showToast('Account already exists! Login with your password.');
+    }
+
+    db.auth.signUp({ email, password, options: { data: { full_name, phone } } }).catch(() => {});
+
+    const { error } = await db.from('users').upsert([{
+      email, full_name, phone, password, role: 'customer', is_blocked: false
+    }], { onConflict: 'email' }).select().single();
+
+    btn.innerText = '✨ Create Account & Enter Store →'; btn.disabled = false;
+    if (error) return showToast('Error: ' + error.message);
+
+    currentCustomer = { email, full_name, phone, verified: true };
+    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+    applyActiveView(); fetchData();
+    showToast(`🎉 Account Created! Welcome ${full_name}`);
+  }
+
+  async function loginCustomerWithPassword() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPass').value.trim();
+    if (!email || !password) return showToast('Enter Gmail & Password');
+
+    const btn = document.getElementById('btnLoginSubmit');
+    btn.innerText = 'Authenticating...'; btn.disabled = true;
+
+    const { data: userRec } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    btn.innerText = 'Login & Enter Zippixy Store →'; btn.disabled = false;
+
+    if (!userRec) return showToast('❌ Account not found! Click "Create Account" first.');
+    if (userRec.is_blocked) return showToast('🚫 Account blocked due to policy violation!');
+    if (!userRec.password) {
+      switchGateTab('signup');
+      document.getElementById('regEmail').value = email;
+      document.getElementById('regName').value = userRec.full_name || '';
+      document.getElementById('regPhone').value = userRec.phone || '';
+      return showToast('Set your password once in Create Account to enter!');
+    }
+    if (userRec.password !== password) return showToast('❌ Incorrect Password! Try again.');
+
+    currentCustomer = { email: userRec.email, full_name: userRec.full_name, phone: userRec.phone, verified: true };
+    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
+    applyActiveView(); fetchData();
+    showToast(`✅ Welcome back, ${userRec.full_name}!`);
+  }
+
+  function logoutCustomer() {
+    if (!confirm(`Logout from ${currentCustomer?.full_name || 'Account'}?`)) return;
+    currentCustomer = null;
+    localStorage.removeItem('zippixy_customer');
+    db.auth.signOut().catch(() => {});
+    applyActiveView();
+    showToast('Logged out successfully');
   }
 
   // ==================== OFFICIAL GST TAX INVOICE PDF GENERATOR ====================
@@ -1002,108 +1184,45 @@
     showToast(`📄 Invoice ${o.order_code}.pdf Downloaded!`);
   }
 
-  // ==================== INSTANT PASSWORD LOGIN & CREATE NEW ACCOUNT ====================
-  function openCustomerAuth(mode = 'login') {
-    if (currentCustomer) {
-      if (confirm(`Logged in as ${currentCustomer.full_name} (${currentCustomer.email}). Logout?`)) {
-        currentCustomer = null;
-        localStorage.removeItem('zippixy_customer');
-        db.auth.signOut();
-        applyActiveView(); renderAll();
-      }
-      return;
-    }
-    switchAuthMode(mode);
-    document.getElementById('custAuthModal').classList.remove('hidden');
-  }
-  function closeCustomerAuth() { document.getElementById('custAuthModal').classList.add('hidden'); }
-
-  function switchAuthMode(mode) {
-    const isLogin = mode === 'login';
-    document.getElementById('authLoginPane').classList.toggle('hidden', !isLogin);
-    document.getElementById('authSignupPane').classList.toggle('hidden', isLogin);
-    document.getElementById('tabAuthLogin').className = isLogin ? 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm' : 'py-2 rounded-lg text-slate-600';
-    document.getElementById('tabAuthSignup').className = !isLogin ? 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm' : 'py-2 rounded-lg text-slate-600';
-  }
-
-  async function registerCustomerAccount() {
-    if (!document.getElementById('agreeTermsCheck').checked) return showToast('Accept Terms & Policy first');
-    const full_name = document.getElementById('regName').value.trim();
-    const phone = document.getElementById('regPhone').value.trim();
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
-    const password = document.getElementById('regPass').value.trim();
-
-    if (!full_name || !phone || !email.includes('@')) return showToast('Fill Name, Phone & Gmail');
-    if (password.length < 6) return showToast('Password must be at least 6 characters');
-
-    const btn = document.getElementById('btnSignupSubmit');
-    btn.innerText = 'Creating Account...'; btn.disabled = true;
-
-    // 1. Check if account already exists in our users table
-    const { data: existing } = await db.from('users').select('*').eq('email', email).maybeSingle();
-    if (existing && existing.password) {
-      btn.innerText = '✨ Create New Account'; btn.disabled = false;
-      switchAuthMode('login');
-      document.getElementById('loginEmail').value = email;
-      return showToast('Account already exists! Please login with password.');
-    }
-
-    // 2. Also register in Supabase Auth silently (non-blocking if email rate limit hits)
-    db.auth.signUp({ email, password, options: { data: { full_name, phone } } }).catch(() => {});
-
-    // 3. Save/Update instant password login credentials in public.users
-    const { data, error } = await db.from('users').upsert([{
-      email, full_name, phone, password, role: 'customer', is_blocked: false
-    }], { onConflict: 'email' }).select().single();
-
-    btn.innerText = '✨ Create New Account'; btn.disabled = false;
-    if (error) return showToast('Error: ' + error.message);
-
-    currentCustomer = { email, full_name, phone, verified: true };
-    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
-    closeCustomerAuth(); applyActiveView(); fetchData();
-    showToast(`🎉 Account Created! Welcome ${full_name}`);
-  }
-
-  async function loginCustomerWithPassword() {
-    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const password = document.getElementById('loginPass').value.trim();
-    if (!email || !password) return showToast('Enter Gmail & Password');
-
-    const btn = document.getElementById('btnLoginSubmit');
-    btn.innerText = 'Logging in...'; btn.disabled = true;
-
-    const { data: userRec } = await db.from('users').select('*').eq('email', email).maybeSingle();
-    btn.innerText = 'Login Instantly →'; btn.disabled = false;
-
-    if (!userRec) return showToast('❌ Account not found! Click "Create Account" first.');
-    if (userRec.is_blocked) return showToast('🚫 Account blocked due to policy violation!');
-    if (!userRec.password) {
-      switchAuthMode('signup');
-      document.getElementById('regEmail').value = email;
-      document.getElementById('regName').value = userRec.full_name || '';
-      document.getElementById('regPhone').value = userRec.phone || '';
-      return showToast('Set a password once in Create Account to enable instant login!');
-    }
-    if (userRec.password !== password) return showToast('❌ Incorrect Password! Try again.');
-
-    currentCustomer = { email: userRec.email, full_name: userRec.full_name, phone: userRec.phone, verified: true };
-    localStorage.setItem('zippixy_customer', JSON.stringify(currentCustomer));
-    closeCustomerAuth(); applyActiveView(); renderAll();
-    showToast(`✅ Welcome back, ${userRec.full_name}!`);
-  }
-
-  // ==================== MAP INIT ====================
-  const map = L.map('map').setView([selectedLat, selectedLng], 14);
+  // ==================== BLINKIT / ZOMATO STYLE LIVE GPS RADAR MAP ====================
+  const map = L.map('map').setView([selectedLat, selectedLng], 15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-  let marker = L.marker([selectedLat, selectedLng]).addTo(map);
+
+  const hubIcon = L.divIcon({ html: '<div class="rider-pin">🏪</div>', className: '', iconSize: [28, 28] });
+  const riderIcon = L.divIcon({ html: '<div class="rider-pin">🛵</div>', className: '', iconSize: [28, 28] });
+  const homeIcon = L.divIcon({ html: '<div class="rider-pin">📍</div>', className: '', iconSize: [28, 28] });
+
+  L.marker([HUB_LAT, HUB_LNG], { icon: hubIcon }).addTo(map).bindPopup('Zippixy Ranchi Dark Store');
+  let marker = L.marker([selectedLat, selectedLng], { icon: homeIcon }).addTo(map).bindPopup('Your Doorstep');
+  let riderMarker = L.marker([(HUB_LAT + selectedLat) / 2, (HUB_LNG + selectedLng) / 2], { icon: riderIcon }).addTo(map).bindPopup('Zippixy Express Rider');
+  let routeLine = L.polyline([[HUB_LAT, HUB_LNG], [selectedLat, selectedLng]], { color: '#059669', weight: 4, dashArray: '8, 8' }).addTo(map);
+
+  let riderAnimStep = 0;
+  setInterval(() => {
+    riderAnimStep = (riderAnimStep + 1) % 20;
+    const ratio = riderAnimStep / 20;
+    const rLat = HUB_LAT + (selectedLat - HUB_LAT) * ratio;
+    const rLng = HUB_LNG + (selectedLng - HUB_LNG) * ratio;
+    riderMarker.setLatLng([rLat, rLng]);
+  }, 1500);
+
+  function updateRadarDistance() {
+    const dLat = (selectedLat - HUB_LAT) * 111;
+    const dLng = (selectedLng - HUB_LNG) * 102;
+    const km = Math.max(0.6, Math.sqrt(dLat * dLat + dLng * dLng)).toFixed(1);
+    const eta = Math.min(12, Math.max(6, Math.round(Number(km) * 3.5 + 4)));
+    routeLine.setLatLngs([[HUB_LAT, HUB_LNG], [selectedLat, selectedLng]]);
+    const badge = document.getElementById('gpsDistanceBadge');
+    if (badge) badge.innerText = `Distance from Dark Store: ${km} km • Express ETA: ${eta} mins`;
+  }
 
   map.on('click', (e) => {
     selectedLat = Number(e.latlng.lat.toFixed(5));
     selectedLng = Number(e.latlng.lng.toFixed(5));
     marker.setLatLng(e.latlng);
+    updateRadarDistance();
     document.getElementById('custAddress').value = `Pinned Ranchi Doorstep (${selectedLat}, ${selectedLng})`;
-    showToast('📍 Delivery pin updated!');
+    showToast('📍 Delivery pin & rider route updated!');
   });
 
   function changeArea(val) {
@@ -1111,6 +1230,7 @@
     selectedLat = Number(lat); selectedLng = Number(lng);
     map.setView([selectedLat, selectedLng], 15);
     marker.setLatLng([selectedLat, selectedLng]);
+    updateRadarDistance();
     document.getElementById('custAddress').value = label + ', Jharkhand';
   }
 
@@ -1121,6 +1241,7 @@
       selectedLng = Number(pos.coords.longitude.toFixed(5));
       map.setView([selectedLat, selectedLng], 16);
       marker.setLatLng([selectedLat, selectedLng]);
+      updateRadarDistance();
       document.getElementById('custAddress').value = `Live GPS (${selectedLat}, ${selectedLng}), Ranchi`;
       showToast('🎯 Live GPS locked!');
     }, () => showToast('Allow location permission'));
@@ -1146,10 +1267,23 @@
     renderAll();
   }
 
-  // ==================== STAFF & SUPER OWNER ====================
+  // ==================== VIEW ROUTER (LOGIN GATE VS AUTHENTICATED APP) ====================
   function applyActiveView() {
+    const gate = document.getElementById('loginGateScreen');
+    const shell = document.getElementById('authenticatedAppShell');
+
+    if (!currentCustomer && !activeStaff) {
+      gate.classList.remove('hidden');
+      shell.classList.add('hidden');
+      return;
+    }
+
+    gate.classList.add('hidden');
+    shell.classList.remove('hidden');
+
     ['customer', 'shopkeeper', 'picker', 'rider', 'admin'].forEach(r => document.getElementById('view-' + r).classList.add('hidden'));
     const dNav = document.getElementById('desktopNavLinks');
+
     if (activeStaff) {
       document.getElementById('view-' + activeStaff.role).classList.remove('hidden');
       document.getElementById('locationSelectorWrap').classList.add('hidden');
@@ -1173,7 +1307,8 @@
       document.getElementById('custAuthBtn').classList.remove('hidden');
       document.getElementById('portalLockBtn').classList.remove('hidden');
       document.getElementById('staffLogoutBtn').classList.add('hidden');
-      document.getElementById('custAuthBtn').innerText = currentCustomer ? `✅ ${currentCustomer.full_name.split(' ')[0]}` : '👤 Login / Sign Up';
+      document.getElementById('custAuthBtn').innerText = `✅ ${currentCustomer.full_name.split(' ')[0]} (Logout)`;
+      setTimeout(() => map.invalidateSize(), 200);
     }
   }
 
@@ -1194,7 +1329,7 @@
       activeStaff = data;
     }
     sessionStorage.setItem('zippixy_staff', JSON.stringify(activeStaff));
-    closeStaffModal(); applyActiveView(); renderAll();
+    closeStaffModal(); applyActiveView(); fetchData();
   }
   function logoutStaff() { activeStaff = null; sessionStorage.removeItem('zippixy_staff'); applyActiveView(); renderAll(); }
 
@@ -1309,7 +1444,7 @@
     }
 
     document.getElementById('itemCounter').innerText = `${filtered.length} Products Available`;
-    document.getElementById('catalogHeading').innerText = activeCategory === 'All' ? '🔥 Bestsellers, Groceries & Home Appliances' : `⚡ ${activeCategory}`;
+    document.getElementById('catalogHeading').innerText = activeCategory === 'All' ? '🔥 Bestsellers, Appliances & Daily Groceries' : `⚡ ${activeCategory}`;
 
     document.getElementById('productGrid').innerHTML = filtered.map(p => {
       const qty = cart[p.id] ? cart[p.id].qty : 0;
@@ -1398,7 +1533,6 @@
   }
 
   function openCheckout() {
-    if (!currentCustomer) { showToast('🔐 Login or Create Account to order'); return openCustomerAuth('login'); }
     const { items, itemTotal, deliveryFee, discount, totalSavings, grandTotal } = getBillDetails();
     const pct = Math.min(100, Math.round((itemTotal / 199) * 100));
     document.getElementById('freeDelivBar').style.width = pct + '%';
@@ -1448,7 +1582,7 @@
 
   async function placeOrderFinal(payTag) {
     document.getElementById('upiModal').classList.add('hidden');
-    if (!currentCustomer) return openCustomerAuth('login');
+    if (!currentCustomer) return;
     const { items, itemTotal, deliveryFee, grandTotal } = getBillDetails();
     if (!items.length) return;
     const orderCode = 'ZP-' + Math.floor(1000 + Math.random() * 9000);
@@ -1470,7 +1604,7 @@
     if (data) downloadInvoicePDF(data.id);
   }
 
-  // ==================== SHOPKEEPER INVENTORY CONTROLS (EDIT PRICE / STOCK / DELETE) ====================
+  // ==================== SHOPKEEPER INVENTORY CONTROLS ====================
   async function addProduct() {
     const name = document.getElementById('newProdName').value.trim();
     const category = document.getElementById('newProdCat').value;
@@ -1516,7 +1650,7 @@
   function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
 
   async function submitSupportTicket() {
-    if (!currentCustomer) { showToast('Login first'); return openCustomerAuth('login'); }
+    if (!currentCustomer) return;
     const order_code = document.getElementById('tOrderCode').value.trim().toUpperCase();
     const issue_type = document.getElementById('tIssueType').value;
     const refund_amount = Number(document.getElementById('tRefundAmt').value) || 0;
@@ -1617,14 +1751,14 @@
     if (pieChartInst) pieChartInst.destroy();
     pieChartInst = new Chart(document.getElementById('categoryPieChart'), {
       type: 'doughnut',
-      data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f43f5e', '#8b5cf6'] }] },
+      data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f43f5e', '#8b5cf6'] }] },
       options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
     });
 
     if (slaChartInst) slaChartInst.destroy();
     slaChartInst = new Chart(document.getElementById('slaLineChart'), {
       type: 'line',
-      data: { labels: ['9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], datasets: [{ label: 'Avg Delivery (Mins)', data: [9.2, 8.8, 9.5, 9.1, 8.6], borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.12)', fill: true, tension: 0.4 }] },
+      data: { labels: ['9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], datasets: [{ label: 'Avg Delivery (Mins)', data: [9.1, 8.7, 9.3, 8.9, 8.5], borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.12)', fill: true, tension: 0.4 }] },
       options: { plugins: { legend: { display: false } }, scales: { y: { min: 5, max: 12 } } }
     });
   }
@@ -1640,13 +1774,20 @@
       document.getElementById('trackStatus').innerText = active.status.replaceAll('_', ' ');
       document.getElementById('trackOtp').innerText = active.delivery_otp;
       document.getElementById('trackInvoiceBtn').onclick = () => downloadInvoicePDF(active.id);
+      const statusMessages = {
+        placed: '⏳ Order received • Dark Store confirming items (ETA: 9 mins)',
+        accepted: '📦 Dark Store Picker packing your sealed bag (ETA: 7 mins)',
+        ready_for_pickup: '🛵 Rider at Dark Store picking up your order (ETA: 5 mins)',
+        out_for_delivery: '🚀 Rider is on the way to your doorstep! (ETA: 3 mins)'
+      };
+      document.getElementById('liveRiderStatusText').innerText = statusMessages[active.status] || statusMessages.placed;
       const st = { placed: 1, accepted: 2, ready_for_pickup: 3, out_for_delivery: 4 }[active.status] || 1;
       [1, 2, 3, 4].forEach(n => document.getElementById('step-' + n).className = `h-2 rounded-full ${n <= st ? 'bg-emerald-600' : 'bg-slate-200'}`);
     } else banner.classList.add('hidden');
 
     document.getElementById('accountProfileCard').innerHTML = currentCustomer
-      ? `<div><p class="font-extrabold text-sm">✅ ${currentCustomer.full_name}</p><p class="text-xs text-slate-500">${currentCustomer.email} • ${currentCustomer.phone}</p></div><button onclick="openCustomerAuth()" class="bg-red-50 text-red-600 text-xs font-extrabold px-3.5 py-2 rounded-xl">Logout</button>`
-      : `<div><p class="font-extrabold text-sm">Guest Shopper</p><p class="text-xs text-slate-500">Login or Create Account for orders, PDF bills & 1-tap reorder</p></div><div class="flex gap-1.5"><button onclick="openCustomerAuth('login')" class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl">Login</button><button onclick="openCustomerAuth('signup')" class="bg-slate-900 text-white text-xs font-extrabold px-3 py-2 rounded-xl">Sign Up</button></div>`;
+      ? `<div><p class="font-extrabold text-sm">✅ ${currentCustomer.full_name}</p><p class="text-xs text-slate-500">${currentCustomer.email} • ${currentCustomer.phone}</p></div><button onclick="logoutCustomer()" class="bg-red-50 text-red-600 text-xs font-extrabold px-3.5 py-2 rounded-xl">Logout</button>`
+      : '';
 
     const savedItems = getCatalog().filter(p => wishlist.includes(String(p.id)));
     document.getElementById('wishlistGrid').innerHTML = savedItems.map(p => `
@@ -1684,7 +1825,7 @@
           <button onclick="openHelpModal('${o.order_code}')" class="bg-amber-50 border border-amber-300 text-amber-950 font-extrabold py-2 rounded-xl">🎧 Support</button>
         </div>
       </div>
-    `).join('') || '<p class="text-xs text-slate-400 text-center py-8 col-span-2">No orders yet. Login & order in 10 minutes!</p>';
+    `).join('') || '<p class="text-xs text-slate-400 text-center py-8 col-span-2">No orders yet. Place your first 10-minute order!</p>';
 
     // Shopkeeper Metrics, Orders & Inventory Manager
     const totalSales = orders.reduce((s, o) => s + Number(o.grand_total || 0), 0);
@@ -1799,7 +1940,7 @@
     renderAll();
   }
 
-  applyActiveView(); fetchData(); setInterval(fetchData, 6000);
+  applyActiveView(); updateRadarDistance(); fetchData(); setInterval(fetchData, 6000);
 </script>
 </body>
 </html>
