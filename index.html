@@ -1249,13 +1249,21 @@
     { key: 'delivered', step: 6, label: 'Order Delivered', nextKey: null, nextLabel: null }
   ];
 
-  function getStageMeta(statusKey) {
+ function getStageMeta(statusKey) {
     if (statusKey === 'rejected') return { key: 'rejected', step: 0, label: 'Order Rejected', nextKey: null };
+    if (statusKey === 'cancelled') return { key: 'cancelled', step: 0, label: 'Order Cancelled', nextKey: null };
     return ORDER_STAGES.find(s => s.key === statusKey) || ORDER_STAGES[0];
   }
 
-  function calcRiderPayout(grandTotal) { return Math.round(20 + Number(grandTotal || 0) * 0.15); }
-
+  async function cancelOrderByCustomer(orderId) {
+    const o = orders.find(x => String(x.id) === String(orderId));
+    if (!o) return;
+    if (o.status !== 'placed') return showToast('⚠️ Order already accepted by store, cannot cancel now!');
+    if (!confirm(`Cancel Order ${o.order_code}?`)) return;
+    await db.from('orders').update({ status: 'cancelled' }).eq('id', orderId).eq('status', 'placed');
+    showToast('❌ Order Cancelled Successfully!');
+    fetchData();
+  
   function getPaymentBadgeText(o) {
     const raw = o.customer_name || '';
     if (raw.includes('[UPI VERIFIED PAID]')) return 'UPI PREPAID • VERIFIED PAID';
