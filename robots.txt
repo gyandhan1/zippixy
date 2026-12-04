@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zippixy.vercel.app/sitemap.xml
