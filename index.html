@@ -2,1494 +2,1037 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#7c3aed" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zippixy — 10-Minute Express Delivery</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Leaflet Live Tracking Map -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- jsPDF for GST Tax Invoices -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Supabase JS (Shared Multi-App Database) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <style>
-    * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f8fafc; color: #0f172a; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .clean-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.55; }
-    }
-    .live-dot { animation: pulseDot 1.4s infinite ease-in-out; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20 sm:pb-0">
 
-  <!-- ==================== CLEAN TOP STICKY HEADER (CUSTOMER ONLY) ==================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-20 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
 
-      <!-- Left: Zippixy Brand + Install App Button + Delivery Location -->
-      <div class="flex items-center gap-2 sm:gap-3.5 shrink-0">
-        <a href="#" onclick="resetStoreView(event)" class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
-            <i data-lucide="zap" class="w-5 h-5 fill-amber-300 text-amber-300"></i>
+  <!-- Clean Zepto/Blinkit Style Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand + Install App Button -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-xs">Z</div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">Zippixy</span>
+            <span class="bg-amber-400 text-slate-950 font-extrabold text-[9px] px-1.5 py-0.5 rounded">⚡ 10 MINS</span>
+            <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-extrabold text-[10px] px-2 py-0.5 rounded-md transition">
+              📲 Install App
+            </button>
           </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Zippixy</span>
-              <!-- Clean Install App (PWA) Button -->
-              <button type="button" id="installAppBtn" onclick="event.preventDefault(); event.stopPropagation(); triggerPWAInstall();" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold transition cursor-pointer">
-                <i data-lucide="download" class="w-3 h-3"></i>
-                <span>Install App</span>
-              </button>
-            </div>
-            <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider leading-none mt-0.5">⚡ 10-Min Delivery</p>
-          </div>
-        </a>
-
-        <!-- Desktop Delivery Address Selector -->
-        <button type="button" onclick="openAddressModal()" class="hidden lg:flex items-center gap-2 pl-3 pr-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-left transition max-w-[240px]">
-          <i data-lucide="map-pin" class="w-4 h-4 text-violet-600 shrink-0"></i>
-          <div class="truncate">
-            <div class="text-[11px] font-extrabold text-slate-900 leading-tight">Delivery in 10 mins</div>
-            <div id="headerAddressText" class="text-[11px] text-slate-500 truncate">Main Road, Sector 4</div>
-          </div>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-        </button>
+          <button onclick="changeDeliveryAddress()" class="text-[11px] text-slate-500 hover:text-emerald-700 flex items-center gap-1 mt-0.5">
+            <i data-lucide="map-pin" class="w-3 h-3 text-emerald-600"></i>
+            <span id="headerAddressText" class="truncate max-w-[170px] sm:max-w-[260px] font-medium">Ranchi, Jharkhand</span>
+            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+          </button>
+        </div>
       </div>
 
-      <!-- Center: Desktop Search Bar -->
-      <div class="hidden md:flex flex-1 max-w-md relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="desktopSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search milk, paneer, fruits, snacks, dal..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100/80 focus:bg-white border border-transparent focus:border-violet-300 text-sm outline-none transition" />
+      <!-- Search (Desktop) -->
+      <div class="hidden md:block flex-1 max-w-md">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input id="searchDesktop" oninput="syncSearch(this.value)" type="text" placeholder="Search milk, atta, snacks, veggies..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 text-sm focus:outline-none transition" />
+        </div>
       </div>
 
-      <!-- Right: Orders, Profile/Login, Cart -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <button type="button" onclick="openOrdersModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 transition">
-          <i data-lucide="package" class="w-3.5 h-3.5 text-violet-600"></i>
-          <span>My Orders</span>
-          <span id="activeOrdersBadge" class="hidden px-1.5 py-0.2 rounded-full bg-violet-600 text-white text-[10px]">0</span>
+      <!-- Right Actions: Orders, Profile/OTP Login, Cart -->
+      <div class="flex items-center gap-2">
+        <button onclick="openOrdersModal()" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 relative" title="My Orders">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span id="activeOrderDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
         </button>
 
-        <button type="button" onclick="openProfileOrAuth()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 transition">
-          <i data-lucide="user" class="w-3.5 h-3.5 text-slate-700"></i>
-          <span id="headerUserLabel" class="max-w-[85px] truncate">Login</span>
+        <button onclick="openProfileOrAuth()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="user" class="w-4 h-4 text-emerald-600"></i>
+          <span id="headerUserBtnText">Login</span>
         </button>
 
-        <button type="button" onclick="toggleCartDrawer(true)" class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm transition">
+        <button onclick="openCartDrawer()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 shadow-xs transition">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i>
           <span id="headerCartCount">0</span>
-          <span class="hidden sm:inline border-l border-violet-400/50 pl-2" id="headerCartTotal">₹0</span>
+          <span class="hidden sm:inline">• ₹<span id="headerCartTotal">0</span></span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Address & Search Sub-Bar -->
-    <div class="md:hidden px-3 pb-2.5 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" onclick="openAddressModal()" class="flex items-center gap-1.5 text-left truncate flex-1">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-violet-600 shrink-0"></i>
-          <span class="text-xs font-extrabold text-slate-800">10 mins to:</span>
-          <span id="mobileAddressText" class="text-xs text-slate-500 truncate">Main Road, Sector 4</span>
-          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 shrink-0"></i>
-        </button>
-        <button type="button" onclick="openOrdersModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-[11px] font-bold shrink-0">
-          <i data-lucide="package" class="w-3 h-3"></i>
-          <span>Orders</span>
-        </button>
-      </div>
+    <!-- Search (Mobile) -->
+    <div class="md:hidden px-4 pb-3">
       <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="mobileSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search groceries, dairy, snacks..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 text-xs outline-none focus:bg-white focus:border-violet-300 border border-transparent" />
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+        <input id="searchMobile" oninput="syncSearch(this.value)" type="text" placeholder="Search for groceries, dairy, snacks..."
+          class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
     </div>
   </header>
 
-  <!-- ==================== CUSTOMER STOREFRONT MAIN ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+  <!-- Main Customer Storefront -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
 
-    <!-- Live Order Tracking Banner (Appears automatically when an order is active) -->
-    <div id="liveOrderBanner" class="hidden bg-gradient-to-r from-violet-600 to-indigo-600 rounded-2xl p-4 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-          <span class="w-3 h-3 rounded-full bg-emerald-400 live-dot"></span>
-        </div>
-        <div>
-          <div class="text-[11px] font-bold text-violet-100 uppercase tracking-wider">Live Order • <span id="bannerOrderId">#ZP-1001</span></div>
-          <div id="bannerOrderStatus" class="text-sm sm:text-base font-extrabold">Order Placed — Arriving in 10 mins</div>
-        </div>
+    <!-- Clean Express Banner -->
+    <section class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <span class="inline-block bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">10-Minute Doorstep Delivery</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-2">Fresh groceries & daily essentials, delivered in minutes.</h1>
+        <p class="text-xs sm:text-sm text-emerald-50 mt-1">Free delivery on orders above ₹199 • Use code <strong>WELCOME50</strong> for ₹50 off</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="openTrackingModal(activeTrackOrderId)" class="px-3.5 py-2 rounded-xl bg-white text-violet-700 text-xs font-extrabold hover:bg-violet-50 transition">
-          Track Live Map
-        </button>
-        <button type="button" onclick="openOrdersModal()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
-          Details
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openOrdersModal()" class="bg-white text-emerald-800 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs hover:bg-emerald-50 transition">
+          Track Orders
         </button>
       </div>
-    </div>
-
-    <!-- Clean Hero Banner -->
-    <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-violet-50 border border-emerald-100 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="space-y-1.5">
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
-          ⚡ 10-MINUTE EXPRESS DELIVERY
-        </span>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Fresh Groceries & Essentials in 10 Mins</h1>
-        <p class="text-xs sm:text-sm text-slate-600">
-          Free delivery above ₹199 • Use code <span class="font-bold text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded">FIRST50</span> for ₹50 off
-        </p>
-      </div>
-      <button type="button" onclick="openAIChatModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm shrink-0">
-        <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
-        <span>Ask Zippixy AI</span>
-      </button>
-    </div>
+    </section>
 
     <!-- Category Pills -->
-    <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <section>
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
 
-    <!-- Product Catalog Grid -->
-    <div>
+    <!-- Product Grid -->
+    <section>
       <div class="flex items-center justify-between mb-3">
-        <h2 id="catalogSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">All Products</h2>
-        <span id="productCountLabel" class="text-xs font-semibold text-slate-500">12 items</span>
+        <h2 id="catalogHeading" class="font-extrabold text-base sm:text-lg text-slate-900">All Essentials</h2>
+        <span id="productCountLabel" class="text-xs font-semibold text-slate-500">0 items</span>
       </div>
-      <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
-    </div>
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
 
+    <!-- Clean About / Founder Bio Section (Privacy-Safe) -->
+    <section class="clean-card p-5 sm:p-6 mt-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">About Zippixy</span>
+          <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Hyperlocal 10-Minute Quick Commerce</h3>
+          <p class="text-xs text-slate-600 mt-1">Founded by <strong>Gyandhan Kumar Chaurasiya Class 11 student</strong></p>
+          <p class="text-xs text-slate-500 mt-1">Customer Support & Helpline: <strong class="text-slate-800">9263447363</strong></p>
+        </div>
+
+        <!-- Interlinked Portals -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="shop.html" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-emerald-400 font-bold text-slate-700 transition">Shopkeeper Portal →</a>
+          <a href="rider.html" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-emerald-400 font-bold text-slate-700 transition">Rider Portal →</a>
+          <a href="admin.html" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-emerald-400 font-bold text-slate-700 transition">Owner Admin →</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== PRIVACY-SAFE ABOUT & FOUNDER FOOTER ==================== -->
-  <footer class="bg-white border-t border-slate-200 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-6 border-b border-slate-100">
+  <!-- Floating Mobile Cart Bar -->
+  <div id="mobileCartBar" class="sm:hidden fixed bottom-3 left-4 right-4 z-30 hidden">
+    <button onclick="openCartDrawer()" class="w-full bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between font-extrabold text-sm">
+      <span><span id="mobCartItems">0</span> Items • ₹<span id="mobCartTotal">0</span></span>
+      <span class="flex items-center gap-1">View Cart <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+    </button>
+  </div>
+
+  <!-- CART & DYNAMIC UPI CHECKOUT DRAWER -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center text-white">
-              <i data-lucide="zap" class="w-4 h-4 fill-amber-300 text-amber-300"></i>
-            </div>
-            <span class="text-lg font-extrabold text-slate-900">Zippixy</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-            Ultra-fast 10-minute hyperlocal quick-commerce platform delivering fresh groceries, dairy, snacks, and daily essentials right to your doorstep.
-          </p>
+          <h3 class="font-extrabold text-base text-slate-900">Your Cart & Checkout</h3>
+          <p class="text-[11px] text-emerald-600 font-semibold">⚡ Express 10-min delivery</p>
         </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2">About & Founder</h4>
-          <p class="text-xs text-slate-700 font-bold">Gyandhan Kumar Chaurasiya Class 11 student</p>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2">24×7 Customer Support</h4>
-          <a href="tel:9263447363" class="inline-flex items-center gap-2 text-sm font-extrabold text-violet-700 hover:underline">
-            <i data-lucide="phone-call" class="w-4 h-4"></i>
-            <span>9263447363</span>
-          </a>
-          <p class="text-[11px] text-slate-500 mt-1">Order assistance, UPI verification & refund help.</p>
-        </div>
-      </div>
-
-      <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
-        <span>© 2026 Zippixy Quick Commerce. All rights reserved.</span>
-        <span>Support Helpline: 9263447363</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Floating Zippixy AI Assistant Button -->
-  <button type="button" onclick="openAIChatModal()" title="Zippixy AI Assistant" class="fixed bottom-5 right-5 z-30 p-3.5 rounded-full bg-slate-900 hover:bg-violet-700 text-white shadow-lg flex items-center justify-center transition">
-    <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
-  </button>
-
-  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
-  <div id="cartDrawerOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden"></div>
-  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-      <div>
-        <h3 class="text-base font-extrabold text-slate-900">Your Cart</h3>
-        <p class="text-[11px] text-emerald-600 font-bold">⚡ Express delivery in 10 minutes</p>
-      </div>
-      <button type="button" onclick="toggleCartDrawer(false)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-
-    <!-- Free Delivery Progress Bar -->
-    <div class="px-4 py-2.5 bg-violet-50 border-b border-violet-100">
-      <div id="freeDeliveryMsg" class="text-xs font-bold text-violet-800 mb-1.5">Add ₹199 more for FREE delivery</div>
-      <div class="w-full h-1.5 bg-violet-200 rounded-full overflow-hidden">
-        <div id="freeDeliveryBar" class="h-full bg-violet-600 transition-all duration-300" style="width: 0%"></div>
-      </div>
-    </div>
-
-    <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
-
-    <div id="cartDrawerFooter" class="p-4 border-t border-slate-200 bg-slate-50 hidden">
-      <button type="button" onclick="placeOrder()" class="w-full py-3.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-between px-4 transition">
-        <span id="checkoutPayTotal">₹0</span>
-        <span class="flex items-center gap-1">Place 10-Min Order <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- ==================== 1. ZOMATO-STYLE OTP & PASSWORD AUTH MODAL ==================== -->
-  <div id="authModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 relative z-10">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Login or Sign Up</h3>
-          <p class="text-[11px] text-slate-500">Fast Zomato-style OTP or Password sign-in</p>
-        </div>
-        <button type="button" onclick="closeModal('authModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-
-      <!-- Auth Mode Toggle (OTP vs Password) -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
-        <button type="button" id="tabAuthOtp" onclick="switchAuthMode('otp')" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs text-xs font-extrabold transition">
-          Mobile / Email OTP
-        </button>
-        <button type="button" id="tabAuthPass" onclick="switchAuthMode('password')" class="py-1.5 rounded-lg text-slate-600 text-xs font-bold transition">
-          Password Login
+        <button onclick="closeCartDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- OTP FLOW -->
-      <div id="authOtpSection" class="space-y-3">
-        <div id="otpRequestStep" class="space-y-3">
-          <div>
-            <label class="text-xs font-bold text-slate-700">Your Name</label>
-            <input id="otpNameInput" type="text" placeholder="Enter your full name" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-violet-500" />
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Cart Items -->
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <!-- Address Input -->
+        <div id="checkoutDetailsSection" class="space-y-4">
+          <div class="clean-card p-3.5 space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Delivery Address *</label>
+            <input id="checkoutAddress" type="text" placeholder="House/Room No, Street, Landmark, Ranchi"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Mobile Number or Email</label>
-            <div class="flex mt-1">
-              <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-600">+91</span>
-              <input id="otpContactInput" type="text" placeholder="10-digit phone or email" class="w-full px-3 py-2.5 rounded-r-xl border border-slate-200 text-sm outline-none focus:border-violet-500" />
+
+          <!-- Promo Code -->
+          <div class="clean-card p-3.5 flex items-center gap-2">
+            <input id="couponInput" type="text" placeholder="Promo code (e.g. WELCOME50)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+            <button type="button" onclick="applyCoupon()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Apply</button>
+          </div>
+
+          <!-- Bill Summary -->
+          <div class="clean-card p-4 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600"><span>Item Total</span><span>₹<span id="billSubtotal">0</span></span></div>
+            <div class="flex justify-between text-slate-600"><span>Delivery Fee (Free ≥ ₹199)</span><span>₹<span id="billDelivery">0</span></span></div>
+            <div class="flex justify-between text-emerald-600 font-semibold"><span>Coupon Discount</span><span>-₹<span id="billDiscount">0</span></span></div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between font-extrabold text-sm text-slate-900">
+              <span>To Pay</span><span>₹<span id="billGrandTotal">0</span></span>
             </div>
           </div>
-          <button type="button" onclick="sendZomatoStyleOTP()" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition cursor-pointer">
-            Send OTP
-          </button>
-        </div>
 
-        <div id="otpVerifyStep" class="hidden space-y-3">
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center justify-between">
-            <span>OTP sent to <strong id="otpSentTarget"></strong></span>
-            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold" id="otpLiveCode">4829</span>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Enter 4-Digit Verification Code</label>
-            <input id="otpCodeInput" type="tel" maxlength="4" placeholder="• • • •" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-center tracking-[0.5em] font-extrabold text-lg outline-none focus:border-violet-500" />
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="resetOtpStep()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Back</button>
-            <button type="button" onclick="verifyZomatoStyleOTP()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition cursor-pointer">
-              Verify & Continue
-            </button>
+          <!-- Payment Mode Selection -->
+          <div class="clean-card p-4 space-y-3">
+            <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Select Payment Method</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="payOptUpi" onclick="selectPaymentMode('UPI')" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold text-xs">
+                📱 Scan & Pay UPI
+              </button>
+              <button type="button" id="payOptCod" onclick="selectPaymentMode('COD')" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs">
+                💵 Cash on Delivery
+              </button>
+            </div>
+
+            <!-- Dynamic UPI QR Box (Exact Cart Amount + g09290682@okaxis) -->
+            <div id="upiPaymentBox" class="pt-2 space-y-3">
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-xs font-bold text-slate-700">Scan QR to Pay Exact Amount: <span class="text-emerald-700 font-extrabold text-sm">₹<span id="upiPayAmountLabel">0</span></span></p>
+                <div class="inline-block bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                  <img id="dynamicUpiQrImg" src="" alt="UPI QR Code" class="w-40 h-40 mx-auto" />
+                </div>
+                <div class="flex items-center justify-center gap-2 text-xs">
+                  <span class="font-bold text-slate-700">UPI ID: <code class="bg-white px-2 py-0.5 rounded border border-slate-200">g09290682@okaxis</code></span>
+                  <button type="button" onclick="copyUpiId()" class="text-emerald-700 font-extrabold underline">Copy</button>
+                </div>
+                <a id="upiDeepLinkBtn" href="#" class="inline-block mt-1 text-[11px] font-bold text-emerald-700 hover:underline">Open in GPay / PhonePe / Paytm →</a>
+              </div>
+
+              <!-- Step 1: Enter 12-Digit UTR & Confirm before Place Order unlocks -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Enter 12-Digit UTR / UPI Ref Number *</label>
+                <div class="flex items-center gap-2">
+                  <input id="utrInput" type="text" maxlength="12" oninput="resetUtrVerification()" placeholder="e.g. 412890123456"
+                    class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="button" id="confirmUtrBtn" onclick="confirmUtrReference()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
+                    OK / Verify UTR
+                  </button>
+                </div>
+                <p id="utrVerifiedBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">
+                  ✓ UTR Confirmed! You can now click Place Order below.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- PASSWORD FLOW -->
-      <div id="authPasswordSection" class="hidden space-y-3">
-        <div>
-          <label class="text-xs font-bold text-slate-700">Full Name (for new account)</label>
-          <input id="passNameInput" type="text" placeholder="Enter your name" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-violet-500" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-700">Mobile Number or Email</label>
-          <input id="passContactInput" type="text" placeholder="Phone or email" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-violet-500" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-700">Password</label>
-          <input id="passSecretInput" type="password" placeholder="Min 4 characters" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-violet-500" />
-        </div>
-        <button type="button" onclick="loginWithPassword()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-violet-700 text-white text-sm font-extrabold transition cursor-pointer">
-          Continue with Password
+      <!-- Bottom Place Order Button (Locked until UTR is OK'd for UPI) -->
+      <div class="p-4 border-t border-slate-200 bg-white">
+        <button id="placeOrderBtn" onclick="placeCustomerOrder()" disabled
+          class="w-full py-3.5 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+          Confirm UTR Above to Place Order
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. CUSTOMER PROFILE & "BECOME A RIDER" MODAL ==================== -->
-  <div id="profileModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-4">
+  <!-- ZOMATO-STYLE OTP LOGIN MODAL -->
+  <div id="otpAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="clean-card max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">My Profile</h3>
-        <button type="button" onclick="closeModal('profileModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Login or Sign Up</h3>
+          <p class="text-xs text-slate-500">Quick Zomato-style OTP verification</p>
+        </div>
+        <button onclick="closeOtpModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div id="profileSummaryCard" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"></div>
-
-      <!-- Become a Rider Application Form inside Customer Profile -->
-      <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="bike" class="w-4 h-4"></i>
+      <!-- Step 1: Name & Phone -->
+      <div id="otpStepPhone" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+          <input id="authCustName" type="text" placeholder="Enter your name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">10-Digit Mobile Number *</label>
+          <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden">
+            <span class="px-3 py-2.5 bg-slate-50 text-xs font-extrabold text-slate-600 border-r border-slate-200">+91</span>
+            <input id="authCustPhone" type="tel" maxlength="10" placeholder="9876543210" class="flex-1 px-3 py-2.5 text-sm font-semibold focus:outline-none" />
           </div>
+        </div>
+        <button onclick="sendZomatoStyleOtp()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+          Send OTP
+        </button>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP Boxes -->
+      <div id="otpStepVerify" class="hidden space-y-4">
+        <p class="text-xs text-slate-600">Enter the 6-digit OTP sent to <strong id="otpSentPhoneLabel">+91</strong></p>
+        <div id="demoOtpBanner" class="bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-between">
+          <span>Verification Code: <strong id="generatedOtpDisplay" class="tracking-widest text-sm">------</strong></span>
+          <button type="button" onclick="autoFillOtp()" class="underline text-amber-800">Auto-fill</button>
+        </div>
+
+        <div class="grid grid-cols-6 gap-2" id="otpDigitBoxes">
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+          <input type="text" maxlength="1" inputmode="numeric" class="otp-box w-full h-11 text-center font-extrabold text-base rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <button type="button" onclick="backToPhoneStep()" class="font-bold text-slate-700 hover:underline">← Change Number</button>
+          <button type="button" id="resendOtpBtn" onclick="sendZomatoStyleOtp()" class="font-bold text-emerald-700">Resend OTP</button>
+        </div>
+
+        <button onclick="verifyZomatoStyleOtp()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+          Verify & Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER PROFILE & "BECOME A RIDER" MODAL -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="clean-card max-w-md w-full p-6 my-8 space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="profNameHeading" class="font-extrabold text-lg text-slate-900">Customer Profile</h3>
+          <p id="profPhoneSub" class="text-xs text-slate-500">+91</p>
+        </div>
+        <button onclick="closeProfileModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Become a Rider Application Form -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🛵</span>
           <div>
-            <h4 class="text-sm font-extrabold text-slate-900">Become a Zippixy Rider</h4>
-            <p class="text-[11px] text-slate-600">Submit your details to join our 10-min delivery fleet.</p>
+            <h4 class="font-extrabold text-sm text-slate-900">Become a Zippixy Rider</h4>
+            <p class="text-[11px] text-slate-500">Earn on every 10-min delivery. Submit details for Owner approval.</p>
           </div>
         </div>
 
-        <form onsubmit="submitRiderApplication(event)" class="space-y-2.5">
-          <input id="riderAppName" type="text" required placeholder="Full Name" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-violet-500" />
-          <input id="riderAppPhone" type="tel" required placeholder="Mobile Number" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-violet-500" />
-          <input id="riderAppArea" type="text" required placeholder="City / Delivery Area" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-violet-500" />
-          <select id="riderAppVehicle" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-violet-500">
-            <option value="Bike / Scooter">Bike / Scooter</option>
-            <option value="Electric Scooter (EV)">Electric Scooter (EV)</option>
-            <option value="Bicycle">Bicycle</option>
-          </select>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold transition">
+        <form onsubmit="submitRiderForm(event)" class="space-y-2.5">
+          <input id="riderAppName" type="text" required placeholder="Full Name *" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+          <input id="riderAppPhone" type="tel" required pattern="[0-9]{10}" placeholder="10-Digit Mobile Number *" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="riderAppArea" type="text" required placeholder="City / Area (e.g. Ranchi)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            <select id="riderAppVehicle" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <option value="Bike / Motorcycle">Bike / Motorcycle</option>
+              <option value="Scooter / EV">Scooter / EV</option>
+              <option value="Bicycle">Bicycle</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
             Submit Rider Application
           </button>
         </form>
-        <div id="riderAppStatusBox" class="hidden text-xs font-bold p-2.5 rounded-xl bg-white border border-violet-200 text-violet-800"></div>
       </div>
 
-      <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">
-        Logout
-      </button>
+      <div class="flex items-center justify-between pt-2">
+        <span class="text-xs text-slate-500">Need help? Call <strong>9263447363</strong></span>
+        <button onclick="logoutCustomer()" class="text-xs font-extrabold text-rose-600 hover:underline">Logout</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== 3. DELIVERY ADDRESS MODAL ==================== -->
-  <div id="addressModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Delivery Location</h3>
-        <button type="button" onclick="closeModal('addressModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <input id="addressInput" type="text" placeholder="House/Flat No., Street, Landmark" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-violet-500" />
-      <button type="button" onclick="saveAddress()" class="w-full py-2.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Save Address</button>
-    </div>
-  </div>
-
-  <!-- ==================== 4. CUSTOMER ORDERS, CANCEL & BILLS MODAL ==================== -->
-  <div id="ordersModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] flex flex-col">
+  <!-- MY ORDERS & ITEM-BASED REFUND CLAIM MODAL -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="clean-card max-w-lg w-full p-6 my-8 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">My Orders & GST Bills</h3>
-          <p class="text-[11px] text-slate-500">Cancel available only before store accepts • Item-wise refund claims</p>
+          <h3 class="font-extrabold text-lg text-slate-900">My Orders & Tracking</h3>
+          <p class="text-xs text-slate-500">Cancel allowed before store accepts • Item-wise refund on delivered orders</p>
         </div>
-        <button type="button" onclick="closeModal('ordersModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="closeOrdersModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="customerOrdersList" class="flex-1 overflow-y-auto py-3 space-y-3"></div>
+
+      <div id="customerOrdersContainer" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
-  <!-- ==================== 5. ITEM-BASED REFUND CLAIM MODAL ==================== -->
-  <div id="refundClaimModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3.5">
+  <!-- ITEM-BASED REFUND CLAIM MODAL (Select Product + Qty -> Auto Amount) -->
+  <div id="refundModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="clean-card max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Raise Item-Wise Refund Claim</h3>
-        <button type="button" onclick="closeModal('refundClaimModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div id="refundRiskWarning" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-700 font-bold"></div>
-      <input type="hidden" id="refundOrderIdInput" />
-
-      <div>
-        <label class="text-xs font-bold text-slate-700">1. Select Product from Order</label>
-        <select id="refundItemSelect" onchange="updateRefundItemQtyOptions()" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold outline-none"></select>
+        <h3 class="font-extrabold text-base text-slate-900">Raise Item Refund Claim</h3>
+        <button onclick="closeRefundModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div>
-        <label class="text-xs font-bold text-slate-700">2. Select Quantity</label>
-        <select id="refundQtySelect" onchange="recalculateRefundAmount()" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold outline-none"></select>
-      </div>
+      <form onsubmit="submitItemRefundClaim(event)" class="space-y-3">
+        <input type="hidden" id="refOrderId" />
 
-      <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-between">
-        <span class="text-xs font-bold text-violet-900">Auto-Calculated Refund:</span>
-        <span id="autoRefundAmountDisplay" class="text-lg font-extrabold text-violet-700">₹0</span>
-      </div>
-
-      <div>
-        <label class="text-xs font-bold text-slate-700">3. Issue Reason</label>
-        <select id="refundReasonSelect" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs outline-none">
-          <option value="Damaged / Leaking Pack">Damaged / Leaking Pack</option>
-          <option value="Expired / Quality Issue">Expired / Quality Issue</option>
-          <option value="Missing Item in Bag">Missing Item in Bag</option>
-          <option value="Wrong Item Delivered">Wrong Item Delivered</option>
-        </select>
-      </div>
-
-      <button type="button" onclick="submitItemRefundClaim()" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold">
-        Submit Claim for Owner Review
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== 6. LIVE TRACKING MAP MODAL (LEAFLET.JS) ==================== -->
-  <div id="trackingModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-xl space-y-3">
-      <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Live Tracking <span id="trackModalOrderId" class="text-violet-600"></span></h3>
-          <p id="trackModalStatusText" class="text-xs font-semibold text-emerald-600">Arriving in 10 mins</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Select Product from Order *</label>
+          <select id="refItemSelect" onchange="updateRefundItemLimit()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold"></select>
         </div>
-        <button type="button" onclick="closeModal('trackingModal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div id="leafletMapContainer" class="w-full h-64 rounded-xl border border-slate-200 z-10"></div>
-      <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
-        <span>24×7 Support Helpline:</span>
-        <a href="tel:9263447363" class="font-extrabold text-violet-700">9263447363</a>
-      </div>
-    </div>
-  </div>
 
-  <!-- ==================== 7. GROQ LLAMA 3.3 AI ASSISTANT MODAL ==================== -->
-  <div id="aiChatModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full h-[520px] max-h-[88vh] shadow-xl flex flex-col overflow-hidden">
-      <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <div class="text-sm font-extrabold">Zippixy AI Assistant</div>
-            <div class="text-[10px] text-slate-300">Llama 3.3 • Products, Orders & Support</div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Affected Quantity *</label>
+            <select id="refQtySelect" onchange="recalcRefundAmount()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Auto-Calculated Refund</label>
+            <div class="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm">
+              ₹<span id="refCalculatedAmt">0</span>
+            </div>
           </div>
         </div>
-        <div class="flex items-center gap-1">
-          <button type="button" onclick="toggleGroqKeyBar()" title="Optional Groq Key" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
-            <i data-lucide="key" class="w-4 h-4"></i>
-          </button>
-          <button type="button" onclick="closeModal('aiChatModal')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Issue Reason *</label>
+          <select id="refReasonSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="Item damaged / spilled">Item damaged / spilled</option>
+            <option value="Missing item from bag">Missing item from bag</option>
+            <option value="Expired / quality issue">Expired / quality issue</option>
+          </select>
         </div>
-      </div>
 
-      <!-- Optional Session-Only Groq API Key Input -->
-      <div id="groqKeyBar" class="hidden p-2.5 bg-amber-50 border-b border-amber-200 flex items-center gap-2">
-        <input id="sessionGroqKey" type="password" placeholder="Paste Groq API Key (gsk_...)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs outline-none" />
-        <button type="button" onclick="saveSessionGroqKey()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Use</button>
-      </div>
+        <p class="text-[11px] text-slate-500">Note: Final refund approval and payout are verified by Zippixy Owner/Admin.</p>
 
-      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 text-xs">
-        <div class="p-3 rounded-2xl rounded-tl-none bg-white border border-slate-200 text-slate-700 leading-relaxed">
-          Namaste! Main <strong>Zippixy AI</strong> hoon. Aap products, 10-minute delivery, promo coupons (<code>FIRST50</code>), ya support (<strong>9263447363</strong>) ke baare mein kuch bhi pooch sakte hain!
-        </div>
-      </div>
-
-      <form onsubmit="sendAIMessage(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
-        <input id="aiUserInput" type="text" required placeholder="Ask about items, coupons, orders..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-xs outline-none focus:bg-white focus:border-violet-400 border border-transparent" />
-        <button type="submit" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Send</button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          Submit Refund Claim for Owner Approval
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
-
   <script>
-    // ==================== 1. SHARED SUPABASE CONFIG (CONNECT ALL ROLE APPS HERE) ====================
-    // Apne Supabase Project ka URL aur Public Anon Key yahan dalein taaki Customer, Shopkeeper, Rider aur Admin ek hi database share karein:
+    // Shared Supabase Configuration (Optional - works seamlessly with localStorage out of the box)
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
-    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+    const db = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    // ==================== 2. DYNAMIC PWA MANIFEST & INSTALL PROMPT ====================
-    (function setupDynamicPWA() {
+    // Owner UPI Configuration (from uploaded QR)
+    const MERCHANT_UPI_ID = "g09290682@okaxis";
+    const MERCHANT_UPI_NAME = "Golu";
+
+    // Default Clean Store Catalog (syncs with shop.html if saved in localStorage)
+    const FALLBACK_PRODUCTS = [
+      { id: "SKU-101", name: "Fresh Farm Tomatoes (Desi)", category: "Fruits & Vegetables", unit: "500 g", price: 22, mrp: 30, stock: 34, image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=300&q=80" },
+      { id: "SKU-102", name: "Amul Gold Full Cream Milk", category: "Dairy, Bread & Eggs", unit: "500 ml", price: 34, mrp: 35, stock: 48, image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=300&q=80" },
+      { id: "SKU-103", name: "Aashirvaad Shudh Chakki Atta", category: "Atta, Rice, Oil & Dal", unit: "5 kg", price: 235, mrp: 265, stock: 14, image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&q=80" },
+      { id: "SKU-104", name: "Lay's India's Magic Masala", category: "Snacks & Munchies", unit: "50 g", price: 20, mrp: 20, stock: 60, image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=300&q=80" },
+      { id: "SKU-105", name: "Real Fruit Power Mixed Juice", category: "Cold Drinks & Juices", unit: "1 L", price: 110, mrp: 130, stock: 12, image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&q=80" },
+      { id: "SKU-106", name: "Britannia Good Day Cashew", category: "Bakery & Biscuits", unit: "200 g", price: 38, mrp: 45, stock: 25, image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=300&q=80" },
+      { id: "SKU-107", name: "Maggi 2-Minute Masala Noodles", category: "Instant & Frozen Food", unit: "280 g", price: 54, mrp: 60, stock: 29, image: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=300&q=80" },
+      { id: "SKU-108", name: "Surf Excel Easy Wash Detergent", category: "Cleaning & Household", unit: "1 kg", price: 128, mrp: 145, stock: 19, image: "https://images.unsplash.com/photo-1585421514738-01798e348b17?w=300&q=80" }
+    ];
+
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem("zippixy_cart") || "{}");
+    let currentUser = JSON.parse(localStorage.getItem("zippixy_customer_user") || "null");
+    let customerOrders = JSON.parse(localStorage.getItem("zippixy_shop_orders") || "[]");
+    let selectedCategory = "All";
+    let searchQuery = "";
+    let appliedDiscount = 0;
+    let paymentMode = "UPI";
+    let isUtrVerified = false;
+    let activeOtpCode = "";
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    // Load Catalog (synced with shop.html localStorage or Supabase)
+    async function initStorefront() {
+      const shopCatalog = localStorage.getItem("zippixy_shop_catalog");
+      products = shopCatalog ? JSON.parse(shopCatalog) : [...FALLBACK_PRODUCTS];
+
+      if (db) {
+        try {
+          const { data } = await db.from("products").select("*");
+          if (data && data.length) products = data;
+        } catch (e) {}
+      }
+
+      const savedAddr = localStorage.getItem("zippixy_delivery_address");
+      if (savedAddr) {
+        document.getElementById("headerAddressText").textContent = savedAddr;
+        document.getElementById("checkoutAddress").value = savedAddr;
+      }
+
+      updateUserHeader();
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+      setupOtpInputs();
+      setupPwaManifest();
+    }
+
+    function changeDeliveryAddress() {
+      const current = document.getElementById("headerAddressText").textContent;
+      const next = prompt("Enter your delivery area / full address:", current);
+      if (next && next.trim()) {
+        localStorage.setItem("zippixy_delivery_address", next.trim());
+        document.getElementById("headerAddressText").textContent = next.trim();
+        document.getElementById("checkoutAddress").value = next.trim();
+        showToast("Delivery location updated!");
+      }
+    }
+
+    function syncSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById("searchDesktop").value = val;
+      document.getElementById("searchMobile").value = val;
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category))];
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = cats.map(c => {
+        const active = c === selectedCategory;
+        return `<button onclick="selectCategory('${c.replace(/'/g, "\\'")}')"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-300'}">${c}</button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.getElementById("catalogHeading").textContent = cat === "All" ? "All Essentials" : cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const filtered = products.filter(p => {
+        const mCat = selectedCategory === "All" || p.category === selectedCategory;
+        const mQ = !searchQuery || p.name.toLowerCase().includes(searchQuery) || p.category.toLowerCase().includes(searchQuery);
+        return mCat && mQ;
+      });
+
+      document.getElementById("productCountLabel").textContent = filtered.length + " items";
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full clean-card p-10 text-center text-sm text-slate-500">No items found. Try another search or category.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const outOfStock = Number(p.stock) <= 0;
+        const discountPct = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+
+        return `
+          <div class="clean-card p-3.5 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="relative bg-slate-50 rounded-xl p-2 flex items-center justify-center h-28 overflow-hidden">
+                ${discountPct > 0 ? `<span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">${discountPct}% OFF</span>` : ''}
+                <img src="${p.image || 'https://placehold.co/160x160/f1f5f9/64748b?text=Item'}" alt="${p.name}" class="h-24 object-contain" />
+              </div>
+              <p class="text-[10px] font-bold text-slate-400 mt-2 truncate">${p.category}</p>
+              <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 mt-0.5 leading-snug">${p.name}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">${p.unit}</p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-extrabold text-sm text-slate-900">₹${p.price}</span>
+                ${p.mrp > p.price ? `<span class="text-[11px] text-slate-400 line-through ml-1">₹${p.mrp}</span>` : ''}
+              </div>
+
+              ${outOfStock ? `<span class="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Out of Stock</span>` :
+                qty === 0 ? `<button onclick="updateCartQty('${p.id}', 1)" class="px-3.5 py-1.5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white font-extrabold text-xs transition">ADD</button>` :
+                `<div class="flex items-center bg-emerald-600 text-white rounded-xl overflow-hidden font-extrabold text-xs">
+                  <button onclick="updateCartQty('${p.id}', -1)" class="px-2.5 py-1.5 hover:bg-emerald-700">-</button>
+                  <span class="px-2">${qty}</span>
+                  <button onclick="updateCartQty('${p.id}', 1)" class="px-2.5 py-1.5 hover:bg-emerald-700">+</button>
+                </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCartQty(prodId, delta) {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const next = (cart[prodId] || 0) + delta;
+      if (next <= 0) {
+        delete cart[prodId];
+      } else {
+        if (next > Number(prod.stock)) return showToast("Only " + prod.stock + " left in stock!");
+        cart[prodId] = next;
+      }
+      localStorage.setItem("zippixy_cart", JSON.stringify(cart));
+      renderProducts();
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      let count = 0;
+      let subtotal = 0;
+      const items = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(x => x.id === id);
+        if (p && qty > 0) {
+          count += qty;
+          subtotal += p.price * qty;
+          items.push({ ...p, qty, lineTotal: p.price * qty });
+        }
+      }
+      const delivery = subtotal === 0 || subtotal >= 199 ? 0 : 25;
+      const discount = subtotal > 0 ? Math.min(appliedDiscount, subtotal) : 0;
+      const grandTotal = Math.max(0, subtotal + delivery - discount);
+      return { count, subtotal, delivery, discount, grandTotal, items };
+    }
+
+    function updateCartUI() {
+      const { count, subtotal, delivery, discount, grandTotal, items } = getCartTotals();
+
+      document.getElementById("headerCartCount").textContent = count;
+      document.getElementById("headerCartTotal").textContent = grandTotal;
+      document.getElementById("mobCartItems").textContent = count;
+      document.getElementById("mobCartTotal").textContent = grandTotal;
+      document.getElementById("mobileCartBar").classList.toggle("hidden", count === 0);
+
+      document.getElementById("billSubtotal").textContent = subtotal;
+      document.getElementById("billDelivery").textContent = delivery;
+      document.getElementById("billDiscount").textContent = discount;
+      document.getElementById("billGrandTotal").textContent = grandTotal;
+
+      // Update Dynamic UPI QR Code with Exact Payable Amount
+      document.getElementById("upiPayAmountLabel").textContent = grandTotal;
+      const upiUri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_UPI_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Zippixy Order")}`;
+      document.getElementById("dynamicUpiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+      document.getElementById("upiDeepLinkBtn").href = upiUri;
+
+      const listEl = document.getElementById("cartItemsList");
+      if (!items.length) {
+        listEl.innerHTML = `<div class="clean-card p-8 text-center text-xs text-slate-500">Your cart is empty. Add fresh groceries to begin!</div>`;
+        document.getElementById("checkoutDetailsSection").classList.add("hidden");
+      } else {
+        document.getElementById("checkoutDetailsSection").classList.remove("hidden");
+        listEl.innerHTML = items.map(it => `
+          <div class="clean-card p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-slate-900 truncate">${it.name}</p>
+              <p class="text-[11px] text-slate-500">${it.unit} • ₹${it.price} × ${it.qty}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold text-xs text-slate-900">₹${it.lineTotal}</span>
+              <div class="flex items-center bg-slate-100 rounded-lg text-xs font-extrabold">
+                <button onclick="updateCartQty('${it.id}', -1)" class="px-2 py-1">-</button>
+                <span class="px-1.5">${it.qty}</span>
+                <button onclick="updateCartQty('${it.id}', 1)" class="px-2 py-1">+</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      refreshPlaceOrderButtonState();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      if (code === "WELCOME50") {
+        appliedDiscount = 50;
+        showToast("WELCOME50 applied! ₹50 discount added.");
+      } else {
+        appliedDiscount = 0;
+        showToast("Invalid coupon code. Try WELCOME50.");
+      }
+      updateCartUI();
+    }
+
+    function selectPaymentMode(mode) {
+      paymentMode = mode;
+      const upiBtn = document.getElementById("payOptUpi");
+      const codBtn = document.getElementById("payOptCod");
+      const upiBox = document.getElementById("upiPaymentBox");
+
+      if (mode === "UPI") {
+        upiBtn.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold text-xs";
+        codBtn.className = "py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs";
+        upiBox.classList.remove("hidden");
+      } else {
+        codBtn.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold text-xs";
+        upiBtn.className = "py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs";
+        upiBox.classList.add("hidden");
+      }
+      refreshPlaceOrderButtonState();
+    }
+
+    function copyUpiId() {
+      navigator.clipboard?.writeText(MERCHANT_UPI_ID);
+      showToast("UPI ID copied: " + MERCHANT_UPI_ID);
+    }
+
+    function resetUtrVerification() {
+      isUtrVerified = false;
+      document.getElementById("utrVerifiedBadge").classList.add("hidden");
+      refreshPlaceOrderButtonState();
+    }
+
+    function confirmUtrReference() {
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        return showToast("Please enter a valid 12-digit UTR reference number.");
+      }
+      isUtrVerified = true;
+      document.getElementById("utrVerifiedBadge").classList.remove("hidden");
+      showToast("UTR Confirmed! Click Place Order below.");
+      refreshPlaceOrderButtonState();
+    }
+
+    function refreshPlaceOrderButtonState() {
+      const btn = document.getElementById("placeOrderBtn");
+      const { count, grandTotal } = getCartTotals();
+      if (count === 0) {
+        btn.disabled = true;
+        btn.textContent = "Add Items to Place Order";
+        return;
+      }
+      if (paymentMode === "UPI" && !isUtrVerified) {
+        btn.disabled = true;
+        btn.textContent = "Verify 12-Digit UTR Above to Unlock Order";
+      } else {
+        btn.disabled = false;
+        btn.textContent = `Place Order • ₹${grandTotal}`;
+      }
+    }
+
+    function openCartDrawer() {
+      updateCartUI();
+      document.getElementById("cartDrawer").classList.remove("hidden");
+    }
+    function closeCartDrawer() {
+      document.getElementById("cartDrawer").classList.add("hidden");
+    }
+
+    // Place Customer Order
+    function placeCustomerOrder() {
+      if (!currentUser) {
+        closeCartDrawer();
+        openOtpModal();
+        return showToast("Please verify your mobile number via OTP first.");
+      }
+
+      const addr = document.getElementById("checkoutAddress").value.trim();
+      if (!addr) return showToast("Please enter your delivery address.");
+
+      const { items, grandTotal } = getCartTotals();
+      if (!items.length) return;
+
+      const utrVal = paymentMode === "UPI" ? document.getElementById("utrInput").value.trim() : "COD";
+      const newOrder = {
+        id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+        customer: currentUser.name,
+        phone: currentUser.phone,
+        address: addr,
+        items: items.map(i => `${i.name} x${i.qty}`).join(", "),
+        lineItems: items,
+        total: grandTotal,
+        paymentMode,
+        utr: utrVal,
+        utrStatus: paymentMode === "UPI" ? "pending_verification" : "cod",
+        status: "placed",
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      // Deduct stock cleanly
+      items.forEach(it => {
+        const p = products.find(x => x.id === it.id);
+        if (p) p.stock = Math.max(0, Number(p.stock) - it.qty);
+      });
+      localStorage.setItem("zippixy_shop_catalog", JSON.stringify(products));
+
+      customerOrders.unshift(newOrder);
+      localStorage.setItem("zippixy_shop_orders", JSON.stringify(customerOrders));
+
+      cart = {};
+      localStorage.setItem("zippixy_cart", "{}");
+      appliedDiscount = 0;
+      isUtrVerified = false;
+      document.getElementById("utrInput").value = "";
+      document.getElementById("utrVerifiedBadge").classList.add("hidden");
+
+      renderProducts();
+      updateCartUI();
+      closeCartDrawer();
+      openOrdersModal();
+      showToast("Order #" + newOrder.id + " placed! Arriving in ~10 mins.");
+    }
+
+    // Zomato-Style OTP Login Flow
+    function openProfileOrAuth() {
+      if (currentUser) {
+        document.getElementById("profNameHeading").textContent = currentUser.name;
+        document.getElementById("profPhoneSub").textContent = "+91 " + currentUser.phone;
+        document.getElementById("riderAppName").value = currentUser.name;
+        document.getElementById("riderAppPhone").value = currentUser.phone;
+        document.getElementById("profileModal").classList.remove("hidden");
+      } else {
+        openOtpModal();
+      }
+    }
+    function openOtpModal() {
+      document.getElementById("otpStepPhone").classList.remove("hidden");
+      document.getElementById("otpStepVerify").classList.add("hidden");
+      document.getElementById("otpAuthModal").classList.remove("hidden");
+    }
+    function closeOtpModal() {
+      document.getElementById("otpAuthModal").classList.add("hidden");
+    }
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.add("hidden");
+    }
+
+    function sendZomatoStyleOtp() {
+      const name = document.getElementById("authCustName").value.trim();
+      const phone = document.getElementById("authCustPhone").value.trim();
+      if (!name) return showToast("Enter your name.");
+      if (!/^[6-9]\d{9}$/.test(phone)) return showToast("Enter a valid 10-digit Indian mobile number.");
+
+      activeOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("otpSentPhoneLabel").textContent = "+91 " + phone;
+      document.getElementById("generatedOtpDisplay").textContent = activeOtpCode;
+      document.getElementById("otpStepPhone").classList.add("hidden");
+      document.getElementById("otpStepVerify").classList.remove("hidden");
+      document.querySelectorAll(".otp-box").forEach(b => b.value = "");
+      document.querySelectorAll(".otp-box")[0].focus();
+      showToast("OTP generated for +91 " + phone);
+    }
+
+    function autoFillOtp() {
+      const boxes = document.querySelectorAll(".otp-box");
+      activeOtpCode.split("").forEach((d, idx) => { if (boxes[idx]) boxes[idx].value = d; });
+    }
+
+    function backToPhoneStep() {
+      document.getElementById("otpStepVerify").classList.add("hidden");
+      document.getElementById("otpStepPhone").classList.remove("hidden");
+    }
+
+    function setupOtpInputs() {
+      const boxes = document.querySelectorAll(".otp-box");
+      boxes.forEach((box, idx) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "");
+          if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && idx > 0) boxes[idx - 1].focus();
+        });
+      });
+    }
+
+    function verifyZomatoStyleOtp() {
+      const entered = Array.from(document.querySelectorAll(".otp-box")).map(b => b.value).join("");
+      if (entered !== activeOtpCode) return showToast("Incorrect OTP. Please check and try again.");
+
+      currentUser = {
+        name: document.getElementById("authCustName").value.trim(),
+        phone: document.getElementById("authCustPhone").value.trim()
+      };
+      localStorage.setItem("zippixy_customer_user", JSON.stringify(currentUser));
+      updateUserHeader();
+      closeOtpModal();
+      showToast("Verified! Welcome, " + currentUser.name);
+    }
+
+    function updateUserHeader() {
+      document.getElementById("headerUserBtnText").textContent = currentUser ? currentUser.name.split(" ")[0] : "Login";
+      const hasActive = customerOrders.some(o => !["delivered", "cancelled"].includes(o.status));
+      document.getElementById("activeOrderDot").classList.toggle("hidden", !hasActive);
+    }
+
+    function logoutCustomer() {
+      localStorage.removeItem("zippixy_customer_user");
+      currentUser = null;
+      updateUserHeader();
+      closeProfileModal();
+      showToast("Logged out.");
+    }
+
+    // Submit "Become a Rider" Form from Profile
+    function submitRiderForm(e) {
+      e.preventDefault();
+      const apps = JSON.parse(localStorage.getItem("zippixy_rider_applications") || "[]");
+      apps.unshift({
+        id: "RDR-APP-" + Date.now(),
+        name: document.getElementById("riderAppName").value.trim(),
+        phone: document.getElementById("riderAppPhone").value.trim(),
+        area: document.getElementById("riderAppArea").value.trim(),
+        vehicle: document.getElementById("riderAppVehicle").value,
+        status: "pending",
+        createdAt: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("zippixy_rider_applications", JSON.stringify(apps));
+      closeProfileModal();
+      showToast("Rider application submitted! Owner will review shortly.");
+    }
+
+    // Customer Orders & Cancellation (Allowed ONLY when status === 'placed')
+    function openOrdersModal() {
+      renderCustomerOrders();
+      document.getElementById("ordersModal").classList.remove("hidden");
+    }
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.add("hidden");
+    }
+
+    function renderCustomerOrders() {
+      const box = document.getElementById("customerOrdersContainer");
+      customerOrders = JSON.parse(localStorage.getItem("zippixy_shop_orders") || "[]");
+      const myList = currentUser ? customerOrders.filter(o => o.phone === currentUser.phone) : customerOrders;
+
+      if (!myList.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No orders yet. Start shopping!</div>`;
+        return;
+      }
+
+      box.innerHTML = myList.map(o => `
+        <div class="clean-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-xs text-slate-900">#${o.id} • ₹${o.total}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${o.status === 'cancelled' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${o.status}</span>
+          </div>
+          <p class="text-xs text-slate-600">${o.items}</p>
+          <p class="text-[11px] text-slate-400">Payment: ${o.paymentMode || 'UPI'} ${o.utr && o.utr !== 'COD' ? '(UTR: ' + o.utr + ')' : ''}</p>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            ${o.status === 'placed'
+              ? `<button onclick="cancelCustomerOrder('${o.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 font-bold text-xs hover:bg-rose-50">Cancel Order</button>`
+              : `<span class="text-[11px] text-slate-400">${o.status === 'cancelled' ? 'Order Cancelled' : 'Accepted by store (Cancel locked)'}</span>`
+            }
+
+            ${o.status === 'delivered'
+              ? `<button onclick="openRefundModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs">Claim Item Refund</button>`
+              : ''
+            }
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function cancelCustomerOrder(orderId) {
+      const idx = customerOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      if (customerOrders[idx].status !== "placed") {
+        return showToast("Store has already accepted this order. Cancellation unavailable.");
+      }
+      customerOrders[idx].status = "cancelled";
+      localStorage.setItem("zippixy_shop_orders", JSON.stringify(customerOrders));
+      renderCustomerOrders();
+      updateUserHeader();
+      showToast("Order #" + orderId + " cancelled.");
+    }
+
+    // Item-Based Refund Modal
+    function openRefundModal(orderId) {
+      const ord = customerOrders.find(o => o.id === orderId);
+      if (!ord || !ord.lineItems || !ord.lineItems.length) return showToast("Order items unavailable.");
+      document.getElementById("refOrderId").value = orderId;
+      const sel = document.getElementById("refItemSelect");
+      sel.innerHTML = ord.lineItems.map((it, i) => `<option value="${i}">${it.name} (₹${it.price} × ${it.qty})</option>`).join("");
+      updateRefundItemLimit();
+      document.getElementById("refundModal").classList.remove("hidden");
+    }
+    function closeRefundModal() {
+      document.getElementById("refundModal").classList.add("hidden");
+    }
+
+    function updateRefundItemLimit() {
+      const ord = customerOrders.find(o => o.id === document.getElementById("refOrderId").value);
+      const item = ord.lineItems[Number(document.getElementById("refItemSelect").value)];
+      const qtySel = document.getElementById("refQtySelect");
+      qtySel.innerHTML = "";
+      for (let q = 1; q <= item.qty; q++) {
+        qtySel.innerHTML += `<option value="${q}">${q}</option>`;
+      }
+      recalcRefundAmount();
+    }
+
+    function recalcRefundAmount() {
+      const ord = customerOrders.find(o => o.id === document.getElementById("refOrderId").value);
+      const item = ord.lineItems[Number(document.getElementById("refItemSelect").value)];
+      const q = Number(document.getElementById("refQtySelect").value);
+      document.getElementById("refCalculatedAmt").textContent = item.price * q;
+    }
+
+    function submitItemRefundClaim(e) {
+      e.preventDefault();
+      const orderId = document.getElementById("refOrderId").value;
+      const ord = customerOrders.find(o => o.id === orderId);
+      const item = ord.lineItems[Number(document.getElementById("refItemSelect").value)];
+      const qty = Number(document.getElementById("refQtySelect").value);
+      const amount = item.price * qty;
+
+      const claims = JSON.parse(localStorage.getItem("zippixy_refund_claims") || "[]");
+      claims.unshift({
+        id: "REF-" + Date.now(),
+        orderId,
+        customerName: ord.customer,
+        customerPhone: ord.phone,
+        productName: item.name,
+        qty,
+        requestedAmount: amount,
+        reason: document.getElementById("refReasonSelect").value,
+        status: "pending",
+        createdAt: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("zippixy_refund_claims", JSON.stringify(claims));
+      closeRefundModal();
+      showToast("Refund claim of ₹" + amount + " sent for Owner approval!");
+    }
+
+    // Dynamic PWA Install Support
+    let deferredPwaPrompt = null;
+    function setupPwaManifest() {
       const manifest = {
-        name: "Zippixy — 10-Minute Express Delivery",
+        name: "Zippixy — 10-Min Delivery",
         short_name: "Zippixy",
-        start_url: ".",
+        start_url: "index.html",
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#7c3aed",
-        icons: [
-          {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Cpath d='M56 18L26 56h22l-4 26 30-38H52l4-26z' fill='%23fde047'/%3E%3C/svg%3E",
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }
-        ]
+        background_color: "#f8fafc",
+        theme_color: "#059669",
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Ctext x='20' y='44' font-size='36' font-weight='bold' fill='white'%3EZ%3C/text%3E%3C/svg%3E",
+          sizes: "192x192 512x512",
+          type: "image/svg+xml"
+        }]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
       const link = document.createElement("link");
       link.rel = "manifest";
       link.href = URL.createObjectURL(blob);
       document.head.appendChild(link);
-    })();
+    }
 
-    let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
-      deferredInstallPrompt = e;
+      deferredPwaPrompt = e;
     });
 
-    function triggerPWAInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
       } else {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-        if (isIOS) {
-          showToast("Safari mein Share icon dabayein → 'Add to Home Screen' chunein");
-        } else {
-          showToast("Browser menu (⋮) kholein → 'Install App' ya 'Add to Home Screen' par click karein");
-        }
+        showToast("Browser Menu (⋮) → 'Install app' या 'Add to Home Screen' चुनें!");
       }
     }
 
-    // ==================== 3. SHARED DATABASE STATE & CATALOG ====================
-    const STORAGE_KEY = "zippixy_shared_db_v2";
-    const UPI_MERCHANT_ID = "9263447363@ybl";
-
-    const PRODUCTS = [
-      { id: "p1", name: "Fresh Full Cream Milk", unit: "500 ml", price: 34, mrp: 36, category: "Dairy & Bread", img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=300&q=80" },
-      { id: "p2", name: "Whole Wheat Brown Bread", unit: "400 g", price: 45, mrp: 50, category: "Dairy & Bread", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=300&q=80" },
-      { id: "p3", name: "Farm Fresh White Eggs", unit: "6 pcs", price: 48, mrp: 55, category: "Dairy & Bread", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=300&q=80" },
-      { id: "p4", name: "Fresh Malai Paneer", unit: "200 g", price: 88, mrp: 98, category: "Dairy & Bread", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80" },
-      { id: "p5", name: "Robusta Bananas", unit: "6 pcs", price: 36, mrp: 45, category: "Fruits & Veggies", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80" },
-      { id: "p6", name: "Red Shimla Apples", unit: "500 g", price: 89, mrp: 110, category: "Fruits & Veggies", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=300&q=80" },
-      { id: "p7", name: "Fresh Hybrid Tomatoes", unit: "500 g", price: 24, mrp: 32, category: "Fruits & Veggies", img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=300&q=80" },
-      { id: "p8", name: "Classic Salted Potato Chips", unit: "90 g", price: 30, mrp: 35, category: "Snacks & Drinks", img: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=300&q=80" },
-      { id: "p9", name: "Cold Pressed Orange Juice", unit: "1 L", price: 115, mrp: 135, category: "Snacks & Drinks", img: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=300&q=80" },
-      { id: "p10", name: "Premium Basmati Rice", unit: "1 kg", price: 118, mrp: 145, category: "Staples", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80" },
-      { id: "p11", name: "Toor / Arhar Dal", unit: "1 kg", price: 159, mrp: 185, category: "Staples", img: "https://images.unsplash.com/photo-1585996746349-9072d83a9660?auto=format&fit=crop&w=300&q=80" },
-      { id: "p12", name: "Aloe & Neem Face Wash", unit: "100 ml", price: 95, mrp: 120, category: "Personal Care", img: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=300&q=80" }
-    ];
-
-    const DEFAULT_SHARED_DB = {
-      customers: {}, // { contact: { id, name, password, totalOrders, refundCount, wallet, address } }
-      orders: [],
-      refundClaims: [],
-      riderApplications: []
-    };
-
-    let sharedDB = loadSharedDB();
-    let currentUser = loadSessionUser();
-    let cart = {};
-    let selectedCategory = "All";
-    let searchQuery = "";
-    let appliedCoupon = null;
-    let selectedPaymentMethod = "UPI";
-    let activeTrackOrderId = null;
-    let leafletMap = null;
-    let generatedOtp = "4829";
-    let sessionGroqApiKey = "";
-
-    function loadSharedDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
-    }
-
-    function loadSessionUser() {
-      try {
-        const raw = localStorage.getItem("zippixy_customer_session_v2");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { isLoggedIn: false, name: "Guest", contact: "guest", wallet: 150, address: "Main Road, Sector 4" };
-    }
-
-    async function saveSharedDB() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sharedDB));
-      localStorage.setItem("zippixy_customer_session_v2", JSON.stringify(currentUser));
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("zippixy_state").upsert({
-            id: "global",
-            payload: sharedDB,
-            updated_at: new Date().toISOString()
-          });
-        } catch (err) {}
-      }
-      refreshCustomerUI();
-    }
-
-    // Listen to cross-tab / cross-file updates in real time
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        sharedDB = JSON.parse(e.newValue);
-        refreshCustomerUI();
-      }
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initStorefront();
     });
-
-    // ==================== 4. ZOMATO-STYLE OTP & PASSWORD AUTH ====================
-    function openProfileOrAuth() {
-      if (!currentUser.isLoggedIn) {
-        switchAuthMode("otp");
-        resetOtpStep();
-        openModal("authModal");
-      } else {
-        renderProfileModal();
-        openModal("profileModal");
-      }
-    }
-
-    function switchAuthMode(mode) {
-      const isOtp = mode === "otp";
-      document.getElementById("authOtpSection").classList.toggle("hidden", !isOtp);
-      document.getElementById("authPasswordSection").classList.toggle("hidden", isOtp);
-
-      document.getElementById("tabAuthOtp").className = isOtp
-        ? "py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs text-xs font-extrabold transition"
-        : "py-1.5 rounded-lg text-slate-600 text-xs font-bold transition";
-
-      document.getElementById("tabAuthPass").className = !isOtp
-        ? "py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs text-xs font-extrabold transition"
-        : "py-1.5 rounded-lg text-slate-600 text-xs font-bold transition";
-    }
-
-    function sendZomatoStyleOTP() {
-      const name = document.getElementById("otpNameInput").value.trim();
-      const contact = document.getElementById("otpContactInput").value.trim();
-      if (!name || !contact) {
-        showToast("Please enter your Name and Mobile/Email");
-        return;
-      }
-      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("otpSentTarget").textContent = contact;
-      document.getElementById("otpLiveCode").textContent = generatedOtp;
-      document.getElementById("otpRequestStep").classList.add("hidden");
-      document.getElementById("otpVerifyStep").classList.remove("hidden");
-      document.getElementById("otpCodeInput").value = "";
-      document.getElementById("otpCodeInput").focus();
-      showToast(`OTP ${generatedOtp} sent!`);
-    }
-
-    function resetOtpStep() {
-      document.getElementById("otpRequestStep").classList.remove("hidden");
-      document.getElementById("otpVerifyStep").classList.add("hidden");
-    }
-
-    function verifyZomatoStyleOTP() {
-      const entered = document.getElementById("otpCodeInput").value.trim();
-      if (entered !== generatedOtp) {
-        showToast("Galat OTP! Upar dikhaya gaya 4-digit code dalein.");
-        return;
-      }
-      const name = document.getElementById("otpNameInput").value.trim();
-      const contact = document.getElementById("otpContactInput").value.trim();
-      completeCustomerLogin(name, contact, "");
-    }
-
-    function loginWithPassword() {
-      const name = document.getElementById("passNameInput").value.trim();
-      const contact = document.getElementById("passContactInput").value.trim();
-      const password = document.getElementById("passSecretInput").value.trim();
-      if (!contact || password.length < 4) {
-        showToast("Mobile/Email aur kam se kam 4-digit password dalein");
-        return;
-      }
-      const existing = sharedDB.customers[contact];
-      if (existing && existing.password && existing.password !== password) {
-        showToast("Incorrect password for this account");
-        return;
-      }
-      completeCustomerLogin(name || existing?.name || "Zippixy User", contact, password);
-    }
-
-    function completeCustomerLogin(name, contact, password) {
-      if (!sharedDB.customers[contact]) {
-        sharedDB.customers[contact] = {
-          id: contact,
-          name,
-          password: password || "",
-          totalOrders: 0,
-          refundCount: 0,
-          wallet: 150,
-          address: currentUser.address || "Main Road, Sector 4"
-        };
-      } else {
-        sharedDB.customers[contact].name = name || sharedDB.customers[contact].name;
-        if (password) sharedDB.customers[contact].password = password;
-      }
-
-      const record = sharedDB.customers[contact];
-      currentUser = {
-        isLoggedIn: true,
-        name: record.name,
-        contact: record.id,
-        wallet: record.wallet ?? 150,
-        address: record.address || "Main Road, Sector 4"
-      };
-
-      closeModal("authModal");
-      saveSharedDB();
-      showToast(`Welcome to Zippixy, ${currentUser.name}!`);
-    }
-
-    function logoutUser() {
-      currentUser = { isLoggedIn: false, name: "Guest", contact: "guest", wallet: 150, address: currentUser.address };
-      closeModal("profileModal");
-      saveSharedDB();
-      showToast("Logged out successfully");
-    }
-
-    // ==================== 5. STOREFRONT, SEARCH & CART ====================
-    function resetStoreView(e) {
-      if (e) e.preventDefault();
-      selectedCategory = "All";
-      searchQuery = "";
-      document.getElementById("desktopSearchInput").value = "";
-      document.getElementById("mobileSearchInput").value = "";
-      renderCategories();
-      renderProducts();
-    }
-
-    function renderCategories() {
-      const categories = ["All", ...new Set(PRODUCTS.map(p => p.category))];
-      document.getElementById("categoryPills").innerHTML = categories.map(cat => {
-        const active = cat === selectedCategory;
-        return `<button type="button" onclick="selectCategory('${cat}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-          active ? "bg-violet-600 text-white shadow-xs" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-        }">${cat}</button>`;
-      }).join("");
-    }
-
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategories();
-      renderProducts();
-    }
-
-    function handleSearch(val) {
-      searchQuery = val.trim().toLowerCase();
-      document.getElementById("desktopSearchInput").value = val;
-      document.getElementById("mobileSearchInput").value = val;
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const filtered = PRODUCTS.filter(p => {
-        const matchCat = selectedCategory === "All" || p.category === selectedCategory;
-        const matchQuery = !searchQuery || p.name.toLowerCase().includes(searchQuery) || p.category.toLowerCase().includes(searchQuery);
-        return matchCat && matchQuery;
-      });
-
-      document.getElementById("catalogSectionTitle").textContent = selectedCategory === "All" ? "All Products" : selectedCategory;
-      document.getElementById("productCountLabel").textContent = `${filtered.length} items`;
-
-      const grid = document.getElementById("productsGrid");
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">No matching items found.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(p => {
-        const qty = cart[p.id] || 0;
-        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3 flex flex-col justify-between hover:shadow-md transition">
-            <div>
-              <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-2.5">
-                <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover" />
-                ${off > 0 ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">${off}% OFF</span>` : ""}
-              </div>
-              <div class="text-[11px] font-semibold text-slate-400">${p.unit}</div>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-snug mt-0.5">${p.name}</h3>
-            </div>
-
-            <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">₹${p.price}</div>
-                ${p.mrp > p.price ? `<div class="text-[10px] text-slate-400 line-through">₹${p.mrp}</div>` : ""}
-              </div>
-
-              ${qty === 0 ? `
-                <button type="button" onclick="updateCart('${p.id}', 1)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-600 text-violet-700 hover:text-white border border-violet-200 text-xs font-extrabold transition">
-                  ADD
-                </button>
-              ` : `
-                <div class="inline-flex items-center bg-violet-600 text-white rounded-xl overflow-hidden shadow-xs">
-                  <button type="button" onclick="updateCart('${p.id}', -1)" class="px-2.5 py-1.5 text-xs font-extrabold hover:bg-violet-700">−</button>
-                  <span class="px-2 text-xs font-extrabold">${qty}</span>
-                  <button type="button" onclick="updateCart('${p.id}', 1)" class="px-2.5 py-1.5 text-xs font-extrabold hover:bg-violet-700">+</button>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateCart(productId, delta) {
-      const next = (cart[productId] || 0) + delta;
-      if (next <= 0) delete cart[productId];
-      else cart[productId] = next;
-      renderProducts();
-      updateCartUI();
-    }
-
-    function getCartSummary() {
-      let count = 0, subtotal = 0;
-      const items = [];
-      for (const [id, qty] of Object.entries(cart)) {
-        const prod = PRODUCTS.find(p => p.id === id);
-        if (prod) {
-          count += qty;
-          subtotal += prod.price * qty;
-          items.push({ productId: prod.id, name: prod.name, price: prod.price, qty, unit: prod.unit });
-        }
-      }
-      let deliveryFee = subtotal >= 199 || subtotal === 0 ? 0 : 25;
-      let discount = 0;
-      if (appliedCoupon === "FIRST50" && subtotal >= 149) discount = 50;
-      if (appliedCoupon === "ZIPPY10" && subtotal >= 99) discount = Math.min(40, Math.round(subtotal * 0.1));
-      if (appliedCoupon === "FREEDEL") deliveryFee = 0;
-
-      const total = Math.max(0, subtotal + deliveryFee - discount);
-      return { count, subtotal, deliveryFee, discount, total, items };
-    }
-
-    function updateCartUI() {
-      const { count, subtotal, deliveryFee, discount, total, items } = getCartSummary();
-      document.getElementById("headerCartCount").textContent = count;
-      document.getElementById("headerCartTotal").textContent = `₹${total}`;
-
-      const rem = Math.max(0, 199 - subtotal);
-      document.getElementById("freeDeliveryBar").style.width = `${Math.min(100, Math.round((subtotal / 199) * 100))}%`;
-      document.getElementById("freeDeliveryMsg").textContent = rem === 0
-        ? "🎉 You unlocked FREE 10-minute delivery!"
-        : `Add ₹${rem} more for FREE delivery`;
-
-      const body = document.getElementById("cartDrawerBody");
-      const footer = document.getElementById("cartDrawerFooter");
-
-      if (!items.length) {
-        footer.classList.add("hidden");
-        body.innerHTML = `
-          <div class="text-center py-16 space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
-              <i data-lucide="shopping-bag" class="w-7 h-7"></i>
-            </div>
-            <div class="text-sm font-extrabold text-slate-800">Your cart is empty</div>
-            <p class="text-xs text-slate-500">Add items for 10-minute delivery to your doorstep.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      footer.classList.remove("hidden");
-      document.getElementById("checkoutPayTotal").textContent = `₹${total}`;
-
-      const qrData = encodeURIComponent(`upi://pay?pa=${UPI_MERCHANT_ID}&pn=Zippixy&am=${total}&cu=INR`);
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}`;
-
-      body.innerHTML = `
-        <div class="space-y-2.5">
-          ${items.map(it => `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 truncate">${it.name}</div>
-                <div class="text-[11px] text-slate-500">${it.unit} • ₹${it.price} × ${it.qty}</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-extrabold text-slate-900">₹${it.price * it.qty}</span>
-                <div class="inline-flex items-center bg-violet-600 text-white rounded-lg">
-                  <button type="button" onclick="updateCart('${it.productId}', -1)" class="px-2 py-1 text-xs font-bold">−</button>
-                  <span class="px-1.5 text-xs font-bold">${it.qty}</span>
-                  <button type="button" onclick="updateCart('${it.productId}', 1)" class="px-2 py-1 text-xs font-bold">+</button>
-                </div>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-
-        <!-- Promo Code -->
-        <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold text-slate-800">Promo Coupon</div>
-          <div class="flex gap-2">
-            <input id="couponInput" type="text" value="${appliedCoupon || ""}" placeholder="FIRST50 / ZIPPY10 / FREEDEL" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs uppercase outline-none" />
-            <button type="button" onclick="applyCouponCode()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Apply</button>
-          </div>
-          ${appliedCoupon ? `<div class="text-[11px] text-emerald-600 font-bold">Coupon ${appliedCoupon} applied!</div>` : ""}
-        </div>
-
-        <!-- Bill Summary -->
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
-          <div class="flex justify-between text-slate-600"><span>Item Total</span><span>₹${subtotal}</span></div>
-          <div class="flex justify-between text-slate-600"><span>Delivery Fee</span><span>${deliveryFee === 0 ? '<span class="text-emerald-600 font-bold">FREE</span>' : '₹' + deliveryFee}</span></div>
-          ${discount > 0 ? `<div class="flex justify-between text-emerald-600 font-bold"><span>Coupon Discount</span><span>−₹${discount}</span></div>` : ""}
-          <div class="pt-1.5 border-t border-slate-200 flex justify-between font-extrabold text-slate-900 text-sm">
-            <span>To Pay</span><span>₹${total}</span>
-          </div>
-        </div>
-
-        <!-- Payment Method -->
-        <div class="p-3 rounded-xl border border-slate-200 space-y-3">
-          <div class="text-xs font-extrabold text-slate-800">Payment Method</div>
-          <div class="grid grid-cols-3 gap-2">
-            ${["UPI", "WALLET", "COD"].map(m => `
-              <button type="button" onclick="selectPaymentMethod('${m}')" class="py-2 px-2 rounded-xl text-xs font-extrabold border transition ${
-                selectedPaymentMethod === m ? "bg-violet-600 text-white border-violet-600" : "bg-white text-slate-700 border-slate-200"
-              }">${m === "WALLET" ? `Wallet (₹${currentUser.wallet})` : m}</button>
-            `).join("")}
-          </div>
-
-          ${selectedPaymentMethod === "UPI" ? `
-            <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200 text-center space-y-2">
-              <div class="text-[11px] font-bold text-violet-900">Scan & Pay ₹${total} via any UPI App</div>
-              <img src="${qrUrl}" alt="UPI QR" class="w-32 h-32 mx-auto rounded-xl bg-white p-1.5 border border-violet-200" />
-              <div class="text-[11px] text-slate-600">UPI ID: <strong>${UPI_MERCHANT_ID}</strong></div>
-              <input id="upiUtrInput" type="tel" maxlength="12" placeholder="Enter 12-digit UPI UTR Number" class="w-full px-3 py-2 rounded-xl bg-white border border-violet-300 text-xs text-center font-bold tracking-wider outline-none" />
-            </div>
-          ` : ""}
-        </div>
-      `;
-      lucide.createIcons();
-    }
-
-    function toggleCartDrawer(open) {
-      const overlay = document.getElementById("cartDrawerOverlay");
-      const drawer = document.getElementById("cartDrawer");
-      if (open) {
-        updateCartUI();
-        overlay.classList.remove("hidden");
-        drawer.classList.remove("translate-x-full");
-      } else {
-        overlay.classList.add("hidden");
-        drawer.classList.add("translate-x-full");
-      }
-    }
-
-    function applyCouponCode() {
-      const code = document.getElementById("couponInput").value.trim().toUpperCase();
-      if (["FIRST50", "ZIPPY10", "FREEDEL"].includes(code)) {
-        appliedCoupon = code;
-        showToast(`Coupon ${code} applied!`);
-      } else {
-        appliedCoupon = null;
-        showToast("Invalid coupon. Try FIRST50, ZIPPY10, or FREEDEL");
-      }
-      updateCartUI();
-    }
-
-    function selectPaymentMethod(m) {
-      selectedPaymentMethod = m;
-      updateCartUI();
-    }
-
-    function placeOrder() {
-      if (!currentUser.isLoggedIn) {
-        toggleCartDrawer(false);
-        openProfileOrAuth();
-        showToast("Order place karne se pehle OTP ya Password se Login karein");
-        return;
-      }
-
-      const { items, subtotal, deliveryFee, discount, total } = getCartSummary();
-      if (!items.length) return;
-
-      let utr = "";
-      let utrStatus = "na";
-      if (selectedPaymentMethod === "UPI") {
-        utr = (document.getElementById("upiUtrInput")?.value || "").trim();
-        if (!/^\d{12}$/.test(utr)) {
-          showToast("Please enter a valid 12-digit UPI UTR number");
-          return;
-        }
-        utrStatus = "pending";
-      } else if (selectedPaymentMethod === "WALLET") {
-        if (currentUser.wallet < total) {
-          showToast("Insufficient Wallet balance");
-          return;
-        }
-        currentUser.wallet -= total;
-        if (sharedDB.customers[currentUser.contact]) {
-          sharedDB.customers[currentUser.contact].wallet = currentUser.wallet;
-        }
-      }
-
-      if (!sharedDB.customers[currentUser.contact]) {
-        sharedDB.customers[currentUser.contact] = {
-          id: currentUser.contact,
-          name: currentUser.name,
-          totalOrders: 0,
-          refundCount: 0,
-          wallet: currentUser.wallet,
-          address: currentUser.address
-        };
-      }
-      sharedDB.customers[currentUser.contact].totalOrders += 1;
-
-      const newOrder = {
-        id: "ZP-" + Math.floor(1000 + Math.random() * 9000),
-        customerId: currentUser.contact,
-        customerName: currentUser.name,
-        address: currentUser.address,
-        items,
-        subtotal,
-        discount,
-        deliveryFee,
-        total,
-        paymentMethod: selectedPaymentMethod,
-        utr,
-        utrStatus,
-        status: "placed", // Cancel allowed ONLY while status === 'placed'
-        createdAt: new Date().toISOString()
-      };
-
-      sharedDB.orders.unshift(newOrder);
-      cart = {};
-      appliedCoupon = null;
-      toggleCartDrawer(false);
-      saveSharedDB();
-      showToast(`Order ${newOrder.id} placed! Delivering in 10 mins.`);
-      openTrackingModal(newOrder.id);
-    }
-
-    // ==================== 6. CANCEL ORDER (ONLY WHILE 'PLACED'), GST BILL & ITEM REFUND ====================
-    function cancelOrderByCustomer(orderId) {
-      const order = sharedDB.orders.find(o => o.id === orderId);
-      if (!order) return;
-      if (order.status !== "placed") {
-        showToast("Store ne order accept kar liya hai, ab cancel nahi ho sakta.");
-        return;
-      }
-      order.status = "cancelled";
-      if (order.paymentMethod === "WALLET") {
-        currentUser.wallet += order.total;
-        if (sharedDB.customers[currentUser.contact]) {
-          sharedDB.customers[currentUser.contact].wallet = currentUser.wallet;
-        }
-      }
-      saveSharedDB();
-      renderCustomerOrdersModal();
-      showToast(`Order ${orderId} cancelled.`);
-    }
-
-    function downloadGSTInvoice(orderId) {
-      const order = sharedDB.orders.find(o => o.id === orderId);
-      if (!order || !window.jspdf) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
-      doc.setFontSize(18);
-      doc.setTextColor(124, 58, 237);
-      doc.text("ZIPPIXY QUICK COMMERCE", 14, 20);
-
-      doc.setFontSize(10);
-      doc.setTextColor(60, 60, 60);
-      doc.text("Tax Invoice / GST Bill (10-Minute Express Delivery)", 14, 27);
-      doc.text("Customer Support: 9263447363 | GSTIN: 20AAACZ1234F1Z5", 14, 33);
-
-      doc.line(14, 37, 196, 37);
-      doc.text(`Order ID: ${order.id}`, 14, 45);
-      doc.text(`Date: ${new Date(order.createdAt).toLocaleString()}`, 14, 51);
-      doc.text(`Customer: ${order.customerName} (${order.customerId})`, 14, 57);
-      doc.text(`Address: ${order.address}`, 14, 63);
-      doc.text(`Payment: ${order.paymentMethod}${order.utr ? " (UTR: " + order.utr + ")" : ""}`, 14, 69);
-
-      let y = 80;
-      doc.setFont(undefined, "bold");
-      doc.text("Item", 14, y);
-      doc.text("Qty", 120, y);
-      doc.text("Price", 145, y);
-      doc.text("Amount", 172, y);
-      doc.setFont(undefined, "normal");
-      doc.line(14, y + 2, 196, y + 2);
-      y += 9;
-
-      order.items.forEach(it => {
-        doc.text(it.name.substring(0, 42), 14, y);
-        doc.text(String(it.qty), 122, y);
-        doc.text(`Rs.${it.price}`, 145, y);
-        doc.text(`Rs.${it.price * it.qty}`, 172, y);
-        y += 7;
-      });
-
-      doc.line(14, y, 196, y);
-      y += 8;
-      doc.text(`Delivery Fee: Rs.${order.deliveryFee} | Discount: -Rs.${order.discount}`, 14, y);
-      y += 6;
-      doc.text(`Included GST (5%): Rs.${(order.total * 0.05).toFixed(2)}`, 14, y);
-      y += 8;
-      doc.setFont(undefined, "bold");
-      doc.setFontSize(12);
-      doc.text(`Grand Total Paid: Rs.${order.total}`, 14, y);
-
-      doc.save(`${order.id}_Zippixy_GST_Bill.pdf`);
-      showToast("GST PDF Bill downloaded!");
-    }
-
-    function openRefundClaimModal(orderId) {
-      const order = sharedDB.orders.find(o => o.id === orderId);
-      if (!order) return;
-
-      const cust = sharedDB.customers[order.customerId] || { totalOrders: 1, refundCount: 0 };
-      const rate = cust.totalOrders > 0 ? Math.round((cust.refundCount / cust.totalOrders) * 100) : 0;
-      const warnBox = document.getElementById("refundRiskWarning");
-
-      if (cust.refundCount >= 2 && rate >= 50) {
-        warnBox.classList.remove("hidden");
-        warnBox.textContent = `High-Claim Notice (${cust.refundCount} claims): Your claim will undergo strict Owner verification before approval.`;
-      } else {
-        warnBox.classList.add("hidden");
-      }
-
-      document.getElementById("refundOrderIdInput").value = order.id;
-      const itemSel = document.getElementById("refundItemSelect");
-      itemSel.innerHTML = order.items.map(it =>
-        `<option value="${it.productId}" data-price="${it.price}" data-maxqty="${it.qty}" data-name="${it.name}">${it.name} (₹${it.price} × ${it.qty})</option>`
-      ).join("");
-
-      updateRefundItemQtyOptions();
-      openModal("refundClaimModal");
-    }
-
-    function updateRefundItemQtyOptions() {
-      const itemSel = document.getElementById("refundItemSelect");
-      const opt = itemSel.options[itemSel.selectedIndex];
-      const maxQty = parseInt(opt.dataset.maxqty || "1", 10);
-      const qtySel = document.getElementById("refundQtySelect");
-      qtySel.innerHTML = Array.from({ length: maxQty }, (_, i) => i + 1)
-        .map(q => `<option value="${q}">${q} unit(s)</option>`).join("");
-      recalculateRefundAmount();
-    }
-
-    function recalculateRefundAmount() {
-      const itemSel = document.getElementById("refundItemSelect");
-      const opt = itemSel.options[itemSel.selectedIndex];
-      const price = parseFloat(opt.dataset.price || "0");
-      const qty = parseInt(document.getElementById("refundQtySelect").value || "1", 10);
-      document.getElementById("autoRefundAmountDisplay").textContent = `₹${price * qty}`;
-    }
-
-    function submitItemRefundClaim() {
-      const orderId = document.getElementById("refundOrderIdInput").value;
-      const order = sharedDB.orders.find(o => o.id === orderId);
-      if (!order) return;
-
-      const itemSel = document.getElementById("refundItemSelect");
-      const opt = itemSel.options[itemSel.selectedIndex];
-      const productId = opt.value;
-      const productName = opt.dataset.name;
-      const unitPrice = parseFloat(opt.dataset.price);
-      const qty = parseInt(document.getElementById("refundQtySelect").value, 10);
-      const reason = document.getElementById("refundReasonSelect").value;
-      const requestedAmount = unitPrice * qty;
-
-      if (sharedDB.customers[order.customerId]) {
-        sharedDB.customers[order.customerId].refundCount += 1;
-      }
-
-      sharedDB.refundClaims.unshift({
-        id: "RF-" + Math.floor(100 + Math.random() * 900),
-        orderId: order.id,
-        customerId: order.customerId,
-        customerName: order.customerName,
-        productId,
-        productName,
-        qty,
-        unitPrice,
-        requestedAmount,
-        approvedAmount: 0,
-        reason,
-        status: "pending"
-      });
-
-      closeModal("refundClaimModal");
-      saveSharedDB();
-      renderCustomerOrdersModal();
-      showToast(`Refund claim for ${productName} (₹${requestedAmount}) submitted!`);
-    }
-
-    function openOrdersModal() {
-      renderCustomerOrdersModal();
-      openModal("ordersModal");
-    }
-
-    function renderCustomerOrdersModal() {
-      const list = document.getElementById("customerOrdersList");
-      const myOrders = sharedDB.orders.filter(o => !currentUser.isLoggedIn || o.customerId === currentUser.contact);
-
-      if (!myOrders.length) {
-        list.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">Abhi tak koi order nahi hai. Apna pehla 10-minute order place karein!</div>`;
-        return;
-      }
-
-      list.innerHTML = myOrders.map(o => {
-        const claim = sharedDB.refundClaims.find(c => c.orderId === o.id);
-        return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-extrabold text-slate-900">${o.id}</span>
-                <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${getStatusBadgeClass(o.status)}">${o.status.replaceAll("_", " ")}</span>
-              </div>
-              <span class="text-sm font-extrabold text-slate-900">₹${o.total}</span>
-            </div>
-
-            <div class="text-xs text-slate-600">${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")}</div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <!-- Cancel Button ONLY while status === 'placed' -->
-              ${o.status === "placed" ? `
-                <button type="button" onclick="cancelOrderByCustomer('${o.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold">
-                  Cancel Order
-                </button>
-              ` : ""}
-
-              ${o.status !== "cancelled" && o.status !== "delivered" ? `
-                <button type="button" onclick="closeModal('ordersModal'); openTrackingModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-[11px] font-bold">
-                  Track Live Map
-                </button>
-              ` : ""}
-
-              <button type="button" onclick="downloadGSTInvoice('${o.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-bold">
-                Download GST PDF
-              </button>
-
-              ${o.status === "delivered" && !claim ? `
-                <button type="button" onclick="openRefundClaimModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-[11px] font-extrabold">
-                  Claim Item Refund
-                </button>
-              ` : ""}
-
-              ${claim ? `
-                <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-800 text-[11px] font-bold">
-                  Refund ${claim.status.toUpperCase()} (${claim.productName}: ₹${claim.status === "approved" ? claim.approvedAmount : claim.requestedAmount})
-                </span>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // ==================== 7. PROFILE, BECOME A RIDER & ADDRESS ====================
-    function renderProfileModal() {
-      const cust = sharedDB.customers[currentUser.contact] || { totalOrders: 0 };
-      const tier = cust.totalOrders >= 3 ? "Regular Customer" : "New Customer";
-      document.getElementById("profileSummaryCard").innerHTML = `
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-slate-900">${currentUser.name}</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${tier}</span>
-            </div>
-            <div class="text-xs text-slate-500 mt-0.5">${currentUser.contact} • Orders: ${cust.totalOrders}</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Wallet</div>
-            <div class="text-sm font-extrabold text-violet-700">₹${currentUser.wallet}</div>
-          </div>
-        </div>
-      `;
-      document.getElementById("riderAppName").value = currentUser.name;
-      document.getElementById("riderAppPhone").value = currentUser.contact !== "guest" ? currentUser.contact : "";
-    }
-
-    function submitRiderApplication(e) {
-      e.preventDefault();
-      const name = document.getElementById("riderAppName").value.trim();
-      const phone = document.getElementById("riderAppPhone").value.trim();
-      const area = document.getElementById("riderAppArea").value.trim();
-      const vehicle = document.getElementById("riderAppVehicle").value;
-
-      sharedDB.riderApplications.unshift({
-        id: "RA-" + Math.floor(100 + Math.random() * 900),
-        name,
-        phone,
-        area,
-        vehicle,
-        status: "pending",
-        createdAt: new Date().toISOString()
-      });
-
-      const statusBox = document.getElementById("riderAppStatusBox");
-      statusBox.classList.remove("hidden");
-      statusBox.textContent = "✅ Application submitted! Admin approval ke baad aap Rider portal par login kar sakenge.";
-      saveSharedDB();
-      showToast("Rider application submitted!");
-    }
-
-    function openAddressModal() {
-      document.getElementById("addressInput").value = currentUser.address;
-      openModal("addressModal");
-    }
-
-    function saveAddress() {
-      const addr = document.getElementById("addressInput").value.trim();
-      if (!addr) return;
-      currentUser.address = addr;
-      if (sharedDB.customers[currentUser.contact]) {
-        sharedDB.customers[currentUser.contact].address = addr;
-      }
-      closeModal("addressModal");
-      saveSharedDB();
-      showToast("Delivery address updated");
-    }
-
-    // ==================== 8. LIVE LEAFLET MAP TRACKING ====================
-    function openTrackingModal(orderId) {
-      const order = sharedDB.orders.find(o => o.id === orderId) || sharedDB.orders[0];
-      if (!order) return;
-      activeTrackOrderId = order.id;
-      document.getElementById("trackModalOrderId").textContent = `#${order.id}`;
-      document.getElementById("trackModalStatusText").textContent = `Status: ${order.status.replaceAll("_", " ").toUpperCase()}`;
-      openModal("trackingModal");
-
-      setTimeout(() => {
-        if (!leafletMap) {
-          leafletMap = L.map("leafletMapContainer").setView([23.36, 85.33], 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(leafletMap);
-          L.marker([23.365, 85.325]).addTo(leafletMap).bindPopup("Zippixy Store").openPopup();
-          L.marker([23.356, 85.338]).addTo(leafletMap).bindPopup("Your Location");
-          L.polyline([[23.365, 85.325], [23.360, 85.331], [23.356, 85.338]], { color: "#7c3aed", weight: 4 }).addTo(leafletMap);
-        } else {
-          leafletMap.invalidateSize();
-        }
-      }, 200);
-    }
-
-    // ==================== 9. GROQ LLAMA 3.3 AI ASSISTANT ====================
-    function openAIChatModal() { openModal("aiChatModal"); }
-    function toggleGroqKeyBar() { document.getElementById("groqKeyBar").classList.toggle("hidden"); }
-    function saveSessionGroqKey() {
-      sessionGroqApiKey = document.getElementById("sessionGroqKey").value.trim();
-      document.getElementById("groqKeyBar").classList.add("hidden");
-      showToast("Groq API key active for this session");
-    }
-
-    async function sendAIMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById("aiUserInput");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-
-      const box = document.getElementById("aiChatMessages");
-      box.innerHTML += `<div class="p-3 rounded-2xl rounded-tr-none bg-violet-600 text-white ml-8">${escapeHtml(text)}</div>`;
-      box.scrollTop = box.scrollHeight;
-
-      const catalogSummary = PRODUCTS.map(p => `${p.name} (${p.unit}) - ₹${p.price}`).join(", ");
-      const systemPrompt = `You are Zippixy AI Assistant for a 10-minute hyperlocal quick-commerce store. Support contact: 9263447363. Promo codes: FIRST50 (₹50 off above ₹149), ZIPPY10 (10% off), FREEDEL (free delivery). Free delivery above ₹199. Customers can cancel orders ONLY while status is 'placed'. Catalog: ${catalogSummary}. Reply concisely in Hinglish/English.`;
-
-      let reply = "";
-      if (sessionGroqApiKey) {
-        try {
-          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${sessionGroqApiKey}`
-            },
-            body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
-              messages: [{ role: "system", content: systemPrompt }, { role: "user", content: text }],
-              temperature: 0.4,
-              max_tokens: 250
-            })
-          });
-          const data = await res.json();
-          reply = data?.choices?.[0]?.message?.content || "";
-        } catch (err) {}
-      }
-
-      if (!reply) {
-        const q = text.toLowerCase();
-        const found = PRODUCTS.find(p => q.includes(p.name.toLowerCase().split(" ")[0]) || p.name.toLowerCase().includes(q));
-        if (found) {
-          reply = `<strong>${found.name}</strong> (${found.unit}) abhi stock mein hai — sirf <strong>₹${found.price}</strong> mein 10-minute delivery ke saath!`;
-        } else if (q.includes("coupon") || q.includes("offer") || q.includes("discount")) {
-          reply = "Aap <strong>FIRST50</strong> (₹50 off), <strong>ZIPPY10</strong> (10% off), ya <strong>FREEDEL</strong> use kar sakte hain. ₹199 se upar delivery bilkul FREE hai!";
-        } else if (q.includes("cancel") || q.includes("refund")) {
-          reply = "Order <strong>Placed</strong> status mein hone par aap <strong>My Orders</strong> se turant cancel kar sakte hain. Delivered order par item-wise refund claim ke liye ya help ke liye <strong>9263447363</strong> par call karein.";
-        } else {
-          reply = "Zippixy par fresh groceries, dairy aur snacks sirf <strong>10 minute</strong> mein deliver hote hain! Kisi bhi help ke liye call karein: <strong>9263447363</strong>.";
-        }
-      }
-
-      box.innerHTML += `<div class="p-3 rounded-2xl rounded-tl-none bg-white border border-slate-200 text-slate-700 mr-8 leading-relaxed">${reply}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    // ==================== 10. UI HELPERS & INIT ====================
-    function getStatusBadgeClass(status) {
-      return {
-        placed: "bg-sky-100 text-sky-800",
-        accepted: "bg-violet-100 text-violet-800",
-        packing: "bg-amber-100 text-amber-800",
-        out_for_delivery: "bg-indigo-100 text-indigo-800",
-        delivered: "bg-emerald-100 text-emerald-800",
-        cancelled: "bg-rose-100 text-rose-800"
-      }[status] || "bg-slate-100 text-slate-700";
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-      lucide.createIcons();
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add("hidden");
-      el.classList.remove("flex");
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toastBox");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function refreshCustomerUI() {
-      document.getElementById("headerAddressText").textContent = currentUser.address;
-      document.getElementById("mobileAddressText").textContent = currentUser.address;
-      document.getElementById("headerUserLabel").textContent = currentUser.isLoggedIn ? currentUser.name.split(" ")[0] : "Login";
-
-      const myActiveOrders = sharedDB.orders.filter(o =>
-        (!currentUser.isLoggedIn || o.customerId === currentUser.contact) &&
-        !["delivered", "cancelled"].includes(o.status)
-      );
-
-      const banner = document.getElementById("liveOrderBanner");
-      const badge = document.getElementById("activeOrdersBadge");
-
-      if (myActiveOrders.length > 0) {
-        const latest = myActiveOrders[0];
-        activeTrackOrderId = latest.id;
-        banner.classList.remove("hidden");
-        document.getElementById("bannerOrderId").textContent = `#${latest.id}`;
-        document.getElementById("bannerOrderStatus").textContent = `Status: ${latest.status.replaceAll("_", " ").toUpperCase()} — Arriving in 10 mins`;
-        badge.classList.remove("hidden");
-        badge.textContent = myActiveOrders.length;
-      } else {
-        banner.classList.add("hidden");
-        badge.classList.add("hidden");
-      }
-
-      renderCategories();
-      renderProducts();
-      updateCartUI();
-      lucide.createIcons();
-    }
-
-    refreshCustomerUI();
   </script>
 </body>
 </html>
