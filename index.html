@@ -261,7 +261,6 @@
               </select>
               <button onclick="renderProducts();hideSearchSuggestions()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 rounded-r-xl text-xs">🔍</button>
             </div>
-            <!-- INSTANT AUTOCOMPLETE DROPDOWN -->
             <div id="searchSuggestDropdown" class="hidden absolute left-0 right-0 top-10 bg-white text-slate-900 rounded-2xl shadow-2xl border-2 border-emerald-500 z-[90] max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
           </div>
 
@@ -639,6 +638,21 @@
           <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold px-3 py-1 rounded-xl">● ENTERPRISE LIVE</span>
         </div>
 
+        <!-- SUPER OWNER PRIVATE AI KEY CONFIGURATION (HIDDEN FROM CUSTOMERS) -->
+        <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 text-white p-4 rounded-2xl border border-emerald-400/40 shadow-md space-y-2.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-amber-400">🤖 Zippixy AI Brain Configuration (Super Owner Private Control)</h3>
+              <p class="text-[11px] text-slate-300">Paste your Google AI Studio Key (<code>AQ...</code> or <code>AIza...</code>) or Groq Key (<code>gsk_...</code>) once here—it syncs live for all customers without showing any key settings on the store.</p>
+            </div>
+            <span id="adminAiStatusPill" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-extrabold px-2.5 py-1 rounded-full">Checking AI Key...</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="adminAiKeyInput" type="password" placeholder="Paste Google AI Studio Key (AQ.Ab8RN...) or Groq Key..." class="flex-1 bg-slate-800 border border-slate-600 px-3 py-2.5 rounded-xl text-xs text-white font-mono">
+            <button id="btnSaveAdminAiKey" onclick="saveAdminAiKey()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs shadow">Save & Activate AI</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Gross GMV Sales</p><p id="adminRevenue" class="text-lg font-extrabold text-emerald-400 mt-0.5">₹0</p></div>
           <div class="bg-slate-900 text-white p-3.5 rounded-2xl"><p class="text-[11px] text-slate-400">Net Profit (10%)</p><p id="adminCommission" class="text-lg font-extrabold text-amber-400 mt-0.5">₹0</p></div>
@@ -711,31 +725,18 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 0. ZIPPIXY AI ASSISTANT MODAL (FREE GEMINI / GROQ + BUILT-IN SMART BRAIN) -->
+  <!-- 0. CLEAN CUSTOMER ZIPPIXY AI ASSISTANT MODAL (ZERO API KEY UI VISIBLE TO CUSTOMERS) -->
   <div id="aiAssistantModal" class="hidden fixed inset-0 bg-black/80 z-[150] flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-500 flex flex-col max-h-[88vh]">
       <div class="ai-glow text-white p-4 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
           <span class="text-2xl">🤖</span>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base">Zippixy AI Super Assistant</h3>
-            <p id="aiEngineStatusBadge" class="text-[10px] text-emerald-200 font-bold">● Smart Store Brain Active (Connect Free Gemini/Groq Key for Unlimited AI)</p>
+            <h3 class="font-extrabold text-sm sm:text-base">Zippixy AI Assistant</h3>
+            <p class="text-[10px] text-emerald-200 font-bold">● Online • Smart Shopping, Recipes, Study & Instant Answers</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="toggleAiKeyConfig()" title="Configure Free API Key" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">⚙️ Free Key</button>
-          <button onclick="closeAiModal()" class="bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-full font-bold">✕</button>
-        </div>
-      </div>
-
-      <!-- FREE API KEY CONFIG DRAWER (OPTIONAL) -->
-      <div id="aiKeyConfigBox" class="hidden bg-slate-900 text-white p-3.5 text-xs space-y-2 border-b border-slate-700">
-        <p class="font-extrabold text-amber-400">🔑 Paste Free Google Gemini (`AIza...`) or Groq (`gsk_...`) API Key:</p>
-        <p class="text-[11px] text-slate-300">Get 100% free key without card at <strong>aistudio.google.com</strong> or <strong>console.groq.com</strong></p>
-        <div class="flex gap-2">
-          <input id="freeAiApiKeyInput" type="password" placeholder="AIzaSy... or gsk_..." class="flex-1 bg-slate-800 border border-slate-600 px-3 py-2 rounded-xl text-white text-xs">
-          <button onclick="saveFreeAiKey()" class="bg-emerald-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl">Save Key</button>
-        </div>
+        <button onclick="closeAiModal()" class="bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-full font-bold">✕</button>
       </div>
 
       <!-- AI CHAT MESSAGES -->
@@ -1146,7 +1147,7 @@
   const POLICIES = {
     about: `<h4 class="font-extrabold text-sm text-slate-950">About Zippixy Technologies</h4><p><strong>Zippixy</strong> is an AI-powered 10-minute hyperlocal quick-commerce platform engineered and founded by <strong>Gyandhan Kumar Chaurasiya</strong> (Class 11 student). Direct Customer Helpline: <strong>+91 9142462165</strong>.</p>`,
     support: `<h4 class="font-extrabold text-sm text-slate-950">24×7 Customer Support & Helpline</h4><p>Call or WhatsApp our support team anytime at <strong>+91 9142462165</strong> or ask our <strong>Zippixy AI Assistant</strong> anytime.</p>`,
-    privacy: `<h4 class="font-extrabold text-sm text-slate-950">Privacy Policy</h4><p>All customer sessions are secured via encrypted authentication. Passwords are never exposed in plain text on user screens.</p>`,
+    privacy: `<h4 class="font-extrabold text-sm text-slate-950">Privacy Policy</h4><p>All customer sessions are secured via encrypted authentication. Passwords and API credentials are never exposed in plain text on customer screens.</p>`,
     terms: `<h4 class="font-extrabold text-sm text-slate-950">Terms & Zippixy Wallet Rules</h4><p>Zippixy Wallet balances work exclusively inside the Zippixy platform for product purchases and cannot be withdrawn to bank accounts.</p>`,
     refund: `<h4 class="font-extrabold text-sm text-slate-950">Refund & Cancellation Policy</h4><p>Refund claims can be raised after an order is marked <strong>Order Delivered</strong> with photo proof (up to 8 MB). Approved refunds credit once to your Zippixy Wallet.</p>`
   };
@@ -1169,6 +1170,7 @@
   let uploadedBase64Images = [], ticketProofImages = [], podPhotoBase64 = "";
   let activePodOrder = null, activeCategory = 'All', appliedDiscount = 0, shopOnline = true;
   let pendingWaCode = "";
+  let globalAiApiKey = localStorage.getItem('zippixy_free_ai_key') || "";
   const HUB_LAT = 23.3745, HUB_LNG = 85.3230;
   let selectedLat = 23.3775, selectedLng = 85.3240;
 
@@ -1251,12 +1253,9 @@
     if (wrap && !wrap.contains(e.target)) hideSearchSuggestions();
   });
 
-  // ==================== ZIPPIXY AI SUPER ASSISTANT (FREE GEMINI / GROQ + SMART BRAIN) ====================
+  // ==================== ZIPPIXY AI ASSISTANT (SUPPORTS AQ. / AIza / gsk_ + SMART STORE BRAIN) ====================
   function openAiModal() {
     hideSearchSuggestions();
-    const savedKey = localStorage.getItem('zippixy_free_ai_key') || '';
-    document.getElementById('freeAiApiKeyInput').value = savedKey;
-    updateAiBadge(savedKey);
     document.getElementById('aiAssistantModal').classList.remove('hidden');
   }
 
@@ -1264,24 +1263,20 @@
     document.getElementById('aiAssistantModal').classList.add('hidden');
   }
 
-  function toggleAiKeyConfig() {
-    document.getElementById('aiKeyConfigBox').classList.toggle('hidden');
-  }
-
-  function saveFreeAiKey() {
-    const key = document.getElementById('freeAiApiKeyInput').value.trim();
-    localStorage.setItem('zippixy_free_ai_key', key);
-    updateAiBadge(key);
-    document.getElementById('aiKeyConfigBox').classList.add('hidden');
-    showToast(key ? '🚀 Free AI Key Connected!' : 'Switched to Built-in Smart Store AI');
-  }
-
-  function updateAiBadge(key) {
-    const badge = document.getElementById('aiEngineStatusBadge');
-    if (!badge) return;
-    if (key.startsWith('AIza')) badge.innerText = '● Connected to Google Gemini Free AI Engine';
-    else if (key.startsWith('gsk_')) badge.innerText = '● Connected to Groq Llama 3.3 70B Free AI Engine';
-    else badge.innerText = '● Smart Store AI Active (Tap ⚙️ Free Key for Unlimited Gemini/Groq)';
+  async function saveAdminAiKey() {
+    const key = document.getElementById('adminAiKeyInput').value.trim();
+    if (!key) return showToast('Paste your Google AI Studio or Groq key first');
+    setButtonBusy('btnSaveAdminAiKey', true, 'Activating...');
+    try {
+      globalAiApiKey = key;
+      localStorage.setItem('zippixy_free_ai_key', key);
+      await db.from('staff_accounts').delete().eq('role', 'ai_config');
+      await db.from('staff_accounts').insert([{ full_name: 'Zippixy AI Key', role: 'ai_config', user_id: 'gemini_key', password: key, is_active: true }]);
+      showToast('🚀 Zippixy AI Activated for All Customers!');
+      fetchData();
+    } finally {
+      setButtonBusy('btnSaveAdminAiKey', false);
+    }
   }
 
   function askQuickAi(promptText) {
@@ -1313,7 +1308,6 @@
       return `Abhi aapka koi pending order nahi hai. Aap store se koi bhi item add karke 10-minute delivery order kar sakte hain!`;
     }
 
-    // Match products from Zippixy catalog
     let matched = catalog.filter(p =>
       q.split(/\s+/).some(word => word.length > 2 && (p.name.toLowerCase().includes(word) || (p.category || '').toLowerCase().includes(word)))
     );
@@ -1334,7 +1328,7 @@
       return `Yeh rahe Zippixy store ke best matching products (10-Min Delivery):${cards}`;
     }
 
-    return `Main aapki help ke liye taiyaar hoon! Aap mujhse kisi bhi product (jaise <em>"Kettle"</em>, <em>"Earbuds"</em>, <em>"Milk & Bread"</em>) ke baare mein pooch sakte hain, ya upar <strong>⚙️ Free Key</strong> par click karke apni free <strong>Google Gemini</strong> ya <strong>Groq</strong> API key daal dein taaki main duniya ke har sawaal ka AI jawaab de sakoon!`;
+    return `Main aapki help ke liye taiyaar hoon! Aap mujhse kisi bhi product (jaise <em>"Kettle"</em>, <em>"Earbuds"</em>, <em>"Milk & Bread"</em>) ya apne live order ke baare mein pooch sakte hain!`;
   }
 
   async function sendAiMessage() {
@@ -1346,26 +1340,12 @@
     appendAiBubble(currentCustomer?.full_name || 'You', escapeHTML(text), true);
     setButtonBusy('btnSendAi', true, 'Thinking...');
 
-    const apiKey = (localStorage.getItem('zippixy_free_ai_key') || '').trim();
-    const catalogSummary = getCatalog().slice(0, 15).map(p => `${p.name} (Rs.${p.price})`).join(', ');
-    const sysPrompt = `You are Zippixy AI, a helpful shopping and general AI assistant for Zippixy (10-minute delivery app in Ranchi founded by Gyandhan Kumar Chaurasiya, helpline +91 9142462165). Store items include: ${catalogSummary}. Reply concisely in friendly Hinglish/Hindi or English matching the user.`;
+    const apiKey = (globalAiApiKey || localStorage.getItem('zippixy_free_ai_key') || '').trim();
+    const catalogSummary = getCatalog().slice(0, 18).map(p => `${p.name} (Rs.${p.price})`).join(', ');
+    const sysPrompt = `You are Zippixy AI, an intelligent shopping and general assistant for Zippixy (10-minute delivery app in Ranchi founded by Gyandhan Kumar Chaurasiya, helpline +91 9142462165). Store products include: ${catalogSummary}. Answer any question (shopping, recipes, study, or general knowledge) clearly in friendly Hinglish/Hindi or English matching the user.`;
 
     try {
-      if (apiKey.startsWith('AIza')) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${sysPrompt}\n\nUser: ${text}` }] }]
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) {
-          appendAiBubble('✨ Zippixy AI (Gemini)', escapeHTML(reply).replace(/\n/g, '<br>'));
-          return;
-        }
-      } else if (apiKey.startsWith('gsk_')) {
+      if (apiKey.startsWith('gsk_')) {
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
@@ -1380,7 +1360,22 @@
         const data = await res.json();
         const reply = data?.choices?.[0]?.message?.content;
         if (reply) {
-          appendAiBubble('✨ Zippixy AI (Llama 3.3)', escapeHTML(reply).replace(/\n/g, '<br>'));
+          appendAiBubble('✨ Zippixy AI', escapeHTML(reply).replace(/\n/g, '<br>'));
+          return;
+        }
+      } else if (apiKey.length > 15) {
+        // Works with both AQ. and AIza Google AI Studio keys
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${sysPrompt}\n\nUser: ${text}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          appendAiBubble('✨ Zippixy AI', escapeHTML(reply).replace(/\n/g, '<br>'));
           return;
         }
       }
@@ -1389,7 +1384,6 @@
       setButtonBusy('btnSendAi', false);
     }
 
-    // Instant Smart Store AI Response (works with zero API key!)
     const smartHtml = generateSmartFallbackReply(text);
     appendAiBubble('✨ Zippixy AI', smartHtml);
   }
@@ -2441,6 +2435,11 @@
     document.getElementById('headerWalletAmt').innerText = wBal;
     document.getElementById('walletBalanceBig').innerText = wBal;
 
+    const aiStatusPill = document.getElementById('adminAiStatusPill');
+    if (aiStatusPill) {
+      aiStatusPill.innerText = globalAiApiKey ? '● Live AI Engine Active' : '● Smart Store Brain Active (Paste Key to Upgrade)';
+    }
+
     const chats = getChatHistory();
     const chatHtml = chats.map(c => `
       <div class="p-2 rounded-xl ${c.role === 'admin' ? 'bg-emerald-100 text-emerald-950 ml-4' : 'bg-white border mr-4'}">
@@ -2641,7 +2640,8 @@
       `;
     }).join('') || '<p class="text-xs text-slate-400">No registered customers yet.</p>';
 
-    document.getElementById('staffAccountsList').innerHTML = staffList.map(s => `<div class="bg-slate-800 px-3 py-2 rounded-xl text-xs"><strong class="text-emerald-400">[${escapeHTML(s.role).toUpperCase()}]</strong> ${escapeHTML(s.full_name)} (${escapeHTML(s.user_id)})</div>`).join('');
+    const visibleStaff = staffList.filter(s => s.role !== 'ai_config');
+    document.getElementById('staffAccountsList').innerHTML = visibleStaff.map(s => `<div class="bg-slate-800 px-3 py-2 rounded-xl text-xs"><strong class="text-emerald-400">[${escapeHTML(s.role).toUpperCase()}]</strong> ${escapeHTML(s.full_name)} (${escapeHTML(s.user_id)})</div>`).join('');
 
     document.getElementById('adminRiderApps').innerHTML = riderApps.map(a => `<div class="border p-3 rounded-2xl flex justify-between items-center text-xs bg-slate-50"><div><p class="font-extrabold">${escapeHTML(a.full_name)} (${escapeHTML(a.vehicle_type)})</p><p class="text-[11px] text-slate-500">📞 ${escapeHTML(a.phone)}</p></div>${a.status === 'pending' ? `<div class="flex gap-1.5"><button onclick="updateRiderApp('${a.id}', 'approved')" class="bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold">✓</button><button onclick="updateRiderApp('${a.id}', 'rejected')" class="bg-red-500 text-white px-3 py-1 rounded-lg font-bold">✕</button></div>` : `<span class="font-extrabold uppercase text-emerald-700">${a.status}</span>`}</div>`).join('') || '<p class="text-xs text-slate-400">No rider applications.</p>';
 
@@ -2682,7 +2682,14 @@
         initialLoadDone = true;
       }
       if (rRes.data) riderApps = rRes.data;
-      if (sRes.data) staffList = sRes.data;
+      if (sRes.data) {
+        staffList = sRes.data;
+        const aiCfg = staffList.find(s => s.role === 'ai_config' && s.user_id === 'gemini_key');
+        if (aiCfg && aiCfg.password) {
+          globalAiApiKey = aiCfg.password;
+          localStorage.setItem('zippixy_free_ai_key', globalAiApiKey);
+        }
+      }
       if (tRes.data) tickets = tRes.data;
       if (uRes.data) allUsers = uRes.data;
       renderAll();
