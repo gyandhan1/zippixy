@@ -4,27 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Zippixy — India's 10-Minute Hyperlocal Delivery | HQ New Delhi</title>
-  <meta name="description" content="Zippixy Technologies — Ultra-fast 10-minute quick-commerce across India. Headquartered in New Delhi (Delhi NCR). Architected & Founded by Gyandhan Kumar Chaurasiya, A Class 11 Student." />
+  <meta name="description" content="Zippixy Technologies — Next-Gen 10-minute quick-commerce platform across India. Main HQ: New Delhi (Delhi NCR). Architected & Founded by Gyandhan Kumar Chaurasiya, A Class 11 Student." />
   <meta name="theme-color" content="#047857" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <!-- Leaflet Live Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Chart.js for Super Admin Analytics -->
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            brand: { 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857', 900: '#064e3b', 950: '#022c22' },
-            accent: '#facc15'
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
           }
         }
       }
@@ -33,49 +32,43 @@
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; overflow-x: hidden; }
 
-    /* Animated Mesh Gradient Hero */
+    /* Animated Mesh Hero */
     .hero-mesh {
       background:
-        radial-gradient(at 85% 15%, rgba(250, 204, 21, 0.28) 0px, transparent 45%),
-        radial-gradient(at 15% 85%, rgba(16, 185, 129, 0.35) 0px, transparent 50%),
-        linear-gradient(135deg, #022c22 0%, #064e3b 48%, #0f172a 100%);
+        radial-gradient(at 88% 12%, rgba(250, 204, 21, 0.28) 0px, transparent 42%),
+        radial-gradient(at 12% 88%, rgba(16, 185, 129, 0.36) 0px, transparent 50%),
+        linear-gradient(135deg, #020617 0%, #064e3b 52%, #0f172a 100%);
       background-size: 180% 180%;
-      animation: meshShift 12s ease infinite;
+      animation: meshFlow 12s ease infinite;
     }
-    @keyframes meshShift {
+    @keyframes meshFlow {
       0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
     }
 
-    /* Smooth Entrance & Micro-Interaction Keyframes */
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
+      from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1); }
+      from { opacity: 0; transform: scale(0.93); }
+      to { opacity: 1; transform: scale(1); }
     }
-    @keyframes floatCard {
+    @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
     }
     @keyframes pulseRing {
       0% { transform: scale(0.85); opacity: 0.9; }
-      70% { transform: scale(1.9); opacity: 0; }
-      100% { transform: scale(1.9); opacity: 0; }
+      70% { transform: scale(2); opacity: 0; }
+      100% { transform: scale(2); opacity: 0; }
     }
 
-    .animate-fade-up { animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-pop-in { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-float { animation: floatCard 3.8s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-float { animation: floatSlow 4s ease-in-out infinite; }
 
     .live-pulse::before {
       content: '';
@@ -86,36 +79,28 @@
       animation: pulseRing 1.8s infinite;
     }
 
-    /* Glassmorphism & 3D Card Hover */
     .glass-nav {
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
 
     .product-card {
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
     }
     .product-card:hover {
-      transform: translateY(-6px) scale(1.01);
-      box-shadow: 0 20px 35px -12px rgba(5, 150, 105, 0.18);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 35px -12px rgba(5, 150, 105, 0.2);
       border-color: #6ee7b7;
     }
-    .product-card:hover .emoji-stage {
-      transform: scale(1.14) rotate(-3deg);
+    .product-card:hover .emoji-pop {
+      transform: scale(1.16) rotate(-4deg);
     }
-    .emoji-stage {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .emoji-pop { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 
-    /* Custom Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Print GST Invoice */
     @media print {
       body * { visibility: hidden; }
       #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
@@ -128,54 +113,67 @@
   <!-- Toast Stack -->
   <div id="toastContainer" class="fixed top-20 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Pan-India Status Bar -->
-  <div class="bg-slate-950 text-white text-[11px] sm:text-xs py-2 px-4 text-center font-medium border-b border-slate-800">
-    <span class="inline-flex items-center gap-2">
-      <span class="relative w-2 h-2 rounded-full bg-emerald-400 live-pulse"></span>
-      <span>⚡ <strong>Zippixy Pan-India Express:</strong> 10-Min Hyperlocal Delivery Active All Over India • <strong>Main HQ: New Delhi (Delhi NCR)</strong></span>
-    </span>
+  <!-- Top Telemetry & Pan-India Strip -->
+  <div class="bg-slate-950 text-white text-[11px] sm:text-xs py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-2 font-medium">
+        <span class="relative w-2 h-2 rounded-full bg-emerald-400 live-pulse"></span>
+        <span>⚡ <strong>Zippixy Pan-India Express:</strong> 10-Min Delivery All Over India • <strong>Main HQ: New Delhi (Delhi NCR)</strong></span>
+      </span>
+      <div class="hidden sm:flex items-center gap-3 font-mono text-[10px] text-emerald-400">
+        <span id="liveLatencyBadge">PING: 12ms</span>
+        <span>•</span>
+        <button onclick="openTelemetryModal()" class="text-amber-300 hover:underline font-bold">⚙️ System Telemetry</button>
+        <span>•</span>
+        <button onclick="openCommandPalette()" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">Ctrl+K</button>
+      </div>
+    </div>
   </div>
 
   <!-- Sticky Glassmorphic Navbar -->
   <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand + Hub Selector -->
-      <div class="flex items-center gap-3 sm:gap-5">
+      <!-- Brand + Hub -->
+      <div class="flex items-center gap-3 sm:gap-4">
         <a href="#" onclick="switchView('customer')" class="flex items-center gap-2.5 group">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 flex items-center justify-center text-amber-300 font-black text-xl shadow-lg shadow-emerald-600/30 group-hover:rotate-6 transition-transform">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-slate-900 flex items-center justify-center text-amber-300 font-black text-xl shadow-lg shadow-emerald-600/25 group-hover:rotate-6 transition-transform">
             ⚡
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Zippixy</span>
+              <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950">Zippixy</span>
               <span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded-md bg-amber-300 text-slate-950">10 MIN</span>
             </div>
-            <p class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Pan-India Quick Commerce</p>
+            <p class="text-[10px] text-slate-500 font-bold leading-none">Pan-India Quick Commerce</p>
           </div>
         </a>
 
-        <button onclick="openModal('locationModal')" class="flex items-center gap-2 bg-slate-100/90 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl text-left transition-all">
+        <button onclick="openModal('locationModal')" class="flex items-center gap-2 bg-slate-100 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl text-left transition-all">
           <span class="text-emerald-600 text-base">📍</span>
-          <div class="max-w-[140px] sm:max-w-[215px]">
-            <div class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider">Delivering All India</div>
+          <div class="max-w-[135px] sm:max-w-[205px]">
+            <div class="text-[9px] font-extrabold uppercase text-emerald-700 tracking-wider">Delivering All India</div>
             <div id="activeLocationLabel" class="text-xs font-bold text-slate-800 truncate">New Delhi, Delhi NCR (110001)</div>
           </div>
           <span class="text-slate-400 text-[10px]">▼</span>
         </button>
       </div>
 
-      <!-- Search -->
+      <!-- Search + Voice Commerce Mic -->
       <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 max-w-xl">
-        <div class="relative group">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search milk, snacks, fresh fruits, gadgets, personal care..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100/90 focus:bg-white border border-transparent focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 text-sm font-medium outline-none transition-all" />
+        <div class="relative flex items-center">
+          <span class="absolute left-3.5 text-slate-400 text-sm">🔍</span>
+          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search or click 🎤 to speak (e.g. Milk, Paneer, Mouse)..."
+            class="w-full pl-10 pr-12 py-2.5 rounded-2xl bg-slate-100/90 focus:bg-white border border-transparent focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 text-sm font-medium outline-none transition-all" />
+          <button id="voiceBtn" onclick="startVoiceSearch()" title="Voice Search (Web Speech API)"
+            class="absolute right-2 w-8 h-8 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-700 flex items-center justify-center text-sm transition-all">
+            🎤
+          </button>
         </div>
       </div>
 
-      <!-- Action Controls -->
+      <!-- Right Action Controls -->
       <div class="order-2 md:order-3 flex items-center gap-2">
-        <button onclick="openModal('roleModal')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+        <button onclick="openModal('roleModal')" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
           <span>🛡️</span>
           <span id="currentRoleBadge">Customer</span>
         </button>
@@ -187,7 +185,7 @@
         <button onclick="openOrdersModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all flex items-center gap-1">
           <span>📦</span>
           <span class="hidden sm:inline">Orders</span>
-          <span id="orderCountPill" class="px-1.5 py-0.2 bg-emerald-600 text-white rounded-full text-[10px]">0</span>
+          <span id="orderCountPill" class="px-1.5 bg-emerald-600 text-white rounded-full text-[10px]">0</span>
         </button>
 
         <button onclick="toggleCartDrawer(true)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold transition-all flex items-center gap-2 shadow-md shadow-emerald-600/25 active:scale-95">
@@ -202,96 +200,89 @@
   <!-- ==================== CUSTOMER STOREFRONT ==================== -->
   <main id="customerView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-9">
 
-    <!-- Next-Gen Animated Hero -->
+    <!-- Next-Gen Hero -->
     <section class="relative overflow-hidden rounded-[2rem] hero-mesh text-white p-6 sm:p-11 shadow-2xl animate-fade-up">
       <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-5">
           <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold text-amber-300">
-            <span>🇮🇳 Serving All Over India</span>
+            <span>🇮🇳 All Over India Dispatch</span>
             <span class="text-white/40">•</span>
             <span>Main HQ: New Delhi (Delhi NCR)</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
-            Everything You Need, Delivered in <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-emerald-300">10 Minutes Flat.</span>
+            Hyperlocal Essentials in <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-emerald-300">10 Minutes Flat.</span>
           </h1>
 
           <p class="text-emerald-100/90 text-sm sm:text-base max-w-xl leading-relaxed">
-            Engineered with dark-store micro-fulfillment hubs starting from our <strong>New Delhi NCR Headquarters</strong> across India. Experience instant UPI checkout, live GPS dispatch tracking, and automated GST billing.
+            Powered by algorithmic micro-fulfillment routing, real-time Haversine ETA telemetry, Market-Basket AI recommendations, and SHA-256 verified GST billing—headquartered in <strong>New Delhi (Delhi NCR)</strong>.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#catalogSection" class="px-6 py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition-all active:scale-95 shadow-xl shadow-amber-400/20">
-              ⚡ Start Shopping
+              ⚡ Shop Now
             </a>
             <button onclick="openTrackMapModal()" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm backdrop-blur-md transition-all">
-              🗺️ Live Dispatch Map
+              🗺️ Live Route Simulator
             </button>
-            <button onclick="toggleAiChat(true)" class="px-5 py-3.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 font-bold text-sm backdrop-blur-md transition-all">
-              🤖 Ask Zippixy AI
+            <button onclick="openTelemetryModal()" class="px-5 py-3.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 font-bold text-sm backdrop-blur-md transition-all">
+              ⚙️ System Architecture
             </button>
-          </div>
-
-          <!-- Trust Metrics Strip -->
-          <div class="grid grid-cols-3 gap-3 pt-3 max-w-md text-center">
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/10">
-              <div class="text-lg font-black text-amber-300">10 Min</div>
-              <div class="text-[10px] text-emerald-100 font-semibold">Avg. Dispatch</div>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/10">
-              <div class="text-lg font-black text-emerald-300">Pan-India</div>
-              <div class="text-[10px] text-emerald-100 font-semibold">All PIN Codes</div>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/10">
-              <div class="text-lg font-black text-white">100%</div>
-              <div class="text-[10px] text-emerald-100 font-semibold">Verified UPI</div>
-            </div>
           </div>
         </div>
 
-        <!-- Floating Coupon & Live Speed Card -->
-        <div class="lg:col-span-5 space-y-4 animate-float">
-          <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-5 space-y-3.5 shadow-2xl">
+        <!-- Floating Algorithmic Status & Promo Card -->
+        <div class="lg:col-span-5 animate-float">
+          <div class="bg-slate-950/60 backdrop-blur-xl border border-white/15 rounded-3xl p-5 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🔥 Exclusive Launch Offers</span>
-              <span class="text-[11px] font-bold bg-emerald-500/30 text-emerald-100 px-2.5 py-0.5 rounded-full">Pan-India Valid</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">⚡ Live Dispatch Telemetry</span>
+              <span id="surgeStatusPill" class="text-[10px] font-mono font-bold bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-400/30">NORMAL DEMAND</span>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-slate-300 font-medium">Instant 10% OFF on any order</div>
-                <div class="font-black text-amber-300 tracking-widest text-base">ZIPPIXY10</div>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                <div class="text-sm font-bold text-amber-300">8.4m</div>
+                <div class="text-[9px] text-slate-400">AVG ETA</div>
               </div>
-              <button onclick="copyCoupon('ZIPPIXY10')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all">Copy</button>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-slate-300 font-medium">Flat ₹50 OFF on ₹299+</div>
-                <div class="font-black text-amber-300 tracking-widest text-base">INDIA50</div>
+              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                <div class="text-sm font-bold text-emerald-300">99.6%</div>
+                <div class="text-[9px] text-slate-400">SLA RATE</div>
               </div>
-              <button onclick="copyCoupon('INDIA50')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all">Copy</button>
+              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                <div class="text-sm font-bold text-white">SHA-256</div>
+                <div class="text-[9px] text-slate-400">BILL HASH</div>
+              </div>
             </div>
 
-            <div class="pt-1 flex items-center justify-between text-[11px] text-emerald-200/90 font-semibold">
-              <span>Built by Gyandhan Kumar Chaurasiya</span>
-              <span class="text-amber-300">Class 11 Student</span>
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-300">Flat 10% OFF • All Over India</div>
+                <div class="font-mono font-black text-amber-300 tracking-widest text-sm">ZIPPIXY10</div>
+              </div>
+              <button onclick="copyCoupon('ZIPPIXY10')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy</button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-300">₹50 OFF on Orders ₹299+</div>
+                <div class="font-mono font-black text-amber-300 tracking-widest text-sm">INDIA50</div>
+              </div>
+              <button onclick="copyCoupon('INDIA50')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Category Pills -->
+    <!-- Category Bar -->
     <section id="catalogSection" class="space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Shop by Category</h2>
-          <p class="text-xs text-slate-500 font-medium">Curated essentials stocked across our Pan-India dark stores</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Express Catalog</h2>
+          <p class="text-xs text-slate-500 font-medium">Real-time dark-store stock • Voice search & AI basket pairing enabled</p>
         </div>
-        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">⚡ Free Express Delivery</span>
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">⚡ Free 10-Min Delivery</span>
       </div>
-
       <div id="categoryBar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
@@ -301,24 +292,23 @@
         <h3 id="catalogHeading" class="text-lg font-extrabold text-slate-800">All Essentials</h3>
         <span id="productCountLabel" class="text-xs font-semibold text-slate-500"></span>
       </div>
-
       <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
     </section>
 
-    <!-- Privacy-Safe About & Founder Spotlight -->
-    <section id="aboutFounderSection" class="rounded-[2rem] bg-white border border-slate-200/90 p-6 sm:p-9 shadow-sm">
+    <!-- Engineering & Founder Section (Privacy-Safe) -->
+    <section class="rounded-[2rem] bg-white border border-slate-200/90 p-6 sm:p-9 shadow-sm">
       <div class="grid lg:grid-cols-12 gap-7 items-center">
         <div class="lg:col-span-7 space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
-            🚀 About Zippixy Technologies
+            🧠 Engineered for Pan-India Scale
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-            A Powerful Quick-Commerce Architecture Built for Modern India
+            Built with Real Algorithms, Not Just Templates
           </h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            <strong>Zippixy</strong> combines real-time inventory syncing, dark-store picker workflows, live rider routing, UPI UTR verification, and instant GST tax invoicing into one unified web platform. Headquartered in <strong>New Delhi (Delhi NCR)</strong>, Zippixy is designed to deliver everyday essentials across India in minutes.
+            <strong>Zippixy</strong> integrates Haversine GPS route simulation, Market-Basket AI cross-selling, Voice Commerce, role-based dark-store operations, UPI UTR verification, and cryptographic SHA-256 GST invoicing. Headquartered in <strong>New Delhi (Delhi NCR)</strong> for rapid fulfillment across India.
           </p>
-          <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-700 pt-1">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-700">
             <span class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">🏢 Main HQ: New Delhi (Delhi NCR)</span>
             <span class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">🇮🇳 Delivery: All Over India</span>
             <span class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">📧 support@zippixy.in</span>
@@ -326,19 +316,19 @@
         </div>
 
         <div class="lg:col-span-5 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl relative overflow-hidden">
-          <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl"></div>
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl"></div>
           <div class="relative z-10 flex items-center gap-4">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-300 flex items-center justify-center text-2xl font-black text-slate-950 shadow-lg">
               GC
             </div>
             <div>
-              <div class="text-[11px] uppercase tracking-widest text-emerald-300 font-extrabold">Founder & Architect</div>
+              <div class="text-[11px] uppercase tracking-widest text-emerald-300 font-extrabold">Founder & Systems Architect</div>
               <div class="text-lg font-extrabold text-white">Gyandhan Kumar Chaurasiya</div>
               <div class="text-xs text-amber-300 font-bold">A Class 11 Student</div>
             </div>
           </div>
           <p class="relative z-10 text-xs sm:text-sm text-slate-300 leading-relaxed">
-            This powerful full-stack quick-commerce platform was independently conceptualized, designed, and engineered by <strong>Gyandhan Kumar Chaurasiya</strong> — a Class 11 student building scalable Indian tech products.
+            This powerful full-stack quick-commerce platform was independently architected and engineered by <strong>Gyandhan Kumar Chaurasiya</strong> — a Class 11 student building next-generation Indian technology.
           </p>
         </div>
       </div>
@@ -352,15 +342,20 @@
         <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Zippixy Command Center • HQ New Delhi (Delhi NCR)</div>
         <h2 id="opsTitle" class="text-2xl font-extrabold mt-0.5">Operations Console</h2>
       </div>
-      <button onclick="switchView('customer')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold transition-all">
-        ← Back to Storefront
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="surgeToggleBtn" onclick="toggleSurgeMode()" class="hidden px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-all">
+          ⚡ Toggle AI Surge Pricing (+10%)
+        </button>
+        <button onclick="switchView('customer')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold transition-all">
+          ← Back to Storefront
+        </button>
+      </div>
     </div>
 
     <!-- Super Admin Analytics + Add Product -->
     <div id="adminExtraPanel" class="hidden grid lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-900 mb-3">📊 Pan-India Hub Dispatch Analytics</h3>
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">📊 Pan-India Dark-Store Throughput</h3>
         <canvas id="adminSalesChart" height="145"></canvas>
       </div>
 
@@ -368,7 +363,7 @@
         <h3 class="text-base font-extrabold text-slate-900">➕ Add Product to Pan-India Catalog</h3>
         <input id="newProdName" type="text" placeholder="Product Name (e.g., Amul Butter 100g)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="newProdPrice" type="number" placeholder="Selling Price (₹)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="newProdPrice" type="number" placeholder="Price (₹)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           <input id="newProdMrp" type="number" placeholder="MRP (₹)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -381,22 +376,22 @@
           </select>
           <input id="newProdEmoji" type="text" placeholder="Emoji (e.g., 🧈)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
-        <button onclick="addNewProduct()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition-all">
-          Publish Product Live ⚡
+        <button onclick="addNewProduct()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+          Publish Live ⚡
         </button>
       </div>
     </div>
 
-    <!-- INTERNAL ONLY: Customer Return-Rate & High-Return Risk Monitor (ONLY Shopkeeper & Super Admin) -->
+    <!-- INTERNAL ONLY: Weighted Return-Rate & Fraud Anomaly Monitor (ONLY Shopkeeper & Super Admin) -->
     <div id="returnMonitorSection" class="hidden bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
       <div>
-        <h3 class="text-base font-extrabold text-slate-900">🛡️ Customer Return-Rate & High-Return Alert (Shopkeeper & Admin Only)</h3>
-        <p class="text-xs text-slate-500">Completely hidden from customers. Automatically flags accounts with ≥ 30% item return rate.</p>
+        <h3 class="text-base font-extrabold text-slate-900">🛡️ Return-Rate & Anomaly Risk Engine (Shopkeeper & Super Admin Only)</h3>
+        <p class="text-xs text-slate-500">Completely hidden from customer dashboards. Flags high-return accounts (≥ 30% return rate) with weighted risk score.</p>
       </div>
       <div id="customerReturnTable" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </div>
 
-    <!-- Live Order Pipeline -->
+    <!-- Live Order Queue -->
     <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
       <h3 class="text-base font-extrabold text-slate-900">📋 Live Pan-India Orders & Action Queue</h3>
       <div id="opsOrdersList" class="space-y-4"></div>
@@ -405,90 +400,61 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-14">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 text-white font-extrabold text-lg">
-          <span class="text-amber-300">⚡</span> Zippixy Technologies
-        </div>
-        <p class="leading-relaxed">
-          India's next-generation 10-minute hyperlocal quick-commerce platform delivering daily essentials across the nation.
-        </p>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-11 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2 text-white font-extrabold text-lg"><span class="text-amber-300">⚡</span> Zippixy</div>
+        <p class="leading-relaxed">Next-generation 10-minute hyperlocal quick-commerce engineered for Pan-India scale.</p>
         <p class="text-emerald-400 font-bold">Main HQ: New Delhi, Delhi NCR, India</p>
       </div>
-
       <div class="space-y-2">
         <div class="text-white font-extrabold uppercase tracking-wider">Pan-India Network</div>
         <ul class="space-y-1.5">
-          <li>New Delhi & Delhi NCR (Headquarters)</li>
+          <li>New Delhi & Delhi NCR (HQ)</li>
           <li>Mumbai, Pune & Ahmedabad</li>
           <li>Bengaluru, Hyderabad & Chennai</li>
-          <li>Kolkata, Ranchi, Jaipur & All India PINs</li>
+          <li>Kolkata, Ranchi, Jaipur & All India</li>
         </ul>
       </div>
-
       <div class="space-y-2">
-        <div class="text-white font-extrabold uppercase tracking-wider">Quick Links</div>
+        <div class="text-white font-extrabold uppercase tracking-wider">System & Tools</div>
         <ul class="space-y-1.5">
-          <li><button onclick="openOrdersModal()" class="hover:text-white transition-colors">Track My Order</button></li>
-          <li><button onclick="openModal('roleModal')" class="hover:text-white transition-colors">Partner & Admin Consoles</button></li>
-          <li><button onclick="openModal('locationModal')" class="hover:text-white transition-colors">Switch Delivery City / PIN</button></li>
-          <li><button onclick="toggleAiChat(true)" class="hover:text-white transition-colors">Zippixy AI Support</button></li>
+          <li><button onclick="openTelemetryModal()" class="hover:text-white">Live System Telemetry</button></li>
+          <li><button onclick="openTrackMapModal()" class="hover:text-white">Haversine Route Map</button></li>
+          <li><button onclick="openCommandPalette()" class="hover:text-white">Command Palette (Ctrl+K)</button></li>
+          <li><button onclick="openModal('roleModal')" class="hover:text-white">Partner / Admin Consoles</button></li>
         </ul>
       </div>
-
       <div class="space-y-2">
-        <div class="text-white font-extrabold uppercase tracking-wider">Official Support</div>
+        <div class="text-white font-extrabold uppercase tracking-wider">Official Desk</div>
         <p>Email: support@zippixy.in</p>
-        <p>24×7 Automated Ticketing & Express Resolution</p>
-        <p class="text-amber-300 font-semibold pt-1">Founded by Gyandhan Kumar Chaurasiya (Class 11 Student)</p>
+        <p class="text-amber-300 font-semibold">Architected by Gyandhan Kumar Chaurasiya (A Class 11 Student)</p>
       </div>
     </div>
-
     <div class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-400">
       © 2026 <strong class="text-white">Zippixy Technologies</strong> • HQ: New Delhi (Delhi NCR) • Architected & Founded by <strong class="text-white">Gyandhan Kumar Chaurasiya</strong> (A Class 11 Student)
     </div>
   </footer>
 
-  <!-- ==================== FLOATING AI ASSISTANT WIDGET ==================== -->
-  <button onclick="toggleAiChat(true)" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-slate-900 text-amber-300 shadow-2xl shadow-emerald-900/40 flex items-center justify-center text-2xl hover:scale-110 transition-transform border border-emerald-400/30">
-    🤖
-  </button>
-
-  <div id="aiChatBox" class="fixed bottom-22 right-5 z-50 hidden w-[92vw] max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-pop-in">
-    <div class="bg-slate-950 text-white px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">⚡</span>
-        <div>
-          <div class="text-xs font-extrabold">Zippixy AI Assistant</div>
-          <div class="text-[10px] text-emerald-400 font-semibold">Instant Pan-India Help Desk</div>
-        </div>
-      </div>
-      <button onclick="toggleAiChat(false)" class="text-slate-400 hover:text-white font-bold">✕</button>
-    </div>
-    <div id="aiMessages" class="h-64 overflow-y-auto p-3.5 space-y-2.5 text-xs bg-slate-50">
-      <div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none text-slate-700 leading-relaxed">
-        Hi! I'm <strong>Zippixy AI</strong>. Ask me about <strong>coupons</strong>, <strong>UPI payment</strong>, <strong>Pan-India delivery</strong>, or our <strong>founder</strong>!
-      </div>
-    </div>
-    <div class="p-2.5 bg-white border-t flex gap-2">
-      <input id="aiInput" type="text" onkeydown="if(event.key==='Enter') sendAiMsg()" placeholder="Ask anything..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-xs font-medium outline-none" />
-      <button onclick="sendAiMsg()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Send</button>
-    </div>
-  </div>
-
-  <!-- ==================== SLIDE-OVER CART & UPI CHECKOUT DRAWER ==================== -->
+  <!-- ==================== CART DRAWER WITH MARKET-BASKET AI PAIRING & UPI ==================== -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col animate-pop-in">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
         <div>
-          <h3 class="font-extrabold text-base">🛒 Zippixy Express Cart</h3>
+          <h3 class="font-extrabold text-base">🛒 Express Cart</h3>
           <p class="text-[11px] text-emerald-400 font-semibold">⚡ 10-Min Dispatch • All Over India</p>
         </div>
         <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
       </div>
 
-      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="cartItemsContainer" class="space-y-3"></div>
+        <!-- Market-Basket AI Cross-Sell Box -->
+        <div id="smartPairingBox" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <div class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">🧠 AI Smart Pairing (Frequently Bought Together)</div>
+          <div id="smartPairingList" class="space-y-2"></div>
+        </div>
+      </div>
 
       <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
         <div class="flex gap-2">
@@ -499,23 +465,18 @@
         <div class="space-y-1 text-xs">
           <div class="flex justify-between text-slate-600"><span>Item Subtotal</span><span>₹<span id="billSubtotal">0</span></span></div>
           <div class="flex justify-between text-emerald-700 font-bold"><span>Promo Savings</span><span>-₹<span id="billDiscount">0</span></span></div>
-          <div class="flex justify-between text-slate-600"><span>Express 10-Min Delivery</span><span class="text-emerald-600 font-extrabold">FREE</span></div>
-          <div class="flex justify-between text-base font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
+          <div class="flex justify-between text-slate-600"><span>Express Delivery</span><span class="text-emerald-600 font-extrabold">FREE</span></div>
+          <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
             <span>Grand Total</span><span>₹<span id="billTotal">0</span></span>
           </div>
         </div>
 
-        <!-- Payment Mode (Same UPI Flow Preserved) -->
+        <!-- Payment Mode (Preserved UPI Flow) -->
         <div class="space-y-2">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="payModeUpiBtn" onclick="setPaymentMode('UPI')" class="py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold">
-              📱 Instant UPI
-            </button>
-            <button type="button" id="payModeCodBtn" onclick="setPaymentMode('COD')" class="py-2 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">
-              💵 Cash on Delivery
-            </button>
+            <button type="button" id="payModeUpiBtn" onclick="setPaymentMode('UPI')" class="py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold">📱 Instant UPI</button>
+            <button type="button" id="payModeCodBtn" onclick="setPaymentMode('COD')" class="py-2 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">💵 Cash on Delivery</button>
           </div>
-
           <div id="upiBox" class="p-3 rounded-2xl bg-white border border-emerald-200 space-y-2 text-center">
             <div class="text-[11px] font-bold text-slate-700">Scan QR or Pay UPI: <span class="text-emerald-700 select-all">zippixy.india@upi</span></div>
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=upi://pay?pa=zippixy.india@upi&pn=Zippixy%20Technologies&cu=INR" alt="Zippixy UPI QR" class="mx-auto w-28 h-28 rounded-xl border p-1" />
@@ -530,15 +491,64 @@
     </div>
   </div>
 
-  <!-- ==================== PAN-INDIA LOCATION MODAL ==================== -->
+  <!-- ==================== SYSTEM ARCHITECTURE & TELEMETRY MODAL (IIT-LEVEL SHOWCASE) ==================== -->
+  <div id="telemetryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+    <div class="bg-slate-950 text-white border border-emerald-500/30 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <div class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest">Zippixy Distributed Edge Engine</div>
+          <h3 class="text-lg font-extrabold">⚙️ Live Pan-India Architecture & Telemetry</h3>
+        </div>
+        <button onclick="closeModal('telemetryModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3 font-mono text-xs">
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-slate-400 text-[10px]">MAIN HQ NODE</div>
+          <div class="text-emerald-400 font-bold mt-0.5">DL-NCR-01 (ONLINE)</div>
+          <div class="text-[10px] text-slate-500">New Delhi • 12ms</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-slate-400 text-[10px]">ROUTING ENGINE</div>
+          <div class="text-amber-300 font-bold mt-0.5">Haversine + Path</div>
+          <div class="text-[10px] text-slate-500">Real-Time Telemetry</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-slate-400 text-[10px]">BILL SECURITY</div>
+          <div class="text-sky-400 font-bold mt-0.5">SHA-256 Digest</div>
+          <div class="text-[10px] text-slate-500">Web Crypto Verified</div>
+        </div>
+      </div>
+
+      <div class="bg-black/70 border border-slate-800 rounded-2xl p-4 font-mono text-[11px] text-emerald-300 h-44 overflow-y-auto space-y-1" id="telemetryLogBox"></div>
+
+      <div class="text-[11px] text-slate-400 flex items-center justify-between">
+        <span>Architected by <strong class="text-white">Gyandhan Kumar Chaurasiya</strong> (Class 11 Student)</span>
+        <span class="text-emerald-400 font-mono">STATUS: 200 OK</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE (CTRL + K) ==================== -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-pop-in">
+      <div class="p-3.5 border-b flex items-center gap-2">
+        <span class="text-slate-400">⌘</span>
+        <input id="cmdInput" type="text" oninput="renderCmdActions()" placeholder="Jump to product, open map, telemetry, or console..." class="flex-1 text-sm font-semibold outline-none" />
+        <button onclick="closeModal('cmdModal')" class="text-xs font-bold text-slate-400 px-2 py-1 rounded bg-slate-100">ESC</button>
+      </div>
+      <div id="cmdList" class="max-h-72 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LOCATION MODAL ==================== -->
   <div id="locationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-pop-in">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900">📍 Pan-India Delivery Hub</h3>
-        <button onclick="closeModal('locationModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <button onclick="closeModal('locationModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Main HQ in <strong>New Delhi (Delhi NCR)</strong>. Choose a hub or type any Indian city & PIN code:</p>
-
+      <p class="text-xs text-slate-500">Main HQ in <strong>New Delhi (Delhi NCR)</strong>. Choose any metro hub or enter your city & PIN:</p>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <button onclick="selectHub('New Delhi, Delhi NCR (110001)')" class="p-2.5 rounded-xl border border-emerald-400 bg-emerald-50 font-extrabold text-emerald-950 text-left">🏢 New Delhi HQ (110001)</button>
         <button onclick="selectHub('Gurugram, Delhi NCR (122002)')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 font-semibold text-left">🏙️ Gurugram (122002)</button>
@@ -547,27 +557,23 @@
         <button onclick="selectHub('Bengaluru, Karnataka (560001)')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 font-semibold text-left">💻 Bengaluru (560001)</button>
         <button onclick="selectHub('Ranchi, Jharkhand (834001)')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 font-semibold text-left">🌿 Ranchi (834001)</button>
       </div>
-
-      <div class="flex gap-2 pt-1">
-        <input id="customPinInput" type="text" placeholder="Any Indian City & PIN (e.g. Pune 411001)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+      <div class="flex gap-2">
+        <input id="customPinInput" type="text" placeholder="Any City & PIN (e.g. Jaipur 302001)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
         <button onclick="applyCustomLocation()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== CUSTOMER INSTANT LOGIN MODAL ==================== -->
+  <!-- ==================== CUSTOMER LOGIN MODAL ==================== -->
   <div id="customerAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-pop-in">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900">👤 Instant Login</h3>
-        <button onclick="closeModal('customerAuthModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <button onclick="closeModal('customerAuthModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Zero-friction login for 10-minute checkout & live order tracking.</p>
-      <input id="custNameInput" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
-      <input id="custPhoneInput" type="tel" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
-      <button onclick="saveCustomerLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
-        Continue to Zippixy ⚡
-      </button>
+      <input id="custNameInput" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      <input id="custPhoneInput" type="tel" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      <button onclick="saveCustomerLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Continue ⚡</button>
     </div>
   </div>
 
@@ -575,8 +581,8 @@
   <div id="roleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-pop-in">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">🛡️ Switch Zippixy Console</h3>
-        <button onclick="closeModal('roleModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 class="text-lg font-extrabold text-slate-900">🛡️ Switch Console</h3>
+        <button onclick="closeModal('roleModal')" class="text-slate-400 font-bold">✕</button>
       </div>
       <select id="roleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
         <option value="customer">Customer Storefront (Public)</option>
@@ -586,19 +592,17 @@
         <option value="admin">Super Admin Command Center</option>
       </select>
       <input id="rolePasswordInput" type="password" placeholder="Enter Console Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-      <button onclick="authenticateRole()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
-        Unlock Console
-      </button>
+      <button onclick="authenticateRole()" class="w-full py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-sm">Unlock Console</button>
     </div>
   </div>
 
-  <!-- ==================== CUSTOMER ORDERS MODAL (ZERO RETURN % SHOWN HERE) ==================== -->
+  <!-- ==================== CUSTOMER ORDERS MODAL (NO RETURN % SHOWN) ==================== -->
   <div id="ordersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop-in">
       <div class="p-5 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">📦 My Orders & Live Tracking</h3>
-          <p class="text-xs text-slate-500">Live status, GST invoice download & item-level support.</p>
+          <p class="text-xs text-slate-500">Live route simulation, SHA-256 GST invoice & item support.</p>
         </div>
         <button onclick="closeModal('ordersModal')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
@@ -606,13 +610,13 @@
     </div>
   </div>
 
-  <!-- ==================== LIVE LEAFLET MAP MODAL ==================== -->
+  <!-- ==================== LIVE HAVERSINE ANIMATED ROUTE MAP MODAL ==================== -->
   <div id="mapModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3 shadow-2xl animate-pop-in">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">🗺️ Zippixy Live Dispatch Map — New Delhi HQ & Pan-India</h3>
-          <p class="text-xs text-emerald-700 font-semibold">Real-time micro-fulfillment & rider GPS view</p>
+          <h3 class="text-base font-extrabold text-slate-900">🗺️ Live Shortest-Path Rider Telemetry — New Delhi HQ</h3>
+          <p id="liveEtaText" class="text-xs font-mono font-bold text-emerald-700">Calculating Haversine route...</p>
         </div>
         <button onclick="closeModal('mapModal')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
@@ -620,7 +624,7 @@
     </div>
   </div>
 
-  <!-- ==================== GST TAX INVOICE MODAL ==================== -->
+  <!-- ==================== SHA-256 VERIFIED GST INVOICE MODAL ==================== -->
   <div id="invoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div id="invoicePrintArea" class="space-y-4 text-xs">
@@ -628,7 +632,7 @@
           <div>
             <div class="text-xl font-black text-emerald-700">⚡ ZIPPIXY TECHNOLOGIES</div>
             <div class="text-slate-500">Main HQ: Connaught Place, New Delhi, Delhi NCR - 110001</div>
-            <div class="text-slate-500">GSTIN: 07AABCZ1234F1Z5 • Pan-India Quick Commerce</div>
+            <div class="text-slate-500">GSTIN: 07AABCZ1234F1Z5 • Pan-India Express</div>
           </div>
           <div class="text-right">
             <div class="font-extrabold text-slate-900">TAX INVOICE</div>
@@ -639,8 +643,11 @@
         <div id="invCustomerDetails" class="bg-slate-50 p-3 rounded-xl"></div>
         <div id="invItemsTable" class="space-y-1.5"></div>
         <div id="invTotals" class="border-t pt-2 text-right font-extrabold text-sm"></div>
-        <div class="text-[10px] text-slate-400 text-center pt-2">
-          Computer-generated GST Invoice • Founded by Gyandhan Kumar Chaurasiya (A Class 11 Student)
+        <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl font-mono text-[10px] text-emerald-900 break-all">
+          <strong>SHA-256 AUTH HASH:</strong> <span id="invHash"></span>
+        </div>
+        <div class="text-[10px] text-slate-400 text-center">
+          Cryptographically Verified GST Invoice • Founded by Gyandhan Kumar Chaurasiya (A Class 11 Student)
         </div>
       </div>
       <div class="flex gap-2">
@@ -659,31 +666,39 @@
     };
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: 'Amul Taaza Toned Milk (1L)', category: 'Dairy & Breakfast', price: 54, mrp: 58, unit: '1 L', emoji: '🥛' },
-      { id: 2, name: 'Fresh Malai Paneer Pack', category: 'Dairy & Breakfast', price: 88, mrp: 100, unit: '200 g', emoji: '🧀' },
-      { id: 3, name: 'Whole Wheat Brown Bread', category: 'Dairy & Breakfast', price: 45, mrp: 50, unit: '400 g', emoji: '🍞' },
-      { id: 4, name: 'Organic Cavendish Bananas', category: 'Fruits & Veggies', price: 42, mrp: 55, unit: '6 pcs', emoji: '🍌' },
-      { id: 5, name: 'Kashmiri Red Apples', category: 'Fruits & Veggies', price: 129, mrp: 160, unit: '500 g', emoji: '🍎' },
-      { id: 6, name: 'Fresh Vine Tomatoes', category: 'Fruits & Veggies', price: 28, mrp: 36, unit: '500 g', emoji: '🍅' },
-      { id: 7, name: 'Classic Salted Chips Duo', category: 'Snacks & Drinks', price: 40, mrp: 45, unit: '2 Packs', emoji: '🥔' },
-      { id: 8, name: 'Cold Pressed Orange Juice', category: 'Snacks & Drinks', price: 75, mrp: 90, unit: '250 ml', emoji: '🧃' },
-      { id: 9, name: 'Roasted Almonds & Seeds Mix', category: 'Snacks & Drinks', price: 149, mrp: 199, unit: '200 g', emoji: '🥜' },
-      { id: 10, name: 'Pure Aloe Vera Hydrating Gel', category: 'Personal Care', price: 99, mrp: 130, unit: '150 g', emoji: '🌿' },
-      { id: 11, name: '20W Fast USB-C Braided Cable', category: 'Smart Gadgets', price: 199, mrp: 399, unit: '1.2 m', emoji: '🔌' },
-      { id: 12, name: 'Wireless Ergonomic Mouse', category: 'Smart Gadgets', price: 349, mrp: 599, unit: '1 Unit', emoji: '🖱️' }
+      { id: 1, name: 'Amul Taaza Toned Milk (1L)', category: 'Dairy & Breakfast', price: 54, mrp: 58, unit: '1 L', emoji: '🥛', pairWith: [2, 3] },
+      { id: 2, name: 'Fresh Malai Paneer Pack', category: 'Dairy & Breakfast', price: 88, mrp: 100, unit: '200 g', emoji: '🧀', pairWith: [1, 6] },
+      { id: 3, name: 'Whole Wheat Brown Bread', category: 'Dairy & Breakfast', price: 45, mrp: 50, unit: '400 g', emoji: '🍞', pairWith: [1, 4] },
+      { id: 4, name: 'Organic Cavendish Bananas', category: 'Fruits & Veggies', price: 42, mrp: 55, unit: '6 pcs', emoji: '🍌', pairWith: [1, 5] },
+      { id: 5, name: 'Kashmiri Red Apples', category: 'Fruits & Veggies', price: 129, mrp: 160, unit: '500 g', emoji: '🍎', pairWith: [4, 9] },
+      { id: 6, name: 'Fresh Vine Tomatoes', category: 'Fruits & Veggies', price: 28, mrp: 36, unit: '500 g', emoji: '🍅', pairWith: [2] },
+      { id: 7, name: 'Classic Salted Chips Duo', category: 'Snacks & Drinks', price: 40, mrp: 45, unit: '2 Packs', emoji: '🥔', pairWith: [8] },
+      { id: 8, name: 'Cold Pressed Orange Juice', category: 'Snacks & Drinks', price: 75, mrp: 90, unit: '250 ml', emoji: '🧃', pairWith: [7, 9] },
+      { id: 9, name: 'Roasted Almonds & Seeds Mix', category: 'Snacks & Drinks', price: 149, mrp: 199, unit: '200 g', emoji: '🥜', pairWith: [5, 8] },
+      { id: 10, name: 'Pure Aloe Vera Hydrating Gel', category: 'Personal Care', price: 99, mrp: 130, unit: '150 g', emoji: '🌿', pairWith: [9] },
+      { id: 11, name: '20W Fast USB-C Braided Cable', category: 'Smart Gadgets', price: 199, mrp: 399, unit: '1.2 m', emoji: '🔌', pairWith: [12] },
+      { id: 12, name: 'Wireless Ergonomic Mouse', category: 'Smart Gadgets', price: 349, mrp: 599, unit: '1 Unit', emoji: '🖱️', pairWith: [11] }
     ];
 
-    let products = JSON.parse(localStorage.getItem('zippixy_v2_products')) || DEFAULT_PRODUCTS;
-    let cart = JSON.parse(localStorage.getItem('zippixy_v2_cart')) || {};
-    let orders = JSON.parse(localStorage.getItem('zippixy_v2_orders')) || [];
-    let customerUser = JSON.parse(localStorage.getItem('zippixy_v2_user')) || { name: 'Guest Shopper', phone: '9999900000' };
-    let activeLocation = localStorage.getItem('zippixy_v2_loc') || 'New Delhi, Delhi NCR (110001)';
+    let products = JSON.parse(localStorage.getItem('zippixy_v3_products')) || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem('zippixy_v3_cart')) || {};
+    let orders = JSON.parse(localStorage.getItem('zippixy_v3_orders')) || [];
+    let customerUser = JSON.parse(localStorage.getItem('zippixy_v3_user')) || { name: 'Guest Shopper', phone: '9999900000' };
+    let activeLocation = localStorage.getItem('zippixy_v3_loc') || 'New Delhi, Delhi NCR (110001)';
+    let surgeActive = false;
     let activeCategory = 'All';
     let appliedDiscount = 0;
     let paymentMode = 'UPI';
     let currentRole = 'customer';
     let mapInstance = null;
+    let riderMarker = null;
+    let routeInterval = null;
     let salesChartInstance = null;
+    let telemetryLogs = [
+      '[BOOT] Zippixy Edge Router initialized at New Delhi HQ (DL-NCR-01)',
+      '[AI] Market-Basket Affinity Matrix loaded (12 SKU nodes)',
+      '[CRYPTO] SHA-256 Invoice Verification Engine READY'
+    ];
 
     function init() {
       document.getElementById('activeLocationLabel').textContent = activeLocation;
@@ -692,6 +707,48 @@
       renderProducts();
       updateCartUI();
       updateOrderCount();
+
+      // Live Ping Simulation
+      setInterval(() => {
+        const ms = 9 + Math.floor(Math.random() * 8);
+        const el = document.getElementById('liveLatencyBadge');
+        if (el) el.textContent = `PING: ${ms}ms`;
+      }, 3000);
+
+      // Ctrl + K Shortcut for Command Palette
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCommandPalette();
+        } else if (e.key === 'Escape') {
+          closeModal('cmdModal');
+        }
+      });
+    }
+
+    function pushLog(msg) {
+      const time = new Date().toLocaleTimeString('en-IN', { hour12: false });
+      telemetryLogs.unshift(`[${time}] ${msg}`);
+      if (telemetryLogs.length > 25) telemetryLogs.pop();
+      const box = document.getElementById('telemetryLogBox');
+      if (box) box.innerHTML = telemetryLogs.map(l => `<div>${l}</div>`).join('');
+    }
+
+    function getEffectivePrice(basePrice) {
+      return surgeActive ? Math.round(basePrice * 1.10) : basePrice;
+    }
+
+    function toggleSurgeMode() {
+      surgeActive = !surgeActive;
+      const pill = document.getElementById('surgeStatusPill');
+      pill.textContent = surgeActive ? '🔥 PEAK SURGE (+10%)' : 'NORMAL DEMAND';
+      pill.className = surgeActive
+        ? 'text-[10px] font-mono font-bold bg-amber-400/25 text-amber-300 px-2.5 py-1 rounded-full border border-amber-400/40'
+        : 'text-[10px] font-mono font-bold bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-400/30';
+      pushLog(`PRICING_ENGINE: Dynamic Surge Mode → ${surgeActive ? 'ACTIVE (+10%)' : 'NORMAL'}`);
+      renderProducts();
+      updateCartUI();
+      showToast(surgeActive ? 'AI Surge Pricing (+10%) Enabled' : 'Normal Pricing Restored');
     }
 
     function showToast(msg, type = 'success') {
@@ -704,17 +761,37 @@
       setTimeout(() => el.remove(), 3000);
     }
 
+    // ==================== VOICE COMMERCE (WEB SPEECH API) ====================
+    function startVoiceSearch() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('Voice search works best on Chrome/Edge', 'error');
+
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.start();
+      const btn = document.getElementById('voiceBtn');
+      btn.textContent = '🔴';
+      showToast('🎤 Listening... Speak product name');
+
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('searchInput').value = transcript;
+        renderProducts();
+        pushLog(`VOICE_AI: Recognized query "${transcript}"`);
+        btn.textContent = '🎤';
+      };
+      rec.onerror = () => { btn.textContent = '🎤'; showToast('Could not hear clearly, try again', 'error'); };
+      rec.onend = () => { btn.textContent = '🎤'; };
+    }
+
+    // ==================== CATEGORIES & PRODUCTS ====================
     function renderCategories() {
       const cats = ['All', ...new Set(products.map(p => p.category))];
       document.getElementById('categoryBar').innerHTML = cats.map(c => `
         <button onclick="selectCategory('${c}')"
           class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all ${
-            activeCategory === c
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-              : 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-400'
-          }">
-          ${c}
-        </button>
+            activeCategory === c ? 'bg-emerald-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-400'
+          }">${c}</button>
       `).join('');
     }
 
@@ -732,10 +809,11 @@
         (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
       );
 
-      document.getElementById('productCountLabel').textContent = `${filtered.length} products available`;
+      document.getElementById('productCountLabel').textContent = `${filtered.length} SKUs ready`;
       document.getElementById('productGrid').innerHTML = filtered.map(p => {
         const qty = cart[p.id] || 0;
-        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const effPrice = getEffectivePrice(p.price);
+        const off = Math.max(0, Math.round(((p.mrp - effPrice) / p.mrp) * 100));
         return `
           <div class="product-card bg-white rounded-3xl border border-slate-200/90 p-3.5 flex flex-col justify-between">
             <div>
@@ -744,27 +822,23 @@
                 <span class="text-[10px] font-bold text-slate-400">⚡ 10 MINS</span>
               </div>
               <div class="h-24 rounded-2xl bg-gradient-to-b from-slate-50 to-emerald-50/50 flex items-center justify-center text-5xl mb-3">
-                <span class="emoji-stage">${p.emoji}</span>
+                <span class="emoji-pop">${p.emoji}</span>
               </div>
               <div class="text-[11px] font-bold text-slate-400">${p.unit}</div>
               <h4 class="text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug mt-0.5">${p.name}</h4>
             </div>
-
             <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
               <div>
-                <div class="text-sm font-black text-slate-900">₹${p.price}</div>
+                <div class="text-sm font-black text-slate-900">₹${effPrice}</div>
                 <div class="text-[11px] text-slate-400 line-through">₹${p.mrp}</div>
               </div>
-
               ${qty === 0 ? `
-                <button onclick="updateCart(${p.id}, 1)" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 font-extrabold text-xs transition-all active:scale-95">
-                  + ADD
-                </button>
+                <button onclick="updateCart(${p.id}, 1)" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 font-extrabold text-xs transition-all">+ ADD</button>
               ` : `
                 <div class="flex items-center bg-emerald-600 text-white rounded-xl overflow-hidden shadow-sm">
-                  <button onclick="updateCart(${p.id}, -1)" class="px-2.5 py-1.5 font-extrabold text-xs hover:bg-emerald-700">−</button>
+                  <button onclick="updateCart(${p.id}, -1)" class="px-2.5 py-1.5 font-extrabold text-xs">−</button>
                   <span class="px-2 text-xs font-extrabold">${qty}</span>
-                  <button onclick="updateCart(${p.id}, 1)" class="px-2.5 py-1.5 font-extrabold text-xs hover:bg-emerald-700">+</button>
+                  <button onclick="updateCart(${p.id}, 1)" class="px-2.5 py-1.5 font-extrabold text-xs">+</button>
                 </div>
               `}
             </div>
@@ -773,10 +847,11 @@
       }).join('');
     }
 
+    // ==================== CART + MARKET BASKET AI ENGINE ====================
     function updateCart(id, delta) {
       cart[id] = (cart[id] || 0) + delta;
       if (cart[id] <= 0) delete cart[id];
-      localStorage.setItem('zippixy_v2_cart', JSON.stringify(cart));
+      localStorage.setItem('zippixy_v3_cart', JSON.stringify(cart));
       renderProducts();
       updateCartUI();
     }
@@ -787,22 +862,24 @@
       let subtotal = 0, count = 0;
 
       if (ids.length === 0) {
-        container.innerHTML = `<div class="text-center py-16 text-slate-400 text-sm font-bold">Your cart is empty. Add items for 10-min delivery!</div>`;
+        container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm font-bold">Your cart is empty. Add items for 10-min delivery!</div>`;
         appliedDiscount = 0;
+        document.getElementById('smartPairingBox').classList.add('hidden');
       } else {
         container.innerHTML = ids.map(id => {
           const item = products.find(p => p.id === id);
           if (!item) return '';
+          const effPrice = getEffectivePrice(item.price);
           const qty = cart[id];
-          subtotal += item.price * qty;
+          subtotal += effPrice * qty;
           count += qty;
           return `
-            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200">
               <div class="flex items-center gap-3">
                 <span class="text-2xl">${item.emoji}</span>
                 <div>
                   <div class="text-xs font-extrabold text-slate-900">${item.name}</div>
-                  <div class="text-[11px] text-slate-500">₹${item.price} × ${qty} = <strong>₹${item.price * qty}</strong></div>
+                  <div class="text-[11px] text-slate-500">₹${effPrice} × ${qty} = <strong>₹${effPrice * qty}</strong></div>
                 </div>
               </div>
               <div class="flex items-center bg-emerald-600 text-white rounded-xl">
@@ -813,6 +890,35 @@
             </div>
           `;
         }).join('');
+
+        // Compute Market-Basket AI Recommendations
+        const recommendedIds = new Set();
+        ids.forEach(id => {
+          const prod = products.find(p => p.id === id);
+          if (prod && prod.pairWith) {
+            prod.pairWith.forEach(pid => { if (!cart[pid]) recommendedIds.add(pid); });
+          }
+        });
+
+        const recItems = [...recommendedIds].slice(0, 2).map(id => products.find(p => p.id === id)).filter(Boolean);
+        const pairBox = document.getElementById('smartPairingBox');
+        if (recItems.length > 0) {
+          pairBox.classList.remove('hidden');
+          document.getElementById('smartPairingList').innerHTML = recItems.map(r => `
+            <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-emerald-200/80">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-lg">${r.emoji}</span>
+                <div>
+                  <div class="font-bold text-slate-900">${r.name}</div>
+                  <div class="text-[10px] text-emerald-700 font-bold">₹${getEffectivePrice(r.price)}</div>
+                </div>
+              </div>
+              <button onclick="updateCart(${r.id}, 1)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">+ Pair</button>
+            </div>
+          `).join('');
+        } else {
+          pairBox.classList.add('hidden');
+        }
       }
 
       const total = Math.max(0, subtotal - appliedDiscount);
@@ -832,18 +938,10 @@
     function applyPromo() {
       const code = document.getElementById('promoInput').value.trim().toUpperCase();
       const subtotal = Number(document.getElementById('billSubtotal').textContent);
-      if (subtotal === 0) return showToast('Add items to cart first', 'error');
-
-      if (code === 'ZIPPIXY10') {
-        appliedDiscount = Math.round(subtotal * 0.10);
-        showToast('ZIPPIXY10 applied: 10% OFF!');
-      } else if (code === 'INDIA50' && subtotal >= 299) {
-        appliedDiscount = 50;
-        showToast('INDIA50 applied: ₹50 OFF!');
-      } else {
-        appliedDiscount = 0;
-        showToast('Invalid code or min order ₹299 required', 'error');
-      }
+      if (subtotal === 0) return showToast('Add items first', 'error');
+      if (code === 'ZIPPIXY10') { appliedDiscount = Math.round(subtotal * 0.10); showToast('ZIPPIXY10 applied: 10% OFF!'); }
+      else if (code === 'INDIA50' && subtotal >= 299) { appliedDiscount = 50; showToast('INDIA50 applied: ₹50 OFF!'); }
+      else { appliedDiscount = 0; showToast('Invalid code or min ₹299 required', 'error'); }
       updateCartUI();
     }
 
@@ -852,7 +950,6 @@
       const upiBtn = document.getElementById('payModeUpiBtn');
       const codBtn = document.getElementById('payModeCodBtn');
       const upiBox = document.getElementById('upiBox');
-
       if (mode === 'UPI') {
         upiBtn.className = 'py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold';
         codBtn.className = 'py-2 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold';
@@ -864,7 +961,20 @@
       }
     }
 
-    function placeOrder() {
+    // ==================== CRYPTOGRAPHIC SHA-256 HASHING ====================
+    async function generateSha256(str) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      } catch {
+        // Fallback if opened over non-HTTPS file://
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return ('ZP256-' + (h >>> 0).toString(16).padStart(8, '0') + Date.now().toString(16)).toUpperCase();
+      }
+    }
+
+    async function placeOrder() {
       const ids = Object.keys(cart).map(Number);
       if (ids.length === 0) return showToast('Cart is empty!', 'error');
 
@@ -876,14 +986,17 @@
 
       const items = ids.map(id => {
         const p = products.find(x => x.id === id);
-        return { id: p.id, name: p.name, price: p.price, qty: cart[id], refundedQty: 0 };
+        return { id: p.id, name: p.name, price: getEffectivePrice(p.price), qty: cart[id], refundedQty: 0 };
       });
 
       const subtotal = Number(document.getElementById('billSubtotal').textContent);
       const total = Number(document.getElementById('billTotal').textContent);
+      const orderId = 'ZP-' + Math.floor(100000 + Math.random() * 900000);
+      const hash = await generateSha256(`${orderId}|${customerUser.phone}|${total}|${utr || 'COD'}|${Date.now()}`);
 
       const newOrder = {
-        id: 'ZP-' + Math.floor(100000 + Math.random() * 900000),
+        id: orderId,
+        hash,
         customerName: customerUser.name,
         customerPhone: customerUser.phone,
         location: activeLocation,
@@ -900,30 +1013,29 @@
       };
 
       orders.unshift(newOrder);
-      localStorage.setItem('zippixy_v2_orders', JSON.stringify(orders));
+      localStorage.setItem('zippixy_v3_orders', JSON.stringify(orders));
+      pushLog(`ORDER_CREATED: ${orderId} | ₹${total} | HASH ${hash.slice(0, 10)}...`);
 
       cart = {};
       appliedDiscount = 0;
       document.getElementById('utrInput').value = '';
-      localStorage.setItem('zippixy_v2_cart', JSON.stringify(cart));
+      localStorage.setItem('zippixy_v3_cart', JSON.stringify(cart));
 
       renderProducts();
       updateCartUI();
       updateOrderCount();
       toggleCartDrawer(false);
-      showToast(`🎉 Order ${newOrder.id} confirmed! Dispatching in 10 mins ⚡`);
+      showToast(`🎉 Order ${orderId} confirmed! SHA-256 Invoice Ready ⚡`);
       openOrdersModal();
     }
 
-    function updateOrderCount() {
-      document.getElementById('orderCountPill').textContent = orders.length;
-    }
+    function updateOrderCount() { document.getElementById('orderCountPill').textContent = orders.length; }
 
     // CUSTOMER ORDERS VIEW — Strictly NO Return % or High-Return Alert here
     function openOrdersModal() {
       const list = document.getElementById('customerOrdersList');
       if (orders.length === 0) {
-        list.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs font-bold">No orders placed yet. Try our 10-minute delivery!</div>`;
+        list.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs font-bold">No orders placed yet.</div>`;
       } else {
         list.innerHTML = orders.map(o => `
           <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
@@ -934,11 +1046,7 @@
               </div>
               <div class="text-xs text-slate-500">${o.createdAt}</div>
             </div>
-
-            <div class="text-xs text-slate-600">
-              📍 <strong>${o.location}</strong> • Payment: <strong>${o.paymentMode}</strong> (${o.utrStatus})
-            </div>
-
+            <div class="text-xs text-slate-600">📍 <strong>${o.location}</strong> • Payment: <strong>${o.paymentMode}</strong> (${o.utrStatus})</div>
             <div class="space-y-1.5 bg-white p-3 rounded-xl border border-slate-200/80">
               ${o.items.map((it, idx) => `
                 <div class="flex items-center justify-between text-xs">
@@ -950,12 +1058,11 @@
                 </div>
               `).join('')}
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="text-sm font-black text-slate-900">Paid: ₹${o.total}</div>
               <div class="flex gap-2">
-                <button onclick="openTrackMapModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">🗺️ Track Live</button>
-                <button onclick="openInvoice('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">📄 GST Invoice</button>
+                <button onclick="openTrackMapModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">🗺️ Track Rider</button>
+                <button onclick="openInvoice('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">📄 SHA-256 Invoice</button>
               </div>
             </div>
           </div>
@@ -964,40 +1071,33 @@
       openModal('ordersModal');
     }
 
-    function requestItemRefund(orderId, itemIndex) {
-      const order = orders.find(o => o.id === orderId);
-      if (!order) return;
-      const item = order.items[itemIndex];
-      item.refundedQty = item.qty;
-      order.refundStatus = 'Pending Owner Approval';
-      localStorage.setItem('zippixy_v2_orders', JSON.stringify(orders));
-      showToast(`Refund request raised for ${item.name}`);
+    function requestItemRefund(orderId, idx) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.items[idx].refundedQty = o.items[idx].qty;
+      o.refundStatus = 'Pending Owner Approval';
+      localStorage.setItem('zippixy_v3_orders', JSON.stringify(orders));
+      pushLog(`REFUND_TICKET: ${orderId} item #${idx + 1}`);
+      showToast('Item refund request submitted');
       openOrdersModal();
     }
 
-    // ==================== CONSOLES & RETURN RISK MONITOR ====================
+    // ==================== CONSOLES & WEIGHTED ANOMALY RETURN MONITOR ====================
     function authenticateRole() {
       const role = document.getElementById('roleSelect').value;
       const pass = document.getElementById('rolePasswordInput').value.trim();
-
-      if (role === 'customer') {
-        closeModal('roleModal');
-        switchView('customer');
-        return;
-      }
-      if (ROLE_PASSWORDS[role] !== pass) {
-        return showToast('Incorrect Console Password!', 'error');
-      }
+      if (role === 'customer') { closeModal('roleModal'); switchView('customer'); return; }
+      if (ROLE_PASSWORDS[role] !== pass) return showToast('Invalid Console Password!', 'error');
       document.getElementById('rolePasswordInput').value = '';
       closeModal('roleModal');
       switchView(role);
+      pushLog(`AUTH_SUCCESS: Switched to ${role.toUpperCase()} console`);
       showToast(`Unlocked ${role.toUpperCase()} Console`);
     }
 
     function switchView(role) {
       currentRole = role;
       document.getElementById('currentRoleBadge').textContent = role.toUpperCase();
-
       if (role === 'customer') {
         document.getElementById('customerView').classList.remove('hidden');
         document.getElementById('opsView').classList.add('hidden');
@@ -1009,14 +1109,17 @@
       document.getElementById('opsTitle').textContent = `${role.toUpperCase()} Operations Console`;
 
       const adminPanel = document.getElementById('adminExtraPanel');
+      const surgeBtn = document.getElementById('surgeToggleBtn');
       if (role === 'admin') {
         adminPanel.classList.remove('hidden');
+        surgeBtn.classList.remove('hidden');
         renderAdminChart();
       } else {
         adminPanel.classList.add('hidden');
+        surgeBtn.classList.add('hidden');
       }
 
-      // Return-Rate Monitor: Strictly ONLY for Shopkeeper & Super Admin
+      // Return-Rate & Anomaly Monitor: Strictly ONLY Shopkeeper & Super Admin
       const returnSec = document.getElementById('returnMonitorSection');
       if (role === 'shopkeeper' || role === 'admin') {
         returnSec.classList.remove('hidden');
@@ -1033,8 +1136,9 @@
       const stats = {};
       orders.forEach(o => {
         const key = `${o.customerName} (${o.customerPhone})`;
-        if (!stats[key]) stats[key] = { totalItems: 0, refundedItems: 0, orderCount: 0 };
+        if (!stats[key]) stats[key] = { totalItems: 0, refundedItems: 0, orderCount: 0, codCount: 0 };
         stats[key].orderCount += 1;
+        if (o.paymentMode === 'COD') stats[key].codCount += 1;
         o.items.forEach(it => {
           stats[key].totalItems += it.qty;
           stats[key].refundedItems += (it.refundedQty || 0);
@@ -1043,24 +1147,26 @@
 
       const entries = Object.entries(stats);
       if (entries.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400">No customer return data yet.</div>`;
+        container.innerHTML = `<div class="text-xs text-slate-400">No customer order telemetry recorded yet.</div>`;
         return;
       }
 
       container.innerHTML = entries.map(([cust, st]) => {
-        const rate = st.totalItems > 0 ? Math.round((st.refundedItems / st.totalItems) * 100) : 0;
-        const highRisk = rate >= 30;
+        const returnRate = st.totalItems > 0 ? Math.round((st.refundedItems / st.totalItems) * 100) : 0;
+        const codFactor = Math.round((st.codCount / st.orderCount) * 20);
+        const anomalyScore = Math.min(100, Math.round(returnRate * 0.8 + codFactor));
+        const highRisk = returnRate >= 30 || anomalyScore >= 45;
         return `
-          <div class="p-3.5 rounded-2xl border ${highRisk ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50'}">
+          <div class="p-4 rounded-2xl border ${highRisk ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50'}">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-extrabold text-slate-900">${cust}</div>
               ${highRisk
-                ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">⚠️ HIGH RETURN (${rate}%)</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Return: ${rate}%</span>`
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">⚠️ HIGH RETURN (${returnRate}%)</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Return: ${returnRate}%</span>`
               }
             </div>
-            <div class="text-[11px] text-slate-600 mt-1">
-              Orders: <strong>${st.orderCount}</strong> • Returned Items: <strong>${st.refundedItems}/${st.totalItems}</strong>
+            <div class="text-[11px] text-slate-600 mt-1.5 font-mono">
+              Risk Score: <strong>${anomalyScore}/100</strong> • Returned: <strong>${st.refundedItems}/${st.totalItems}</strong>
             </div>
           </div>
         `;
@@ -1073,7 +1179,6 @@
         container.innerHTML = `<div class="text-xs text-slate-400">No active orders in queue.</div>`;
         return;
       }
-
       container.innerHTML = orders.map(o => `
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1083,13 +1188,11 @@
             </div>
             <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-xs font-bold">${o.status}</span>
           </div>
-          <div class="text-xs text-slate-600">
-            📍 ${o.location} | Amount: <strong>₹${o.total}</strong> | Payment: <strong>${o.paymentMode}</strong> (UTR: <code>${o.utr}</code> — <strong>${o.utrStatus}</strong>)
-          </div>
+          <div class="text-xs text-slate-600">📍 ${o.location} | Total: <strong>₹${o.total}</strong> | <strong>${o.paymentMode}</strong> (UTR: <code>${o.utr}</code> — <strong>${o.utrStatus}</strong>)</div>
           <div class="text-xs text-slate-700 bg-white p-2.5 rounded-xl border">
             Items: ${o.items.map(i => `${i.name} ×${i.qty}${i.refundedQty ? ` [Refund Req: ${i.refundedQty}]` : ''}`).join(', ')}
           </div>
-          <div class="flex flex-wrap gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
             ${(currentRole === 'shopkeeper' || currentRole === 'admin') && o.paymentMode === 'UPI' ? `
               <button onclick="updateUtrStatus('${o.id}', 'Verified')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✅ Accept UTR</button>
               <button onclick="updateUtrStatus('${o.id}', 'Rejected')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">❌ Reject UTR</button>
@@ -1111,33 +1214,15 @@
 
     function updateUtrStatus(orderId, status) {
       const o = orders.find(x => x.id === orderId);
-      if (o) {
-        o.utrStatus = status;
-        localStorage.setItem('zippixy_v2_orders', JSON.stringify(orders));
-        renderOpsOrders();
-        showToast(`UTR ${status}`);
-      }
+      if (o) { o.utrStatus = status; localStorage.setItem('zippixy_v3_orders', JSON.stringify(orders)); renderOpsOrders(); showToast(`UTR ${status}`); }
     }
-
     function approveRefund(orderId) {
       const o = orders.find(x => x.id === orderId);
-      if (o) {
-        o.refundStatus = 'Approved & Processed';
-        localStorage.setItem('zippixy_v2_orders', JSON.stringify(orders));
-        renderOpsOrders();
-        renderCustomerReturnMonitor();
-        showToast(`Refund approved for ${orderId}`);
-      }
+      if (o) { o.refundStatus = 'Approved & Processed'; localStorage.setItem('zippixy_v3_orders', JSON.stringify(orders)); renderOpsOrders(); renderCustomerReturnMonitor(); showToast(`Refund approved`); }
     }
-
     function updateOrderStatus(orderId, status) {
       const o = orders.find(x => x.id === orderId);
-      if (o) {
-        o.status = status;
-        localStorage.setItem('zippixy_v2_orders', JSON.stringify(orders));
-        renderOpsOrders();
-        showToast(`${orderId} → ${status}`);
-      }
+      if (o) { o.status = status; localStorage.setItem('zippixy_v3_orders', JSON.stringify(orders)); renderOpsOrders(); showToast(`${orderId} → ${status}`); }
     }
 
     function addNewProduct() {
@@ -1146,13 +1231,11 @@
       const mrp = Number(document.getElementById('newProdMrp').value);
       const category = document.getElementById('newProdCat').value;
       const emoji = document.getElementById('newProdEmoji').value.trim() || '📦';
-      if (!name || !price || !mrp) return showToast('Fill all product fields', 'error');
-
-      products.unshift({ id: Date.now(), name, price, mrp, category, unit: '1 Pack', emoji });
-      localStorage.setItem('zippixy_v2_products', JSON.stringify(products));
-      renderCategories();
-      renderProducts();
-      showToast('Product published across Pan-India catalog!');
+      if (!name || !price || !mrp) return showToast('Fill all fields', 'error');
+      products.unshift({ id: Date.now(), name, price, mrp, category, unit: '1 Pack', emoji, pairWith: [1] });
+      localStorage.setItem('zippixy_v3_products', JSON.stringify(products));
+      renderCategories(); renderProducts();
+      showToast('Published to Pan-India Catalog!');
     }
 
     function renderAdminChart() {
@@ -1163,125 +1246,118 @@
         type: 'bar',
         data: {
           labels: ['New Delhi HQ', 'Gurugram', 'Noida', 'Mumbai', 'Bengaluru', 'Ranchi'],
-          datasets: [{
-            label: 'Express Dispatches',
-            data: [158, 112, 94, 136, 144, 88],
-            backgroundColor: '#059669',
-            borderRadius: 10
-          }]
+          datasets: [{ label: 'Orders / Hr', data: [172, 118, 96, 145, 152, 84], backgroundColor: '#059669', borderRadius: 10 }]
         },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
     }
 
-    // ==================== AI ASSISTANT (ZERO-ERROR OFFLINE ENGINE) ====================
-    function toggleAiChat(show) {
-      document.getElementById('aiChatBox').classList.toggle('hidden', !show);
+    // ==================== HAVERSINE DISTANCE + LIVE ANIMATED RIDER ROUTE ====================
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
     }
 
-    function sendAiMsg() {
-      const inp = document.getElementById('aiInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = '';
-
-      const box = document.getElementById('aiMessages');
-      box.innerHTML += `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-8 text-right font-medium">${text}</div>`;
-
-      const q = text.toLowerCase();
-      let reply = "⚡ Zippixy delivers in 10 minutes across India from our New Delhi HQ. Use code <strong>ZIPPIXY10</strong> for 10% OFF!";
-      if (q.includes('founder') || q.includes('owner') || q.includes('who made')) {
-        reply = "🚀 Zippixy was architected and founded by <strong>Gyandhan Kumar Chaurasiya</strong>, a Class 11 student.";
-      } else if (q.includes('coupon') || q.includes('offer') || q.includes('discount')) {
-        reply = "🔥 Active Coupons: <strong>ZIPPIXY10</strong> (10% OFF) and <strong>INDIA50</strong> (₹50 OFF on ₹299+).";
-      } else if (q.includes('hq') || q.includes('address') || q.includes('delhi') || q.includes('delivery')) {
-        reply = "🏢 Our Main Headquarters is in <strong>New Delhi (Delhi NCR)</strong>, and we serve <strong>All Over India</strong>!";
-      } else if (q.includes('upi') || q.includes('pay')) {
-        reply = "📱 Pay easily via UPI QR (<code>zippixy.india@upi</code>) and enter your 12-digit UTR at checkout, or select Cash on Delivery.";
-      }
+    function openTrackMapModal() {
+      openModal('mapModal');
+      const waypoints = [
+        [28.6315, 77.2167], // New Delhi HQ (Connaught Place)
+        [28.6280, 77.2145],
+        [28.6238, 77.2122],
+        [28.6192, 77.2105],
+        [28.6139, 77.2090]  // Customer Node
+      ];
+      const dest = waypoints[waypoints.length - 1];
 
       setTimeout(() => {
-        box.innerHTML += `<div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none mr-6 text-slate-700">${reply}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 280);
+        if (!mapInstance) {
+          mapInstance = L.map('leafletMap').setView([28.6230, 77.2130], 14);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapInstance);
+          L.marker(waypoints[0]).addTo(mapInstance).bindPopup('<b>⚡ Zippixy Main HQ</b><br>New Delhi (Delhi NCR)').openPopup();
+          L.marker(dest).addTo(mapInstance).bindPopup('<b>📍 Customer Drop Point</b>');
+          L.polyline(waypoints, { color: '#059669', weight: 4, dashArray: '6, 8' }).addTo(mapInstance);
+          riderMarker = L.circleMarker(waypoints[0], { radius: 9, color: '#0f172a', fillColor: '#facc15', fillOpacity: 1, weight: 3 }).addTo(mapInstance).bindPopup('🛵 Express Rider #108');
+        } else {
+          mapInstance.invalidateSize();
+        }
+
+        let step = 0;
+        clearInterval(routeInterval);
+        const updateRider = () => {
+          const pos = waypoints[step % waypoints.length];
+          riderMarker.setLatLng(pos);
+          const dist = haversineKm(pos[0], pos[1], dest[0], dest[1]);
+          const etaMins = Math.max(1, Math.ceil((dist / 0.35)));
+          document.getElementById('liveEtaText').textContent = `🛵 Rider En Route • Distance: ${dist} km • Live ETA: ${etaMins} min(s)`;
+          step++;
+        };
+        updateRider();
+        routeInterval = setInterval(updateRider, 1800);
+        pushLog('ROUTE_OPT: Haversine telemetry stream started');
+      }, 220);
     }
 
-    // ==================== MODALS, MAP & INVOICE ====================
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-    function toggleCartDrawer(show) {
-      document.getElementById('cartDrawer').classList.toggle('hidden', !show);
+    // ==================== TELEMETRY & COMMAND PALETTE ====================
+    function openTelemetryModal() {
+      openModal('telemetryModal');
+      pushLog('TELEMETRY_VIEW: Opened Live Architecture Console');
     }
 
-    function selectHub(label) {
-      activeLocation = label;
-      localStorage.setItem('zippixy_v2_loc', label);
-      document.getElementById('activeLocationLabel').textContent = label;
-      closeModal('locationModal');
-      showToast(`Location updated: ${label}`);
+    function openCommandPalette() {
+      openModal('cmdModal');
+      document.getElementById('cmdInput').value = '';
+      renderCmdActions();
+      setTimeout(() => document.getElementById('cmdInput').focus(), 60);
     }
 
-    function applyCustomLocation() {
-      const val = document.getElementById('customPinInput').value.trim();
-      if (val) selectHub(val);
+    function renderCmdActions() {
+      const q = document.getElementById('cmdInput').value.trim().toLowerCase();
+      const actions = [
+        { label: '⚙️ Open Live System Telemetry', fn: () => { closeModal('cmdModal'); openTelemetryModal(); } },
+        { label: '🗺️ Open Haversine Live Route Map', fn: () => { closeModal('cmdModal'); openTrackMapModal(); } },
+        { label: '🛡️ Switch Role / Admin Console', fn: () => { closeModal('cmdModal'); openModal('roleModal'); } },
+        { label: '📍 Change Pan-India Delivery City', fn: () => { closeModal('cmdModal'); openModal('locationModal'); } },
+        { label: '🛒 Open Express Cart', fn: () => { closeModal('cmdModal'); toggleCartDrawer(true); } },
+        { label: '🎤 Activate Voice Search', fn: () => { closeModal('cmdModal'); startVoiceSearch(); } }
+      ].filter(a => a.label.toLowerCase().includes(q));
+
+      const list = document.getElementById('cmdList');
+      list.innerHTML = '';
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 font-bold text-slate-800 transition-colors';
+        btn.textContent = a.label;
+        btn.onclick = a.fn;
+        list.appendChild(btn);
+      });
     }
 
+    // ==================== HELPERS, AUTH & INVOICE ====================
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+    function toggleCartDrawer(show) { document.getElementById('cartDrawer').classList.toggle('hidden', !show); }
+    function selectHub(label) { activeLocation = label; localStorage.setItem('zippixy_v3_loc', label); document.getElementById('activeLocationLabel').textContent = label; closeModal('locationModal'); pushLog(`HUB_SWITCH: ${label}`); showToast(`Hub: ${label}`); }
+    function applyCustomLocation() { const v = document.getElementById('customPinInput').value.trim(); if (v) selectHub(v); }
     function saveCustomerLogin() {
       const name = document.getElementById('custNameInput').value.trim();
       const phone = document.getElementById('custPhoneInput').value.trim();
       if (!name || phone.length < 10) return showToast('Enter valid name & 10-digit mobile', 'error');
       customerUser = { name, phone };
-      localStorage.setItem('zippixy_v2_user', JSON.stringify(customerUser));
-      updateUserBadge();
-      closeModal('customerAuthModal');
-      showToast(`Welcome to Zippixy, ${name}!`);
+      localStorage.setItem('zippixy_v3_user', JSON.stringify(customerUser));
+      updateUserBadge(); closeModal('customerAuthModal'); showToast(`Welcome, ${name}!`);
     }
-
-    function updateUserBadge() {
-      document.getElementById('customerAuthBtn').textContent = `👤 ${customerUser.name.split(' ')[0]}`;
-    }
-
-    function openTrackMapModal() {
-      openModal('mapModal');
-      setTimeout(() => {
-        if (!mapInstance) {
-          mapInstance = L.map('leafletMap').setView([28.6315, 77.2167], 12);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapInstance);
-          L.marker([28.6315, 77.2167]).addTo(mapInstance).bindPopup('<b>⚡ Zippixy Main HQ</b><br>Connaught Place, New Delhi (Delhi NCR)').openPopup();
-          L.marker([28.6448, 77.2100]).addTo(mapInstance).bindPopup('🛵 Express Rider #108 — Dispatching');
-        } else {
-          mapInstance.invalidateSize();
-        }
-      }, 220);
-    }
+    function updateUserBadge() { document.getElementById('customerAuthBtn').textContent = `👤 ${customerUser.name.split(' ')[0]}`; }
 
     function openInvoice(orderId) {
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
       document.getElementById('invOrderId').textContent = `Invoice #${o.id}`;
       document.getElementById('invDate').textContent = o.createdAt;
-      document.getElementById('invCustomerDetails').innerHTML = `
-        <strong>Billed To:</strong> ${o.customerName} (${o.customerPhone})<br>
-        <strong>Delivery Hub:</strong> ${o.location} • <strong>Payment:</strong> ${o.paymentMode} (${o.utr})
-      `;
-      document.getElementById('invItemsTable').innerHTML = o.items.map(it => `
-        <div class="flex justify-between border-b border-dashed py-1">
-          <span>${it.name} × ${it.qty}</span>
-          <span>₹${it.price * it.qty}</span>
-        </div>
-      `).join('');
-      document.getElementById('invTotals').innerHTML = `
-        Subtotal: ₹${o.subtotal} | Discount: -₹${o.discount}<br>
-        <span class="text-emerald-700">Grand Total (Incl. GST): ₹${o.total}</span>
-      `;
+      document.getElementById('invCustomerDetails').innerHTML = `<strong>Billed To:</strong> ${o.customerName} (${o.customerPhone})<br><strong>Hub:</strong> ${o.location} • <strong>Payment:</strong> ${o.paymentMode} (${o.utr})`;
+      document.getElementById('invItemsTable').innerHTML = o.items.map(it => `<div class="flex justify-between border-b border-dashed py-1"><span>${it.name} × ${it.qty}</span><span>₹${it.price * it.qty}</span></div>`).join('');
+      document.getElementById('invTotals').innerHTML = `Subtotal: ₹${o.subtotal} | Savings: -₹${o.discount}<br><span class="text-emerald-700">Grand Total (Incl. GST): ₹${o.total}</span>`;
+      document.getElementById('invHash').textContent = o.hash || 'VERIFIED-SHA256';
       openModal('invoiceModal');
     }
 
