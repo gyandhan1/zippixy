@@ -4,17 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Zippixy — India's 10-Minute Hyperlocal Delivery | HQ New Delhi</title>
-  <meta name="description" content="Zippixy Technologies — 10-minute quick-commerce across India. Headquartered in New Delhi (Delhi NCR). Founded by Gyandhan Kumar Chaurasiya, A Class 11 Student." />
+  <meta name="description" content="Zippixy Technologies — 10-minute quick-commerce across India's top JEE/NEET hubs & metro cities. Main HQ: New Delhi. Founded by Gyandhan Kumar Chaurasiya, A Class 11 Student." />
   <meta name="theme-color" content="#047857" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Zero-Config Decentralized P2P Real-Time Sync (Gun.js) -->
   <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     tailwind.config = {
@@ -49,8 +48,8 @@
     .anim-zoom { animation: zoomIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     .glass-bar { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); }
-    .sku-card { transition: transform 0.22s ease, box-shadow 0.22s ease; }
-    .sku-card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -12px rgba(5, 150, 105, 0.18); }
+    .sku-card { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+    .sku-card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -12px rgba(5, 150, 105, 0.18); border-color: #6ee7b7; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -60,13 +59,13 @@
   <!-- Toast Stack -->
   <div id="toastContainer" class="fixed top-4 right-4 z-[10000] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
-  <!-- SIDE LIVE OTP NOTIFICATION POPUP CARD -->
+  <!-- SIDE LIVE OTP POPUP CARD -->
   <div id="sideOtpCard" class="hidden fixed top-5 right-5 z-[10001] w-80 bg-slate-950 text-white border-2 border-amber-400 rounded-3xl p-4 shadow-2xl anim-zoom">
     <div class="flex items-center justify-between border-b border-slate-800 pb-2">
       <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">📩 ZIPPIXY INSTANT OTP</span>
       <button onclick="document.getElementById('sideOtpCard').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
     </div>
-    <div class="pt-2.5 space-y-1">
+    <div class="pt-2.5 space-y-1.5">
       <div id="sideOtpTarget" class="text-[11px] text-emerald-300 font-semibold"></div>
       <div class="flex items-center justify-between bg-slate-900 px-3 py-2 rounded-xl border border-slate-800">
         <span id="sideOtpCode" class="font-mono text-2xl font-black tracking-[0.35em] text-amber-300">0000</span>
@@ -75,7 +74,7 @@
     </div>
   </div>
 
-  <!-- BLINKING NEW ORDER ALERT BANNER (FOR ADMIN / SHOPKEEPER / PICKER / RIDER) -->
+  <!-- BLINKING NEW ORDER ALERT BANNER -->
   <div id="blinkingOrderAlert" class="hidden fixed top-0 left-0 right-0 z-[9999] order-blink-banner text-white px-4 py-3.5 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -91,7 +90,7 @@
     </div>
   </div>
 
-  <!-- ==================== 3-MODE LOGIN / SIGN-UP OTP GATE ==================== -->
+  <!-- ==================== 3-MODE LOGIN GATE (ALL MODES ASK FULL NAME FIRST) ==================== -->
   <div id="authGate" class="fixed inset-0 z-[9000] hero-surface flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-4xl grid md:grid-cols-12 bg-white rounded-[2rem] shadow-2xl overflow-hidden anim-zoom my-auto">
       <div class="md:col-span-5 hero-surface text-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
@@ -103,20 +102,19 @@
               <div class="text-[10px] font-bold text-amber-300 uppercase tracking-widest">10-Minute Delivery</div>
             </div>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">India's Next-Gen Quick Commerce Platform.</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">India's Student & Metro Quick-Commerce Hub.</h1>
           <p class="text-xs text-emerald-100/90 leading-relaxed">
-            6-Stage live delivery tracking, exact GPS pin checkout, 30+ essentials, instant 5% UPI discount & stamped PDF GST invoices — Main HQ: <strong>New Delhi (Delhi NCR)</strong>.
+            Serving Kota, New Delhi, Sikar, Hyderabad, Bengaluru & 25 top hubs in 10 minutes. Live 6-stage tracking, extra 5% UPI discount & stamped PDF GST bills.
           </p>
         </div>
         <div class="space-y-1.5 text-xs border-t border-white/15 pt-4">
           <div class="text-emerald-200 font-semibold">🏢 HQ: Connaught Place, New Delhi</div>
-          <div class="text-emerald-200 font-semibold">📞 24×7 Support: +91 9263447363</div>
+          <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20account." target="_blank" class="block text-emerald-200 font-semibold hover:text-amber-300">💬 WhatsApp Support: +91 9263447363</a>
           <div class="text-[11px] text-amber-300 font-bold pt-1">Founded by Gyandhan Kumar Chaurasiya (A Class 11 Student)</div>
         </div>
       </div>
 
       <div class="md:col-span-7 p-6 sm:p-9 flex flex-col justify-center space-y-4 bg-white">
-        <!-- 3 Login Modes -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200 text-[11px] font-extrabold">
           <button id="modeCreateBtn" onclick="setAuthMode('create')" class="py-2.5 px-2 rounded-xl bg-white text-slate-950 shadow-sm">✨ Create Account</button>
           <button id="modeMobileBtn" onclick="setAuthMode('mobile')" class="py-2.5 px-2 rounded-xl text-slate-500">📱 Mobile OTP</button>
@@ -125,20 +123,29 @@
 
         <div>
           <h2 id="authHeading" class="text-xl font-extrabold text-slate-900">Create your Zippixy Account</h2>
-          <p id="authSubtext" class="text-xs text-slate-500 mt-0.5">Enter your details to receive an instant 4-digit verification OTP.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Enter your Full Name and verify via instant 4-digit OTP.</p>
         </div>
 
         <div id="authStep1" class="space-y-3">
-          <div id="fieldNameWrap">
-            <input id="gateNameInput" type="text" placeholder="Full Name *" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-emerald-600" />
+          <!-- Always visible in all 3 modes -->
+          <div>
+            <label class="text-[10px] font-extrabold uppercase text-slate-500">Full Name *</label>
+            <input id="gateNameInput" type="text" placeholder="Enter your Full Name *" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-emerald-600" />
           </div>
-          <div id="fieldMobileWrap" class="flex items-center border border-slate-300 focus-within:border-emerald-600 rounded-xl overflow-hidden bg-slate-50">
-            <span class="px-3.5 py-3 text-sm font-extrabold text-slate-700 border-r bg-slate-100">🇮🇳 +91</span>
-            <input id="gatePhoneInput" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="flex-1 px-3.5 py-3 text-sm font-bold outline-none bg-transparent tracking-wider" />
+
+          <div id="fieldMobileWrap">
+            <label class="text-[10px] font-extrabold uppercase text-slate-500">Mobile Number *</label>
+            <div class="mt-1 flex items-center border border-slate-300 focus-within:border-emerald-600 rounded-xl overflow-hidden bg-slate-50">
+              <span class="px-3.5 py-3 text-sm font-extrabold text-slate-700 border-r bg-slate-100">🇮🇳 +91</span>
+              <input id="gatePhoneInput" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="flex-1 px-3.5 py-3 text-sm font-bold outline-none bg-transparent tracking-wider" />
+            </div>
           </div>
+
           <div id="fieldGmailWrap">
-            <input id="gateEmailInput" type="email" placeholder="Gmail ID (e.g., yourname@gmail.com) *" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-emerald-600" />
+            <label class="text-[10px] font-extrabold uppercase text-slate-500">Gmail ID *</label>
+            <input id="gateEmailInput" type="email" placeholder="yourname@gmail.com *" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-emerald-600" />
           </div>
+
           <button onclick="sendLoginOtp()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg">
             Send Verification OTP →
           </button>
@@ -146,7 +153,7 @@
 
         <div id="authStep2" class="hidden space-y-4">
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between">
-            <span>OTP dispatched to <strong id="otpTargetLabel"></strong></span>
+            <span>OTP sent to <strong id="otpTargetLabel"></strong></span>
             <button onclick="resetAuthStep()" class="font-extrabold text-emerald-700 underline">Change</button>
           </div>
           <div class="grid grid-cols-4 gap-3 max-w-xs mx-auto">
@@ -169,8 +176,8 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <span class="truncate">⚡ <strong>Extra 5% OFF on UPI</strong> • HQ: New Delhi (Delhi NCR)</span>
         <div class="flex items-center gap-3 font-mono text-[10px] shrink-0">
-          <span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold">🟢 LIVE P2P SYNC</span>
-          <a href="tel:+919263447363" class="text-amber-300 font-bold">📞 9263447363</a>
+          <span id="dbSyncStatus" class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold">🟢 LIVE SYNC</span>
+          <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="text-amber-300 font-bold hover:underline">💬 WhatsApp 9263447363</a>
         </div>
       </div>
     </div>
@@ -187,31 +194,28 @@
                 <div class="text-[9px] font-extrabold text-emerald-700 uppercase">10-Min India</div>
               </div>
             </button>
-            <button onclick="openLocationModal()" class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-xl text-left min-w-0 max-w-[175px] sm:max-w-[250px]">
+            <button onclick="openLocationModal()" class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-xl text-left min-w-0 max-w-[175px] sm:max-w-[260px]">
               <span class="text-emerald-600 text-sm shrink-0">📍</span>
               <div class="min-w-0">
                 <div class="text-[9px] font-extrabold uppercase text-emerald-700 leading-none">10-Min Hub</div>
-                <div id="activeLocationLabel" class="text-[11px] sm:text-xs font-bold text-slate-900 truncate">Connaught Place, New Delhi</div>
+                <div id="activeLocationLabel" class="text-[11px] sm:text-xs font-bold text-slate-900 truncate">Talwandi, Kota (324005)</div>
               </div>
               <span class="text-slate-400 text-[9px] shrink-0">▼</span>
             </button>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <!-- Notification Bell (Jokes, Offers & Direct Product Links) -->
-            <button onclick="openNotifModal()" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-sm relative" title="Notifications & Offers">
+            <button onclick="openNotifModal()" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-sm relative" title="Alerts & Jokes">
               🔔
               <span id="notifBadge" class="absolute -top-1 -right-1 px-1.5 bg-rose-600 text-white rounded-full text-[9px] font-black">4</span>
             </button>
 
-            <!-- Console Switcher -->
             <button onclick="openRoleModal()" class="px-2.5 py-2 rounded-xl bg-slate-950 text-white text-[11px] font-bold flex items-center gap-1 relative">
               <span>🛡️</span>
               <span id="currentRoleBadge" class="hidden sm:inline">Customer</span>
               <span id="adminAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-white"></span>
             </button>
 
-            <!-- Cart -->
             <button onclick="toggleCartDrawer(true)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow">
               <span>🛒</span><span id="headerCartCount">0</span><span class="hidden sm:inline">• ₹<span id="headerCartTotal">0</span></span>
             </button>
@@ -233,13 +237,13 @@
         <div class="grid lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 space-y-3.5">
             <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-300">
-              🇮🇳 55-City Pan-India Network • Main HQ: New Delhi
+              🇮🇳 70-City Pan-India Network • Top JEE/NEET & Metro Hubs Live
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
               Daily Essentials Delivered in <span class="text-amber-300">10 Minutes.</span>
             </h2>
             <p class="text-xs sm:text-sm text-emerald-100/90 max-w-xl">
-              Live 6-stage order tracking with Delivery OTP, <strong>Extra 5% Instant Discount on UPI</strong>, photo-verified refunds & stamped PDF GST invoices.
+              Tap any product to inspect full details & nutrition, track all 6 delivery stages with OTP, and get <strong>Extra 5% Instant Discount on UPI</strong>.
             </p>
             <div class="flex flex-wrap gap-2 pt-1">
               <a href="#catalogSection" class="px-5 py-2.5 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm">⚡ Shop 30 Products</a>
@@ -269,46 +273,51 @@
 
       <section class="space-y-3">
         <div class="flex items-center justify-between">
-          <h3 id="catalogHeading" class="text-base font-extrabold text-slate-800">All 30 Essentials</h3>
+          <h3 id="catalogHeading" class="text-base font-extrabold text-slate-800">All 30 Essentials (Tap any item for full details)</h3>
           <span id="productCountLabel" class="text-xs font-semibold text-slate-500"></span>
         </div>
         <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"></div>
       </section>
 
-      <!-- About & Founder -->
-      <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 shadow-sm grid lg:grid-cols-12 gap-5 items-center">
-        <div class="lg:col-span-7 space-y-2.5">
+      <!-- About & Founder Dedication Section -->
+      <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
           <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold border border-emerald-200">About Zippixy Technologies</span>
-          <h3 class="text-xl font-extrabold text-slate-900">Pan-India 10-Minute Delivery Infrastructure</h3>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Built With Relentless Hard Work & Late-Night Dedication</h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Headquartered in <strong>New Delhi (Delhi NCR)</strong>, Zippixy connects dark stores with 6-stage order fulfillment, OTP-secured deliveries, verified UPI payments, and instant GST PDF invoicing across India.
+            यह प्लेटफ़ॉर्म बेहद कठिन समय निकालकर, दिन-रात की कड़ी मेहनत और लगन से तैयार किया गया है—इसे बनाने में जितना संघर्ष और परिश्रम लगा है, उसे शब्दों में बयां नहीं किया जा सकता।
+          </p>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Headquartered in <strong>New Delhi (Delhi NCR)</strong>, Zippixy connects top JEE/NEET & metro hubs with 6-stage fulfillment, OTP-secured deliveries, photo-verified refunds, and stamped GST PDF invoices.
           </p>
           <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
             <span class="px-3 py-1.5 rounded-xl bg-slate-100">🏢 HQ: New Delhi (Delhi NCR)</span>
-            <a href="tel:+919263447363" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">📞 +91 9263447363</a>
+            <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">💬 WhatsApp: +91 9263447363</a>
             <button onclick="openModal('termsModal')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white">📜 Terms & Policy</button>
           </div>
         </div>
-        <div class="lg:col-span-5 rounded-2xl bg-slate-950 text-white p-5 space-y-2.5">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-lg">GC</div>
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950 text-white p-5 sm:p-6 space-y-3 shadow-lg">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-xl">GC</div>
             <div>
               <div class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Founder & Architect</div>
-              <div class="text-sm font-extrabold">Gyandhan Kumar Chaurasiya</div>
+              <div class="text-base font-extrabold">Gyandhan Kumar Chaurasiya</div>
               <div class="text-xs text-amber-300 font-bold">A Class 11 Student</div>
             </div>
           </div>
-          <p class="text-xs text-slate-300">Architected & engineered by <strong>Gyandhan Kumar Chaurasiya</strong> — a Class 11 student building scalable Indian tech.</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Independently architected and engineered from scratch by <strong>Gyandhan Kumar Chaurasiya</strong> — a Class 11 student proving that dedication and hard work can build enterprise-level technology.
+          </p>
         </div>
       </section>
     </main>
 
-    <!-- ==================== ORDERS PAGE (6-STAGE STEPPER + DELIVERY OTP + PHOTO + FEEDBACK + REFUND) ==================== -->
+    <!-- ==================== ORDERS PAGE ==================== -->
     <section id="ordersPageView" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4 anim-rise">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">📦 My Orders & Live 6-Stage Tracking</h2>
-          <p class="text-xs text-slate-500">Share Delivery OTP with rider, view proof photo, rate experience, or request item refund.</p>
+          <p class="text-xs text-slate-500">Track every stage, share Delivery OTP, request photo refunds, or download GST PDF.</p>
         </div>
         <button onclick="setBottomTab('home')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ Shop</button>
       </div>
@@ -330,16 +339,16 @@
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-900">🆘 Instant Support & Live Chat</h3>
+        <h3 class="text-base font-extrabold text-slate-900">🆘 1-Click Direct Support & WhatsApp</h3>
         <div class="grid sm:grid-cols-3 gap-2.5">
-          <a href="tel:+919263447363" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
-            <span class="text-xl">📞</span><div><div class="text-[11px] font-bold text-slate-600">Call Support</div><div class="text-sm font-black text-emerald-800">+91 9263447363</div></div>
+          <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="p-3.5 rounded-2xl bg-green-50 border border-green-200 flex items-center gap-3">
+            <span class="text-xl">💬</span><div><div class="text-[11px] font-bold text-slate-600">WhatsApp Instant Chat</div><div class="text-sm font-black text-green-800">+91 9263447363</div></div>
           </a>
-          <a href="https://wa.me/919263447363" target="_blank" class="p-3.5 rounded-2xl bg-green-50 border border-green-200 flex items-center gap-3">
-            <span class="text-xl">💬</span><div><div class="text-[11px] font-bold text-slate-600">WhatsApp Desk</div><div class="text-sm font-black text-green-800">+91 9263447363</div></div>
+          <a href="tel:+919263447363" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+            <span class="text-xl">📞</span><div><div class="text-[11px] font-bold text-slate-600">Direct Call</div><div class="text-sm font-black text-emerald-800">+91 9263447363</div></div>
           </a>
           <button onclick="toggleAiChat(true)" class="p-3.5 rounded-2xl bg-slate-950 text-white flex items-center gap-3 text-left">
-            <span class="text-xl">🤖</span><div><div class="text-[11px] font-bold text-amber-300">Live Agent & AI</div><div class="text-xs text-slate-300">Tap to Chat Live</div></div>
+            <span class="text-xl">🤖</span><div><div class="text-[11px] font-bold text-amber-300">Smart AI & Live Agent</div><div class="text-xs text-slate-300">Tap to Open Chat</div></div>
           </button>
         </div>
       </div>
@@ -350,12 +359,12 @@
           <button onclick="openPartnerModal('Rider')" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 text-left">
             <div class="flex justify-between"><span class="text-2xl">🛵</span><span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">APPLY FORM</span></div>
             <div class="text-sm font-extrabold text-slate-900 mt-2">Become a Zippixy Delivery Rider</div>
-            <div class="text-[11px] text-slate-600 mt-0.5">Earn up to ₹35,000/month • Direct form submission.</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Earn up to ₹35,000/month • Flexible shifts.</div>
           </button>
           <button onclick="openPartnerModal('Franchise')" class="p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-left">
             <div class="flex justify-between"><span class="text-2xl">🏪</span><span class="px-2 py-0.5 rounded-full bg-slate-950 text-amber-300 text-[10px] font-extrabold">FRANCHISE FORM</span></div>
             <div class="text-sm font-extrabold text-slate-900 mt-2">Open a Zippixy Dark-Store Franchise</div>
-            <div class="text-[11px] text-slate-600 mt-0.5">Launch a 10-min fulfillment store in your city.</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Launch a 10-min fulfillment hub in your city.</div>
           </button>
         </div>
       </div>
@@ -374,7 +383,7 @@
     <section id="opsView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 anim-rise">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 text-white p-5 rounded-3xl shadow-xl">
         <div>
-          <div class="text-[10px] font-mono uppercase tracking-widest text-amber-300">Zippixy Operations Engine • HQ New Delhi</div>
+          <div class="text-[10px] font-mono uppercase tracking-widest text-amber-300">Zippixy Master Operations Engine • HQ New Delhi</div>
           <h2 id="opsTitle" class="text-xl sm:text-2xl font-extrabold">Command Center</h2>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -387,13 +396,25 @@
       <div id="opsKpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div id="opsTabsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-      <!-- TAB 1: 6-STAGE ORDERS, DELIVERY OTP, PROOF PHOTO & REFUNDS -->
+      <!-- TAB 1: ORDERS & REFUNDS -->
       <div id="opsTabOrders" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <h3 class="text-base font-extrabold text-slate-900">📦 Live 6-Stage Orders, OTP Verification & Refund Queue</h3>
+        <h3 class="text-base font-extrabold text-slate-900">📦 Live 6-Stage Orders, OTP Verification & Photo Refunds</h3>
         <div id="opsOrdersList" class="space-y-4"></div>
       </div>
 
-      <!-- TAB 2: LIVE CUSTOMER CHAT -->
+      <!-- TAB 2: LIVE USERS, ONLINE STATUS & TOUCH/CLICK ACTIVITY -->
+      <div id="opsTabUsers" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">👥 Registered Accounts, Online Status & Live Touch Telemetry</h3>
+            <p class="text-xs text-slate-500">Every account login is synced to your Supabase <code>users</code> table with real-time click/touch activity.</p>
+          </div>
+          <button onclick="loadSupabaseUsers()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">🔄 Sync Supabase Users</button>
+        </div>
+        <div id="opsUsersList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- TAB 3: LIVE CUSTOMER CHAT -->
       <div id="opsTabChat" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
         <h3 class="text-base font-extrabold text-slate-900">💬 Live Customer Chat & Agent Escalations</h3>
         <div id="adminLiveChatFeed" class="h-64 overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs"></div>
@@ -403,7 +424,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: FULL PRODUCT & QUANTITY MANAGER -->
+      <!-- TAB 4: FULL PRODUCT & QUANTITY MANAGER -->
       <div id="opsTabInventory" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-base font-extrabold text-slate-900">➕ Add New Product (Photo Upload + Stock Qty + Hindi/English)</h3>
@@ -413,7 +434,7 @@
             <input id="newProdPrice" type="number" placeholder="Price (₹) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
             <input id="newProdMrp" type="number" placeholder="MRP (₹) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
             <input id="newProdUnit" type="text" placeholder="Unit (e.g. 500 g) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
-            <input id="newProdStock" type="number" value="28" placeholder="Stock Quantity (25-30) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            <input id="newProdStock" type="number" value="28" placeholder="Stock Quantity *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
             <select id="newProdCat" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
               <option value="Dairy & Breakfast">Dairy & Breakfast</option>
               <option value="Fruits & Veggies">Fruits & Veggies</option>
@@ -426,7 +447,7 @@
               <span class="font-bold text-slate-600 shrink-0">📷 Photo:</span>
               <input id="newProdFile" type="file" accept="image/*" class="text-[11px] w-full" />
             </div>
-            <input id="newProdDesc" type="text" placeholder="Product Description *" class="sm:col-span-2 lg:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            <input id="newProdDesc" type="text" placeholder="Detailed Product Description *" class="sm:col-span-2 lg:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
             <button onclick="addNewProduct()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">🚀 Publish SKU</button>
           </div>
         </div>
@@ -436,36 +457,40 @@
         </div>
       </div>
 
-      <!-- TAB 4: FEEDBACK & PARTNER APPS -->
-      <div id="opsTabApps" class="hidden space-y-5">
+      <!-- TAB 5: SUPABASE CLOUD DB, FEEDBACK & PARTNER APPS -->
+      <div id="opsTabCloud" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">☁️ Supabase Cloud Database Connection (Instant <code>users</code> Table Sync)</h3>
+          <p class="text-xs text-slate-500">Paste your Supabase <strong>Project URL</strong> & <strong>Publishable Key (`sb_publishable_...`)</strong> below. Every login and touch event will auto-save directly to your Supabase <code>users</code> table:</p>
+          <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+            <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+            <input id="sbKeyInput" type="password" placeholder="Publishable Key (sb_publishable_...)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+          </div>
+          <button onclick="saveSupabaseConfig()" class="px-5 py-2.5 rounded-xl bg-slate-950 text-amber-300 text-xs font-extrabold">⚡ Connect & Save Supabase</button>
+        </div>
+
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-base font-extrabold text-slate-900">⭐ Customer Delivery Ratings & Feedback</h3>
           <div id="opsFeedbackList" class="space-y-2.5"></div>
         </div>
+
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-base font-extrabold text-slate-900">🤝 Rider & Franchise Applications</h3>
           <div id="opsAppsList" class="space-y-2.5"></div>
         </div>
-      </div>
 
-      <!-- TAB 5: RETURN % & FRAUD ENGINE -->
-      <div id="opsTabFraud" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900">🛡️ Customer Return-Rate & Risk Engine (Internal Only)</h3>
+          <h3 class="text-base font-extrabold text-slate-900">🛡️ Internal Customer Return-Rate Monitor</h3>
           <div id="customerReturnTable" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900">🚨 Blocked Anti-Fraud Attempts</h3>
-          <div id="fraudLogList" class="space-y-2 text-xs font-mono"></div>
         </div>
       </div>
     </section>
 
     <!-- FOOTER -->
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-10 py-6 px-4 text-center text-xs space-y-1.5">
-      <div class="text-white font-extrabold">⚡ Zippixy Technologies • Main HQ: New Delhi (Delhi NCR) • Support: +91 9263447363</div>
+      <div class="text-white font-extrabold">⚡ Zippixy Technologies • Main HQ: New Delhi (Delhi NCR) • <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="text-amber-300 underline">WhatsApp: +91 9263447363</a></div>
       <div>Verified UPI: <code class="text-emerald-400">g09290682@okaxis</code> • <button onclick="openModal('termsModal')" class="text-amber-300 underline font-bold">Terms & Conditions</button></div>
-      <div class="text-[11px] text-slate-500">© 2026 Zippixy • Architected & Founded by <strong class="text-slate-300">Gyandhan Kumar Chaurasiya</strong> (A Class 11 Student)</div>
+      <div class="text-[11px] text-slate-500">© 2026 Zippixy • Architected with Relentless Hard Work by <strong class="text-slate-300">Gyandhan Kumar Chaurasiya</strong> (A Class 11 Student)</div>
     </footer>
 
     <!-- FIXED 4-TAB BOTTOM NAVIGATION -->
@@ -482,13 +507,18 @@
     </nav>
   </div>
 
-  <!-- ==================== NOTIFICATION BELL MODAL (JOKES + DEALS + DIRECT PRODUCT LINKS) ==================== -->
+  <!-- ==================== PRODUCT DETAIL QUICK-VIEW MODAL (WHEN TAPPING ANY PRODUCT) ==================== -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div id="productDetailBody" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl anim-zoom space-y-4"></div>
+  </div>
+
+  <!-- ==================== NOTIFICATION BELL MODAL ==================== -->
   <div id="notifModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl anim-zoom overflow-hidden">
       <div class="p-4 bg-slate-950 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold">🔔 Zippixy Alerts, Jokes & Flash Deals</h3>
-          <p class="text-[11px] text-amber-300">Tap any deal to jump directly to the product!</p>
+          <p class="text-[11px] text-amber-300">Tap any deal to inspect or add directly!</p>
         </div>
         <button onclick="closeModal('notifModal')" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button>
       </div>
@@ -496,81 +526,54 @@
     </div>
   </div>
 
-  <!-- ==================== ITEM REFUND MODAL (REASON + DAMAGED ITEM PHOTO UPLOAD) ==================== -->
+  <!-- ==================== ITEM REFUND MODAL ==================== -->
   <div id="refundModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl anim-zoom">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">↩️ Request Item Refund</h3>
-        <button onclick="closeModal('refundModal')" class="text-slate-400 font-bold">✕</button>
-      </div>
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">↩️ Request Item Refund</h3><button onclick="closeModal('refundModal')" class="text-slate-400 font-bold">✕</button></div>
       <div id="refundItemTitle" class="text-xs font-extrabold text-emerald-800 bg-emerald-50 p-2.5 rounded-xl"></div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-600 uppercase">What happened? (Reason) *</label>
-        <select id="refundReasonSelect" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
-          <option value="Damaged / Broken Packaging">Damaged / Broken Packaging</option>
-          <option value="Expired / Spoiled Quality">Expired / Spoiled Quality</option>
-          <option value="Item Missing from Bag">Item Missing from Bag</option>
-          <option value="Wrong Item Delivered">Wrong Item Delivered</option>
-        </select>
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-600 uppercase">Upload Photo of Issue *</label>
-        <input id="refundPhotoInput" type="file" accept="image/*" class="mt-1 w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50" />
-      </div>
+      <select id="refundReasonSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+        <option value="Damaged / Broken Packaging">Damaged / Broken Packaging</option>
+        <option value="Expired / Spoiled Quality">Expired / Spoiled Quality</option>
+        <option value="Item Missing from Bag">Item Missing from Bag</option>
+        <option value="Wrong Item Delivered">Wrong Item Delivered</option>
+      </select>
+      <input id="refundPhotoInput" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50" />
       <textarea id="refundNoteInput" rows="2" placeholder="Describe the issue briefly..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></textarea>
-      <button onclick="submitItemRefund()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
-        Submit Refund Request with Photo →
-      </button>
+      <button onclick="submitItemRefund()" class="w-full py-3 rounded-2xl bg-rose-600 text-white font-extrabold text-xs">Submit Refund Request with Photo →</button>
     </div>
   </div>
 
-  <!-- ==================== RIDER DELIVERY OTP + PROOF PHOTO MODAL ==================== -->
+  <!-- ==================== RIDER DELIVERY OTP + PHOTO MODAL ==================== -->
   <div id="riderDeliverModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl anim-zoom">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">🏁 Verify Delivery OTP & Photo</h3>
-        <button onclick="closeModal('riderDeliverModal')" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-500">Ask customer for their 4-digit <strong>Delivery OTP</strong> shown on their order card and upload proof photo:</p>
-      <input id="riderOtpInput" type="tel" maxlength="4" placeholder="Enter Customer's 4-Digit Delivery OTP *" class="w-full px-4 py-3 rounded-xl border-2 border-emerald-500 text-center font-mono text-xl font-black tracking-[0.4em]" />
-      <div>
-        <label class="text-[11px] font-bold text-slate-600 uppercase">Upload / Capture Delivery Proof Photo *</label>
-        <input id="riderProofFile" type="file" accept="image/*" capture="environment" class="mt-1 w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50" />
-      </div>
-      <button onclick="completeRiderDelivery()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm">
-        ✅ Verify OTP & Complete Delivery
-      </button>
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">🏁 Verify Delivery OTP & Photo</h3><button onclick="closeModal('riderDeliverModal')" class="text-slate-400 font-bold">✕</button></div>
+      <input id="riderOtpInput" type="tel" maxlength="4" placeholder="Customer's 4-Digit Delivery OTP *" class="w-full px-4 py-3 rounded-xl border-2 border-emerald-500 text-center font-mono text-xl font-black tracking-[0.4em]" />
+      <input id="riderProofFile" type="file" accept="image/*" capture="environment" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50" />
+      <button onclick="completeRiderDelivery()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm">✅ Verify OTP & Complete Delivery</button>
     </div>
   </div>
 
-  <!-- ==================== CUSTOMER RATING & FEEDBACK MODAL ==================== -->
+  <!-- ==================== FEEDBACK MODAL ==================== -->
   <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl anim-zoom text-center">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">⭐ Rate Your 10-Min Delivery</h3>
-        <button onclick="closeModal('feedbackModal')" class="text-slate-400 font-bold">✕</button>
-      </div>
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">⭐ Rate Your 10-Min Delivery</h3><button onclick="closeModal('feedbackModal')" class="text-slate-400 font-bold">✕</button></div>
       <div class="flex justify-center gap-2 text-3xl" id="starRow">
-        <button onclick="selectStar(1)" class="star-btn">⭐</button>
-        <button onclick="selectStar(2)" class="star-btn">⭐</button>
-        <button onclick="selectStar(3)" class="star-btn">⭐</button>
-        <button onclick="selectStar(4)" class="star-btn">⭐</button>
-        <button onclick="selectStar(5)" class="star-btn">⭐</button>
+        <button onclick="selectStar(1)" class="star-btn">⭐</button><button onclick="selectStar(2)" class="star-btn">⭐</button><button onclick="selectStar(3)" class="star-btn">⭐</button><button onclick="selectStar(4)" class="star-btn">⭐</button><button onclick="selectStar(5)" class="star-btn">⭐</button>
       </div>
-      <div id="selectedStarLabel" class="text-xs font-extrabold text-emerald-700">5 / 5 Stars — Super Fast!</div>
-      <textarea id="feedbackTextInput" rows="3" placeholder="Write your review about rider behavior, freshness & delivery speed..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold"></textarea>
+      <div id="selectedStarLabel" class="text-xs font-extrabold text-emerald-700">5 / 5 Stars</div>
+      <textarea id="feedbackTextInput" rows="3" placeholder="Write your review..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold"></textarea>
       <button onclick="submitOrderFeedback()" class="w-full py-3 rounded-2xl bg-slate-950 text-amber-300 font-extrabold text-xs">Submit Feedback →</button>
     </div>
   </div>
 
-  <!-- ==================== DUAL-MODE SMART AI + LIVE ADMIN CHAT ==================== -->
+  <!-- ==================== MASTER AI + LIVE AGENT CHAT ==================== -->
   <button id="aiFab" onclick="toggleAiChat(true)" class="hidden fixed bottom-20 right-4 z-40 p-3.5 rounded-2xl bg-slate-950 text-amber-300 shadow-2xl border border-emerald-400/40 text-xl">💬</button>
 
   <div id="aiChatBox" class="fixed bottom-36 right-3 sm:right-4 z-50 hidden w-[94vw] max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden anim-zoom">
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between">
       <div>
         <div class="text-xs font-extrabold">⚡ Zippixy Master AI & Live Agent</div>
-        <div class="text-[10px] text-emerald-400">Trained on 30 SKUs, 55 Cities & 6-Stage Orders</div>
+        <div class="text-[10px] text-emerald-400">Trained on 30 SKUs, 70 Cities, Orders & Refunds</div>
       </div>
       <button onclick="toggleAiChat(false)" class="text-slate-400 hover:text-white font-bold">✕</button>
     </div>
@@ -579,21 +582,24 @@
       <button id="chatTabLive" onclick="setChatMode('live')" class="flex-1 py-1.5 rounded-xl text-slate-600">🔴 Live Agent Chat</button>
     </div>
     <div id="aiMessages" class="h-64 overflow-y-auto p-3.5 space-y-2.5 text-xs bg-slate-50"></div>
+    <div class="px-3 py-1.5 bg-white border-t flex gap-1.5 overflow-x-auto no-scrollbar">
+      <button onclick="quickAi('agent')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold whitespace-nowrap border border-rose-200">🚨 Talk to Agent</button>
+      <button onclick="quickAi('Is Kota live?')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold whitespace-nowrap">Kota Hub</button>
+      <button onclick="quickAi('5% UPI discount')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap">UPI 5% OFF</button>
+      <button onclick="quickAi('How to get refund?')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap">Refund Help</button>
+    </div>
     <div class="p-2.5 bg-white border-t flex gap-2">
       <input id="aiInput" type="text" onkeydown="if(event.key==='Enter') sendCustomerChat()" placeholder="Ask anything or type 'agent'..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-xs font-medium outline-none" />
       <button onclick="sendCustomerChat()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Send</button>
     </div>
   </div>
 
-  <!-- ==================== 3-STEP MAP-PIN CHECKOUT DRAWER ==================== -->
+  <!-- ==================== 3-STEP CHECKOUT DRAWER ==================== -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col anim-zoom">
       <div class="p-4 bg-slate-950 text-white flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-base">🛒 Express Checkout</h3>
-          <p class="text-[11px] text-emerald-400">Extra 5% OFF on Verified UPI</p>
-        </div>
+        <div><h3 class="font-extrabold text-base">🛒 Express Checkout</h3><p class="text-[11px] text-emerald-400">Extra 5% OFF on Verified UPI</p></div>
         <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button>
       </div>
 
@@ -610,14 +616,12 @@
             <div id="upiDiscountRow" class="flex justify-between text-emerald-700 font-extrabold"><span>⚡ Online UPI Bonus (5% OFF)</span><span>-₹<span id="billUpiDiscount">0</span></span></div>
             <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t"><span>Payable Total</span><span>₹<span id="billTotal">0</span></span></div>
           </div>
-          <button onclick="goToMapPinStep()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-lg">
-            Step 2: Pin Exact Location on Map →
-          </button>
+          <button onclick="goToMapPinStep()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-lg">Step 2: Pin Exact Location on Map →</button>
         </div>
 
         <div id="checkoutStep2" class="hidden space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-extrabold text-slate-900">📍 Pin Your Exact Drop Location</h4>
+            <h4 class="text-sm font-extrabold text-slate-900">📍 Pin Exact Drop Location</h4>
             <button onclick="useCurrentGps()" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">🎯 Use GPS</button>
           </div>
           <div id="checkoutPinMap" class="w-full h-56 rounded-2xl border-2 border-emerald-400 z-10"></div>
@@ -630,10 +634,7 @@
 
         <div id="checkoutStep3" class="hidden space-y-3.5">
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-900">🏠 Complete Address Details</span>
-              <button onclick="goToMapPinStep()" class="text-[10px] font-extrabold text-emerald-700 underline">Edit Pin</button>
-            </div>
+            <div class="flex items-center justify-between"><span class="font-extrabold">🏠 Complete Address</span><button onclick="goToMapPinStep()" class="text-[10px] font-extrabold text-emerald-700 underline">Edit Pin</button></div>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="orderForSelfBtn" onclick="setOrderFor('Myself')" class="py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-extrabold text-emerald-900">👤 For Myself</button>
               <button type="button" id="orderForOtherBtn" onclick="setOrderFor('Someone Else')" class="py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-700">🎁 Someone Else</button>
@@ -645,13 +646,13 @@
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" onclick="setAddrTag('Home', this)" class="addr-tag-btn py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-50 font-extrabold">🏠 Home</button>
               <button type="button" onclick="setAddrTag('Office', this)" class="addr-tag-btn py-1.5 rounded-lg border border-slate-300 bg-white font-bold">🏢 Office</button>
-              <button type="button" onclick="setAddrTag('Other', this)" class="addr-tag-btn py-1.5 rounded-lg border border-slate-300 bg-white font-bold">📍 Other</button>
+              <button type="button" onclick="setAddrTag('Hostel/PG', this)" class="addr-tag-btn py-1.5 rounded-lg border border-slate-300 bg-white font-bold">🎓 Hostel/PG</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="addrFlatInput" type="text" placeholder="Flat / House No. & Floor *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
-              <input id="addrBuildingInput" type="text" placeholder="Building / Street *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
+              <input id="addrFlatInput" type="text" placeholder="Flat / Room No. *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
+              <input id="addrBuildingInput" type="text" placeholder="Building / Hostel *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
             </div>
-            <input id="addrLandmarkInput" type="text" placeholder="Nearby Place / Landmark *" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
+            <input id="addrLandmarkInput" type="text" placeholder="Nearby Coaching / Landmark *" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" />
             <textarea id="addrExactInput" rows="2" placeholder="Complete Exact Address *" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold"></textarea>
           </div>
 
@@ -660,7 +661,6 @@
               <button type="button" id="payModeUpiBtn" onclick="setPaymentMode('UPI')" class="py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs font-extrabold">📱 Instant UPI <span class="block text-[9px] text-emerald-700">EXTRA 5% OFF</span></button>
               <button type="button" id="payModeCodBtn" onclick="setPaymentMode('COD')" class="py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">💵 Cash on Delivery <span class="block text-[9px] text-slate-400">Up to ₹1,500</span></button>
             </div>
-
             <div id="upiBox" class="p-3 rounded-2xl bg-white border-2 border-emerald-200 space-y-2 text-center">
               <div class="text-[11px] font-extrabold text-emerald-900 bg-emerald-50 py-1 rounded-lg">Verified Merchant UPI • <code class="select-all">g09290682@okaxis</code></div>
               <img id="dynamicUpiQr" src="" alt="Scan UPI QR" class="mx-auto w-32 h-32 rounded-xl border p-1" />
@@ -671,38 +671,42 @@
 
           <div class="flex gap-2">
             <button onclick="showCheckoutStep(2)" class="px-4 py-3 rounded-xl bg-slate-200 text-xs font-bold">← Pin</button>
-            <button onclick="placeOrder()" class="flex-1 py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-lg">
-              ⚡ Confirm Order • ₹<span id="checkoutBtnTotal">0</span>
-            </button>
+            <button onclick="placeOrder()" class="flex-1 py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-lg">⚡ Confirm Order • ₹<span id="checkoutBtnTotal">0</span></button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 55-CITY MODAL ==================== -->
+  <!-- ==================== 70-CITY MODAL (KOTA & 25 JEE/NEET/METRO HUBS ON TOP, RANCHI IN MIDDLE OF COMING SOON) ==================== -->
   <div id="locationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl anim-zoom overflow-hidden">
       <div class="p-5 bg-slate-950 text-white flex items-center justify-between">
-        <div><h3 class="text-lg font-extrabold">🇮🇳 Pan-India 55-City Network</h3><p class="text-xs text-emerald-400">Main HQ: New Delhi • 10 Live Hubs & 45 Expanding Cities</p></div>
+        <div><h3 class="text-lg font-extrabold">🇮🇳 Pan-India 70-City Network</h3><p class="text-xs text-emerald-400">25 Live JEE/NEET & Metro Hubs (Kota #1) • 45 Expanding Cities</p></div>
         <button onclick="closeModal('locationModal')" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4">
-        <input id="citySearchInput" type="text" oninput="renderAllCities()" placeholder="🔍 Search any Indian city..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none" />
-        <div><div class="text-[11px] font-extrabold uppercase text-emerald-700 mb-2">Live Express Hubs</div><div id="liveCitiesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div></div>
+        <input id="citySearchInput" type="text" oninput="renderAllCities()" placeholder="🔍 Search Kota, New Delhi, Sikar, Hyderabad, Patna, Ranchi..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none" />
+        <div>
+          <div class="text-[11px] font-extrabold uppercase text-emerald-700 mb-2">⚡ Top 25 Live JEE/NEET & Metro Hubs (Click to Select)</div>
+          <div id="liveCitiesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        </div>
         <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-          <div class="text-xs font-extrabold text-emerald-950">Select Locality in <span id="selectedCityHeading" class="underline">New Delhi</span>:</div>
+          <div class="text-xs font-extrabold text-emerald-950">Select Locality / Coaching Zone in <span id="selectedCityHeading" class="underline">Kota</span>:</div>
           <div id="localityGrid" class="grid sm:grid-cols-2 gap-2"></div>
         </div>
-        <div class="pt-2 border-t"><div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">🚧 Infrastructure Expanding Soon</div><div id="comingSoonCitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div></div>
+        <div class="pt-2 border-t">
+          <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">🚧 Infrastructure Expanding Soon — Stay Connected</div>
+          <div id="comingSoonCitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ROLE SWITCHER MODAL (FIXED) ==================== -->
+  <!-- ==================== ROLE SWITCHER, PARTNER & TERMS MODALS ==================== -->
   <div id="roleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl anim-zoom">
-      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-slate-900">🛡️ Switch Zippixy Console</h3><button onclick="closeModal('roleModal')" class="text-slate-400 font-bold">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">🛡️ Switch Zippixy Console</h3><button onclick="closeModal('roleModal')" class="text-slate-400 font-bold">✕</button></div>
       <select id="roleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
         <option value="customer">Customer Storefront</option>
         <option value="shopkeeper">Shopkeeper Console</option>
@@ -711,11 +715,10 @@
         <option value="admin">Super Admin Command Center</option>
       </select>
       <input id="rolePasswordInput" type="password" onkeydown="if(event.key==='Enter') authenticateRole()" placeholder="Enter Console Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
-      <button type="button" onclick="authenticateRole()" class="w-full py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-sm">Unlock Console →</button>
+      <button type="button" onclick="authenticateRole()" class="w-full py-3 rounded-xl bg-slate-950 text-white font-extrabold text-sm">Unlock Console →</button>
     </div>
   </div>
 
-  <!-- ==================== PARTNER & TERMS MODALS ==================== -->
   <div id="partnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3.5 shadow-2xl anim-zoom">
       <div class="flex items-center justify-between"><h3 id="partnerModalTitle" class="text-lg font-extrabold">Apply With Zippixy</h3><button onclick="closeModal('partnerModal')" class="text-slate-400 font-bold">✕</button></div>
@@ -731,10 +734,10 @@
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl anim-zoom overflow-hidden">
       <div class="p-5 bg-slate-950 text-white flex items-center justify-between"><h3 class="text-lg font-extrabold">📜 Terms & Conditions & Anti-Fraud Policy</h3><button onclick="closeModal('termsModal')" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button></div>
       <div class="p-6 overflow-y-auto space-y-3 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-900">1. Pan-India 10-Min Service:</strong> Headquartered in New Delhi (Delhi NCR), serving 10 live hubs and expanding across 45+ cities.</p>
-        <p><strong class="text-slate-900">2. Verified UPI & 5% Discount:</strong> Payments to <code>g09290682@okaxis</code> get an automatic 5% bonus discount (up to ₹50) upon submitting a valid 12-digit numeric UTR.</p>
-        <p><strong class="text-slate-900">3. Delivery OTP & Photo Refunds:</strong> Every delivery is secured with a 4-digit customer OTP and proof photo. Item refunds require photo evidence of the issue.</p>
-        <p><strong class="text-slate-900">4. Support:</strong> 24×7 Support at <strong>+91 9263447363</strong>. Jurisdiction: New Delhi. Founded by <strong>Gyandhan Kumar Chaurasiya (A Class 11 Student)</strong>.</p>
+        <p><strong class="text-slate-900">1. Pan-India 10-Min Service:</strong> Headquartered in New Delhi (Delhi NCR), serving 25 live JEE/NEET & metro hubs and expanding across 45+ cities.</p>
+        <p><strong class="text-slate-900">2. Verified UPI & 5% Discount:</strong> Payments to <code>g09290682@okaxis</code> receive an automatic 5% bonus discount (up to ₹50) upon valid 12-digit numeric UTR verification.</p>
+        <p><strong class="text-slate-900">3. Delivery OTP & Photo Refunds:</strong> Every delivery is verified with a 4-digit customer OTP and proof photo. Item refunds require photo proof of the issue.</p>
+        <p><strong class="text-slate-900">4. Support:</strong> WhatsApp Support at <strong>+91 9263447363</strong>. Founded by <strong>Gyandhan Kumar Chaurasiya (A Class 11 Student)</strong>.</p>
       </div>
     </div>
   </div>
@@ -745,156 +748,245 @@
     const ROLE_PASSWORDS = { shopkeeper: 'shop@zippixy', picker: 'pick@zippixy', rider: 'ride@zippixy', admin: 'admin@zippixy' };
     const DELIVERY_STAGES = ['Order Placed', 'Accepted by Store', 'Packing', 'Out for Delivery', 'Delivered', 'Feedback Submitted'];
 
-    // ==================== ZERO-CONFIG P2P LIVE SYNC (GUN.JS + BROADCASTCHANNEL) ====================
-    let gun = null, zippixyNode = null, bcChannel = null;
-    try {
-      gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
-      zippixyNode = gun.get('zippixy_v8_live_network_gyandhan');
-    } catch {}
-    try { bcChannel = new BroadcastChannel('zippixy_v8_bc'); } catch {}
-
+    // ==================== 25 TOP JEE/NEET & METRO HUBS (KOTA #1) ====================
     const LIVE_CITIES = {
-      'New Delhi': { coords: [28.6315, 77.2167], localities: [{ area: 'Connaught Place (HQ)', pin: '110001' }, { area: 'Saket District', pin: '110017' }, { area: 'Dwarka Sector 12', pin: '110075' }, { area: 'Rohini Sector 7', pin: '110085' }] },
-      'Gurugram': { coords: [28.4949, 77.0895], localities: [{ area: 'DLF Cyber City', pin: '122002' }, { area: 'Golf Course Rd', pin: '122009' }, { area: 'Sohna Road', pin: '122018' }] },
-      'Noida': { coords: [28.5706, 77.3261], localities: [{ area: 'Sector 18 Hub', pin: '201301' }, { area: 'Sector 62 IT Park', pin: '201309' }, { area: 'Noida Extension', pin: '201306' }] },
-      'Mumbai': { coords: [19.0596, 72.8295], localities: [{ area: 'Bandra West', pin: '400050' }, { area: 'Andheri West', pin: '400053' }, { area: 'Powai Hiranandani', pin: '400076' }] },
-      'Bengaluru': { coords: [12.9716, 77.5946], localities: [{ area: 'Indiranagar', pin: '560038' }, { area: 'Koramangala 4th Block', pin: '560034' }, { area: 'Whitefield', pin: '560066' }] },
-      'Hyderabad': { coords: [17.4435, 78.3772], localities: [{ area: 'HITEC City', pin: '500081' }, { area: 'Banjara Hills', pin: '500034' }, { area: 'Gachibowli', pin: '500032' }] },
-      'Kolkata': { coords: [22.5726, 88.3639], localities: [{ area: 'Salt Lake Sec V', pin: '700091' }, { area: 'Park Street', pin: '700016' }, { area: 'New Town', pin: '700156' }] },
-      'Pune': { coords: [18.5204, 73.8567], localities: [{ area: 'Koregaon Park', pin: '411001' }, { area: 'Hinjewadi', pin: '411057' }, { area: 'Baner', pin: '411045' }] },
-      'Jaipur': { coords: [26.9124, 75.7873], localities: [{ area: 'C-Scheme', pin: '302001' }, { area: 'Malviya Nagar', pin: '302017' }, { area: 'Vaishali Nagar', pin: '302021' }] },
-      'Ahmedabad': { coords: [23.0225, 72.5714], localities: [{ area: 'SG Highway', pin: '380054' }, { area: 'Satellite', pin: '380015' }, { area: 'Navrangpura', pin: '380009' }] }
+      'Kota': { coords: [25.1825, 75.8391], localities: [{ area: 'Talwandi Coaching Hub', pin: '324005' }, { area: 'Landmark City Kunhari', pin: '324008' }, { area: 'Vigyan Nagar', pin: '324005' }, { area: 'Jawahar Nagar', pin: '324005' }] },
+      'New Delhi': { coords: [28.6315, 77.2167], localities: [{ area: 'Connaught Place (HQ)', pin: '110001' }, { area: 'Kalu Sarai / Hauz Khas', pin: '110016' }, { area: 'Janakpuri District', pin: '110058' }, { area: 'Dwarka Sector 12', pin: '110075' }] },
+      'Sikar': { coords: [27.6094, 75.1398], localities: [{ area: 'Piprali Road Coaching Zone', pin: '332001' }, { area: 'Nawalgarh Road', pin: '332001' }, { area: 'Basant Vihar', pin: '332001' }] },
+      'Hyderabad': { coords: [17.4435, 78.3772], localities: [{ area: 'Madhapur / HITEC City', pin: '500081' }, { area: 'Kukatpally Study Hub', pin: '500072' }, { area: 'Dilsukhnagar', pin: '500060' }] },
+      'Bengaluru': { coords: [12.9716, 77.5946], localities: [{ area: 'Indiranagar', pin: '560038' }, { area: 'Koramangala 4th Block', pin: '560034' }, { area: 'HSR Layout', pin: '560102' }] },
+      'Pune': { coords: [18.5204, 73.8567], localities: [{ area: 'FC Road & Deccan', pin: '411004' }, { area: 'Kothrud Hub', pin: '411038' }, { area: 'Hinjewadi', pin: '411057' }] },
+      'Mumbai': { coords: [19.0596, 72.8295], localities: [{ area: 'Andheri West', pin: '400053' }, { area: 'Powai IIT Zone', pin: '400076' }, { area: 'Bandra West', pin: '400050' }] },
+      'Gurugram': { coords: [28.4949, 77.0895], localities: [{ area: 'DLF Cyber City', pin: '122002' }, { area: 'Sector 14 Market', pin: '122001' }] },
+      'Noida': { coords: [28.5706, 77.3261], localities: [{ area: 'Sector 18 Hub', pin: '201301' }, { area: 'Sector 62 IT & Study Zone', pin: '201309' }] },
+      'Patna': { coords: [25.5941, 85.1376], localities: [{ area: 'Boring Road Coaching Hub', pin: '800001' }, { area: 'Kankarbagh', pin: '800020' }, { area: 'Bailey Road', pin: '800014' }] },
+      'Jaipur': { coords: [26.9124, 75.7873], localities: [{ area: 'Gopalpura Bypass Study Zone', pin: '302018' }, { area: 'Malviya Nagar', pin: '302017' }] },
+      'Lucknow': { coords: [26.8467, 80.9462], localities: [{ area: 'Hazratganj Central', pin: '226001' }, { area: 'Aliganj & Kapoorthala', pin: '226024' }] },
+      'Kanpur': { coords: [26.4499, 80.3319], localities: [{ area: 'Kakadeo Coaching Hub', pin: '208025' }, { area: 'Swaroop Nagar', pin: '208002' }] },
+      'Chandigarh': { coords: [30.7333, 76.7794], localities: [{ area: 'Sector 34 Study Hub', pin: '160022' }, { area: 'Sector 17 Plaza', pin: '160017' }] },
+      'Indore': { coords: [22.7196, 75.8577], localities: [{ area: 'Bhawarkua Study Hub', pin: '452001' }, { area: 'Vijay Nagar', pin: '452010' }] },
+      'Bhopal': { coords: [23.2599, 77.4126], localities: [{ area: 'MP Nagar Zone 2', pin: '462011' }, { area: 'Arera Colony', pin: '462016' }] },
+      'Ahmedabad': { coords: [23.0225, 72.5714], localities: [{ area: 'Navrangpura', pin: '380009' }, { area: 'SG Highway', pin: '380054' }] },
+      'Kolkata': { coords: [22.5726, 88.3639], localities: [{ area: 'Salt Lake Sec V', pin: '700091' }, { area: 'Park Street', pin: '700016' }] },
+      'Chennai': { coords: [13.0827, 80.2707], localities: [{ area: 'Anna Nagar', pin: '600040' }, { area: 'T. Nagar', pin: '600017' }] },
+      'Varanasi': { coords: [25.3176, 82.9739], localities: [{ area: 'Durga Kund Coaching Hub', pin: '221005' }, { area: 'Lanka BHU Gate', pin: '221005' }] },
+      'Prayagraj': { coords: [25.4358, 81.8463], localities: [{ area: 'Civil Lines', pin: '211001' }, { area: 'Katra University Rd', pin: '211002' }] },
+      'Dehradun': { coords: [30.3165, 78.0322], localities: [{ area: 'Rajpur Road', pin: '248001' }, { area: 'Ballupur Chowk', pin: '248001' }] },
+      'Nagpur': { coords: [21.1458, 79.0882], localities: [{ area: 'Dharampeth', pin: '440010' }, { area: 'Sitabuldi', pin: '440012' }] },
+      'Surat': { coords: [21.1702, 72.8311], localities: [{ area: 'Vesu VIP Road', pin: '395007' }, { area: 'Adajan', pin: '395009' }] },
+      'Bhubaneswar': { coords: [20.2961, 85.8245], localities: [{ area: 'Saheed Nagar', pin: '751007' }, { area: 'Patia KIIT Rd', pin: '751024' }] }
     };
 
+    // ==================== 45 EXPANDING CITIES (RANCHI PLACED RIGHT IN THE MIDDLE) ====================
     const EXPANDING_CITIES = [
-      'Ranchi', 'Patna', 'Lucknow', 'Chennai', 'Chandigarh', 'Bhopal', 'Indore', 'Surat', 'Kochi',
-      'Thiruvananthapuram', 'Bhubaneswar', 'Guwahati', 'Dehradun', 'Shimla', 'Srinagar', 'Jammu',
-      'Raipur', 'Nagpur', 'Nashik', 'Vadodara', 'Rajkot', 'Ludhiana', 'Amritsar', 'Kanpur', 'Varanasi',
-      'Agra', 'Prayagraj', 'Meerut', 'Visakhapatnam', 'Vijayawada', 'Coimbatore', 'Madurai', 'Mysuru',
-      'Mangaluru', 'Panaji', 'Gangtok', 'Shillong', 'Imphal', 'Aizawl', 'Agartala', 'Kohima', 'Itanagar',
-      'Jamshedpur', 'Dhanbad', 'Siliguri'
+      'Guwahati', 'Shimla', 'Srinagar', 'Jammu', 'Raipur', 'Nashik', 'Vadodara', 'Rajkot', 'Ludhiana', 'Amritsar',
+      'Agra', 'Meerut', 'Visakhapatnam', 'Vijayawada', 'Coimbatore', 'Madurai', 'Mysuru', 'Mangaluru', 'Panaji', 'Gangtok',
+      'Shillong', 'Imphal', 'Ranchi', 'Aizawl', 'Agartala', 'Kohima', 'Itanagar', 'Jamshedpur', 'Dhanbad', 'Siliguri',
+      'Gwalior', 'Jabalpur', 'Udaipur', 'Jodhpur', 'Ajmer', 'Bikaner', 'Gorakhpur', 'Bareilly', 'Aligarh', 'Muzaffarpur',
+      'Gaya', 'Bhagalpur', 'Cuttack', 'Rourkela', 'Kochi'
     ];
 
-    // ==================== 30 PRODUCTS WITH 25-30 STOCK QUANTITY EACH ====================
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: 'Amul Taaza Toned Milk', hindi: 'अमूल ताज़ा दूध', category: 'Dairy & Breakfast', price: 54, mrp: 58, unit: '1 L', stockQty: 28, img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80', desc: 'Farm-fresh pasteurized toned milk.' },
-      { id: 2, name: 'Fresh Malai Paneer', hindi: 'ताज़ा मलाई पनीर', category: 'Dairy & Breakfast', price: 88, mrp: 105, unit: '200 g', stockQty: 26, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80', desc: 'Soft malai paneer made fresh daily.' },
-      { id: 3, name: 'Whole Wheat Brown Bread', hindi: 'ब्राउन ब्रेड', category: 'Dairy & Breakfast', price: 45, mrp: 52, unit: '400 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80', desc: '100% whole wheat zero-maida bread.' },
-      { id: 4, name: 'Organic Brown Eggs (6 pcs)', hindi: 'देसी ब्राउन अंडे', category: 'Dairy & Breakfast', price: 68, mrp: 80, unit: '6 pcs', stockQty: 25, img: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80', desc: 'Protein-rich farm fresh brown eggs.' },
-      { id: 5, name: 'High-Protein Rolled Oats', hindi: 'रोल्ड ओट्स', category: 'Dairy & Breakfast', price: 149, mrp: 185, unit: '1 kg', stockQty: 27, img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=400&q=80', desc: '100% wholegrain jumbo rolled oats.' },
-      { id: 6, name: 'Kashmiri Red Apples', hindi: 'कश्मीरी सेब', category: 'Fruits & Veggies', price: 139, mrp: 175, unit: '500 g', stockQty: 29, img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80', desc: 'Crisp handpicked Himalayan apples.' },
-      { id: 7, name: 'Cavendish Bananas', hindi: 'ताज़ा केला', category: 'Fruits & Veggies', price: 44, mrp: 55, unit: '6 pcs', stockQty: 30, img: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80', desc: 'Naturally ripened sweet bananas.' },
-      { id: 8, name: 'Fresh Farm Tomatoes', hindi: 'लाल टमाटर', category: 'Fruits & Veggies', price: 29, mrp: 38, unit: '500 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80', desc: 'Juicy farm tomatoes.' },
-      { id: 9, name: 'Nashik Red Onions', hindi: 'ताज़ा प्याज़', category: 'Fruits & Veggies', price: 36, mrp: 45, unit: '1 kg', stockQty: 26, img: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80', desc: 'Crisp grade-A red onions.' },
-      { id: 10, name: 'Farm Fresh Baby Potatoes', hindi: 'ताज़ा आलू', category: 'Fruits & Veggies', price: 32, mrp: 42, unit: '1 kg', stockQty: 29, img: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80', desc: 'Washed fresh farm potatoes.' },
-      { id: 11, name: 'Kettle Salted Chips', hindi: 'नमकीन आलू चिप्स', category: 'Snacks & Drinks', price: 42, mrp: 50, unit: '115 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80', desc: 'Crunchy sea-salt potato chips.' },
-      { id: 12, name: 'Cold-Pressed Orange Juice', hindi: 'संतरा जूस', category: 'Snacks & Drinks', price: 79, mrp: 95, unit: '250 ml', stockQty: 25, img: 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=400&q=80', desc: '100% pure orange juice.' },
-      { id: 13, name: 'Cold Brew Iced Coffee', hindi: 'कोल्ड कॉफ़ी', category: 'Snacks & Drinks', price: 89, mrp: 110, unit: '250 ml', stockQty: 27, img: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=400&q=80', desc: 'Arabica 18-hour cold brew.' },
-      { id: 14, name: 'Almonds & Seeds Mix', hindi: 'बादाम और सीड्स मिक्स', category: 'Snacks & Drinks', price: 169, mrp: 220, unit: '200 g', stockQty: 26, img: 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=400&q=80', desc: 'Roasted almonds, pumpkin & chia seeds.' },
-      { id: 15, name: '70% Dark Belgian Chocolate', hindi: 'डार्क चॉकलेट', category: 'Snacks & Drinks', price: 125, mrp: 155, unit: '100 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=400&q=80', desc: 'Rich antioxidant dark cocoa bar.' },
-      { id: 16, name: 'Sharbati Whole Wheat Atta', hindi: 'चक्की ताज़ा आटा', category: 'Staples & Pantry', price: 229, mrp: 265, unit: '5 kg', stockQty: 25, img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80', desc: 'Stone-ground MP Sharbati atta.' },
-      { id: 17, name: 'Royal Basmati Rice', hindi: 'बासमती चावल', category: 'Staples & Pantry', price: 145, mrp: 180, unit: '1 kg', stockQty: 29, img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80', desc: '2-year aged long grain basmati.' },
-      { id: 18, name: 'Unpolished Toor Dal', hindi: 'अरहर तूर दाल', category: 'Staples & Pantry', price: 158, mrp: 185, unit: '1 kg', stockQty: 27, img: 'https://images.unsplash.com/photo-1585996746158-c2f13b33d08b?auto=format&fit=crop&w=400&q=80', desc: 'High-protein unpolished dal.' },
-      { id: 19, name: 'Cold-Pressed Mustard Oil', hindi: 'सरसों का तेल', category: 'Staples & Pantry', price: 164, mrp: 195, unit: '1 L', stockQty: 26, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80', desc: 'Pure kachi ghani wood-pressed oil.' },
-      { id: 20, name: 'Kashmiri Wild Honey', hindi: 'कश्मीरी शुद्ध शहद', category: 'Staples & Pantry', price: 215, mrp: 270, unit: '500 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80', desc: '100% raw NMR-tested multiflora honey.' },
-      { id: 21, name: 'Pure Aloe Vera Gel', hindi: 'एलोवेरा जेल', category: 'Personal Care', price: 115, mrp: 150, unit: '150 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=400&q=80', desc: '99% pure hydrating aloe gel.' },
-      { id: 22, name: 'Charcoal Deep Face Wash', hindi: 'चारकोल फेस वॉश', category: 'Personal Care', price: 149, mrp: 199, unit: '100 ml', stockQty: 27, img: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=400&q=80', desc: 'Oil-control detox cleanser.' },
-      { id: 23, name: 'SPF 50+ Gel Sunscreen', hindi: 'सनस्क्रीन जेल', category: 'Personal Care', price: 249, mrp: 349, unit: '50 g', stockQty: 25, img: 'https://images.unsplash.com/photo-1556228852-6d35a585d566?auto=format&fit=crop&w=400&q=80', desc: 'Zero white-cast broad-spectrum SPF 50.' },
-      { id: 24, name: 'Sweet Almond Hair Oil', hindi: 'बादाम हेयर ऑयल', category: 'Personal Care', price: 135, mrp: 175, unit: '200 ml', stockQty: 28, img: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=400&q=80', desc: 'Vitamin-E enriched non-sticky oil.' },
-      { id: 25, name: 'Herbal Mint Gel Toothpaste', hindi: 'हर्बल टूथपेस्ट', category: 'Personal Care', price: 78, mrp: 95, unit: '150 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1559591937-e68fb33961a9?auto=format&fit=crop&w=400&q=80', desc: 'Ayurvedic clove & mint freshness.' },
-      { id: 26, name: '20W Fast USB-C Cable', hindi: 'फ़ास्ट चार्जिंग केबल', category: 'Smart Gadgets', price: 199, mrp: 399, unit: '1.2 m', stockQty: 26, img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80', desc: 'Nylon braided fast charge cable.' },
-      { id: 27, name: 'Wireless Optical Mouse', hindi: 'वायरलेस माउस', category: 'Smart Gadgets', price: 349, mrp: 599, unit: '2.4 GHz', stockQty: 25, img: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=400&q=80', desc: 'Silent ergonomic wireless mouse.' },
-      { id: 28, name: 'Pro ANC Wireless Earbuds', hindi: 'वायरलेस ईयरबड्स', category: 'Smart Gadgets', price: 999, mrp: 1999, unit: '40h Battery', stockQty: 27, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80', desc: 'Bluetooth 5.3 ANC earbuds.' },
-      { id: 29, name: '10000mAh Fast Power Bank', hindi: 'फ़ास्ट पावर बैंक', category: 'Smart Gadgets', price: 899, mrp: 1499, unit: '22.5W PD', stockQty: 26, img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=400&q=80', desc: 'Pocket lithium-polymer power bank.' },
-      { id: 30, name: 'Aluminum Laptop Stand', hindi: 'लैपटॉप स्टैंड', category: 'Smart Gadgets', price: 499, mrp: 999, unit: 'Foldable', stockQty: 28, img: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=400&q=80', desc: '6-level adjustable cooling stand.' }
+      { id: 1, name: 'Amul Taaza Toned Milk', hindi: 'अमूल ताज़ा दूध', category: 'Dairy & Breakfast', price: 54, mrp: 58, unit: '1 L', stockQty: 28, img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80', desc: 'Farm-fresh pasteurized toned milk rich in calcium & protein.' },
+      { id: 2, name: 'Fresh Malai Paneer', hindi: 'ताज़ा मलाई पनीर', category: 'Dairy & Breakfast', price: 88, mrp: 105, unit: '200 g', stockQty: 26, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80', desc: 'Soft, creamy malai paneer crafted fresh daily from pure milk.' },
+      { id: 3, name: 'Whole Wheat Brown Bread', hindi: 'ब्राउन ब्रेड', category: 'Dairy & Breakfast', price: 45, mrp: 52, unit: '400 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80', desc: '100% whole wheat zero-maida high-fiber sandwich bread.' },
+      { id: 4, name: 'Organic Brown Eggs (6 pcs)', hindi: 'देसी ब्राउन अंडे', category: 'Dairy & Breakfast', price: 68, mrp: 80, unit: '6 pcs', stockQty: 25, img: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80', desc: 'Protein-rich farm fresh UV-sanitized brown eggs.' },
+      { id: 5, name: 'High-Protein Rolled Oats', hindi: 'रोल्ड ओट्स', category: 'Dairy & Breakfast', price: 149, mrp: 185, unit: '1 kg', stockQty: 27, img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=400&q=80', desc: '100% wholegrain jumbo rolled oats for instant breakfast.' },
+      { id: 6, name: 'Kashmiri Red Apples', hindi: 'कश्मीरी सेब', category: 'Fruits & Veggies', price: 139, mrp: 175, unit: '500 g', stockQty: 29, img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80', desc: 'Crisp, juicy handpicked Himalayan royal red apples.' },
+      { id: 7, name: 'Cavendish Bananas', hindi: 'ताज़ा केला', category: 'Fruits & Veggies', price: 44, mrp: 55, unit: '6 pcs', stockQty: 30, img: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80', desc: 'Naturally ripened potassium-rich energy bananas.' },
+      { id: 8, name: 'Fresh Farm Tomatoes', hindi: 'लाल टमाटर', category: 'Fruits & Veggies', price: 29, mrp: 38, unit: '500 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80', desc: 'Juicy hybrid red farm tomatoes harvested fresh.' },
+      { id: 9, name: 'Nashik Red Onions', hindi: 'ताज़ा प्याज़', category: 'Fruits & Veggies', price: 36, mrp: 45, unit: '1 kg', stockQty: 26, img: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80', desc: 'Crisp grade-A Nashik red onions.' },
+      { id: 10, name: 'Farm Fresh Baby Potatoes', hindi: 'ताज़ा आलू', category: 'Fruits & Veggies', price: 32, mrp: 42, unit: '1 kg', stockQty: 29, img: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80', desc: 'Washed fresh farm potatoes for daily cooking.' },
+      { id: 11, name: 'Kettle Salted Chips', hindi: 'नमकीन आलू चिप्स', category: 'Snacks & Drinks', price: 42, mrp: 50, unit: '115 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80', desc: 'Golden kettle-cooked crispy sea-salt potato chips.' },
+      { id: 12, name: 'Cold-Pressed Orange Juice', hindi: 'संतरा जूस', category: 'Snacks & Drinks', price: 79, mrp: 95, unit: '250 ml', stockQty: 25, img: 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=400&q=80', desc: '100% pure cold-pressed citrus orange juice with zero added sugar.' },
+      { id: 13, name: 'Cold Brew Iced Coffee', hindi: 'कोल्ड कॉफ़ी', category: 'Snacks & Drinks', price: 89, mrp: 110, unit: '250 ml', stockQty: 27, img: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=400&q=80', desc: '18-hour steeped Chikmagalur Arabica iced cold brew for late-night study.' },
+      { id: 14, name: 'Almonds & Mixed Seeds', hindi: 'बादाम और सीड्स मिक्स', category: 'Snacks & Drinks', price: 169, mrp: 220, unit: '200 g', stockQty: 26, img: 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=400&q=80', desc: 'Crunchy California almonds, pumpkin, chia & sunflower super-seeds.' },
+      { id: 15, name: '70% Dark Belgian Chocolate', hindi: 'डार्क चॉकलेट', category: 'Snacks & Drinks', price: 125, mrp: 155, unit: '100 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=400&q=80', desc: 'Rich antioxidant-packed 70% dark cocoa bar.' },
+      { id: 16, name: 'Sharbati Whole Wheat Atta', hindi: 'चक्की ताज़ा आटा', category: 'Staples & Pantry', price: 229, mrp: 265, unit: '5 kg', stockQty: 25, img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80', desc: 'Stone-ground MP Sharbati wheat flour for soft rotis.' },
+      { id: 17, name: 'Royal Basmati Rice', hindi: 'बासमती चावल', category: 'Staples & Pantry', price: 145, mrp: 180, unit: '1 kg', stockQty: 29, img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80', desc: '2-year aged extra-long grain aromatic basmati rice.' },
+      { id: 18, name: 'Unpolished Toor Dal', hindi: 'अरहर तूर दाल', category: 'Staples & Pantry', price: 158, mrp: 185, unit: '1 kg', stockQty: 27, img: 'https://images.unsplash.com/photo-1585996746158-c2f13b33d08b?auto=format&fit=crop&w=400&q=80', desc: 'High-protein farm-sourced unpolished arhar dal.' },
+      { id: 19, name: 'Cold-Pressed Mustard Oil', hindi: 'सरसों का तेल', category: 'Staples & Pantry', price: 164, mrp: 195, unit: '1 L', stockQty: 26, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80', desc: 'Pure kachi ghani wood-pressed mustard oil.' },
+      { id: 20, name: 'Kashmiri Wild Honey', hindi: 'कश्मीरी शुद्ध शहद', category: 'Staples & Pantry', price: 215, mrp: 270, unit: '500 g', stockQty: 28, img: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80', desc: '100% raw NMR-tested multiflora Himalayan honey.' },
+      { id: 21, name: 'Pure Aloe Vera Gel', hindi: 'एलोवेरा जेल', category: 'Personal Care', price: 115, mrp: 150, unit: '150 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=400&q=80', desc: '99% pure soothing aloe gel for skin & hair care.' },
+      { id: 22, name: 'Charcoal Deep Face Wash', hindi: 'चारकोल फेस वॉश', category: 'Personal Care', price: 149, mrp: 199, unit: '100 ml', stockQty: 27, img: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=400&q=80', desc: 'Deep pore oil-control activated charcoal cleanser.' },
+      { id: 23, name: 'SPF 50+ Gel Sunscreen', hindi: 'सनस्क्रीन जेल', category: 'Personal Care', price: 249, mrp: 349, unit: '50 g', stockQty: 25, img: 'https://images.unsplash.com/photo-1556228852-6d35a585d566?auto=format&fit=crop&w=400&q=80', desc: 'Zero white-cast PA++++ broad-spectrum gel sunscreen.' },
+      { id: 24, name: 'Sweet Almond Hair Oil', hindi: 'बादाम हेयर ऑयल', category: 'Personal Care', price: 135, mrp: 175, unit: '200 ml', stockQty: 28, img: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=400&q=80', desc: 'Vitamin-E enriched non-sticky nourishing hair oil.' },
+      { id: 25, name: 'Herbal Mint Gel Toothpaste', hindi: 'हर्बल टूथपेस्ट', category: 'Personal Care', price: 78, mrp: 95, unit: '150 g', stockQty: 30, img: 'https://images.unsplash.com/photo-1559591937-e68fb33961a9?auto=format&fit=crop&w=400&q=80', desc: 'Ayurvedic clove & mint long-lasting freshness.' },
+      { id: 26, name: '20W Fast USB-C Cable', hindi: 'फ़ास्ट चार्जिंग केबल', category: 'Smart Gadgets', price: 199, mrp: 399, unit: '1.2 m', stockQty: 26, img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80', desc: 'Heavy-duty nylon braided fast charge & data sync cable.' },
+      { id: 27, name: 'Wireless Optical Mouse', hindi: 'वायरलेस माउस', category: 'Smart Gadgets', price: 349, mrp: 599, unit: '2.4 GHz', stockQty: 25, img: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=400&q=80', desc: 'Silent-click 1600 DPI ergonomic wireless optical mouse.' },
+      { id: 28, name: 'Pro ANC Wireless Earbuds', hindi: 'वायरलेस ईयरबड्स', category: 'Smart Gadgets', price: 999, mrp: 1999, unit: '40h Battery', stockQty: 27, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80', desc: 'Bluetooth 5.3 active noise cancelling deep-bass earbuds.' },
+      { id: 29, name: '10000mAh Fast Power Bank', hindi: 'फ़ास्ट पावर बैंक', category: 'Smart Gadgets', price: 899, mrp: 1499, unit: '22.5W PD', stockQty: 26, img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=400&q=80', desc: 'Compact dual-output 22.5W fast charging power bank.' },
+      { id: 30, name: 'Aluminum Laptop Stand', hindi: 'लैपटॉप स्टैंड', category: 'Smart Gadgets', price: 499, mrp: 999, unit: 'Foldable', stockQty: 28, img: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=400&q=80', desc: '6-level height adjustable ventilated aluminum stand.' }
     ];
 
-    // ==================== STATE ====================
-    let products = JSON.parse(localStorage.getItem('zippixy_v8_products')) || DEFAULT_PRODUCTS;
-    let cart = JSON.parse(localStorage.getItem('zippixy_v8_cart')) || {};
-    let wishlist = JSON.parse(localStorage.getItem('zippixy_v8_wish')) || [];
-    let orders = JSON.parse(localStorage.getItem('zippixy_v8_orders')) || [];
-    let liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v8_chat')) || [
-      { sender: 'admin', name: 'Zippixy Support Desk', text: 'Namaste! Live Agent & AI ready. Ask any price, order stage, or type "agent" for immediate support.', time: 'Now' }
-    ];
-    let partnerApps = JSON.parse(localStorage.getItem('zippixy_v8_apps')) || [];
-    let fraudLogs = JSON.parse(localStorage.getItem('zippixy_v8_fraud')) || [];
-    let customerUser = JSON.parse(localStorage.getItem('zippixy_v8_user')) || null;
-    let activeLoc = JSON.parse(localStorage.getItem('zippixy_v8_loc')) || { city: 'New Delhi', label: 'Connaught Place (HQ), New Delhi (110001)', coords: [28.6315, 77.2167] };
+    // ==================== STATE & REAL-TIME SYNC ====================
+    let gun = null, zippixyNode = null, bcChannel = null, sbClient = null;
+    try { gun = Gun(['https://gun-manhattan.herokuapp.com/gun']); zippixyNode = gun.get('zippixy_v9_gyandhan_network'); } catch {}
+    try { bcChannel = new BroadcastChannel('zippixy_v9_bc'); } catch {}
 
-    let authMode = 'create', generatedOtp = '', selectedCityInModal = activeLoc.city || 'New Delhi';
+    let products = JSON.parse(localStorage.getItem('zippixy_v9_products')) || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem('zippixy_v9_cart')) || {};
+    let wishlist = JSON.parse(localStorage.getItem('zippixy_v9_wish')) || [];
+    let orders = JSON.parse(localStorage.getItem('zippixy_v9_orders')) || [];
+    let registeredUsers = JSON.parse(localStorage.getItem('zippixy_v9_users')) || [];
+    let liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v9_chat')) || [
+      { sender: 'admin', name: 'Zippixy Support Desk', text: 'Namaste! Live Agent & AI ready. Ask any price, city status, or type "agent" for immediate support.', time: 'Now' }
+    ];
+    let partnerApps = JSON.parse(localStorage.getItem('zippixy_v9_apps')) || [];
+    let customerUser = JSON.parse(localStorage.getItem('zippixy_v9_user')) || null;
+    let activeLoc = JSON.parse(localStorage.getItem('zippixy_v9_loc')) || { city: 'Kota', label: 'Talwandi Coaching Hub, Kota (324005)', coords: [25.1825, 75.8391] };
+
+    let authMode = 'create', generatedOtp = '', selectedCityInModal = activeLoc.city || 'Kota';
     let partnerModalType = 'Rider', showWishlistOnly = false, surgeActive = false;
     let activeCategory = 'All', appliedDiscount = 0, paymentMode = 'UPI', currentRole = 'customer';
     let activeOpsTab = 'orders', chatMode = 'ai', orderForMode = 'Myself', selectedAddrTag = 'Home', pinnedCoords = activeLoc.coords;
     let pinMapInstance = null, pinMarker = null, alarmTimer = null;
     let activeRefundTarget = null, activeRiderDeliverId = null, activeFeedbackOrderId = null, selectedStarRating = 5;
 
-    // ==================== INIT & P2P LIVE SYNC ====================
+    // ==================== INIT & SUPABASE + P2P SYNC ====================
     function init() {
-      setupP2PSync();
-      if (customerUser && customerUser.verified) unlockApp();
-      else {
+      initSupabase();
+      setupLiveSync();
+      if (customerUser && customerUser.verified) {
+        recordUserActivity('Opened Zippixy App');
+        unlockApp();
+      } else {
         document.getElementById('authGate').classList.remove('hidden');
         document.getElementById('appShell').classList.add('hidden');
       }
     }
 
-    function setupP2PSync() {
+    function initSupabase() {
+      const url = localStorage.getItem('zippixy_sb_url');
+      const key = localStorage.getItem('zippixy_sb_key');
+      if (url && key && window.supabase) {
+        try {
+          sbClient = window.supabase.createClient(url, key);
+          document.getElementById('dbSyncStatus').textContent = '☁️ SUPABASE LIVE';
+          loadSupabaseUsers();
+          syncKvFromSupabase();
+          setInterval(() => { syncKvFromSupabase(); loadSupabaseUsers(); }, 6000);
+        } catch {}
+      }
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !key) return showToast('Enter both Project URL & Publishable Key', 'error');
+      localStorage.setItem('zippixy_sb_url', url);
+      localStorage.setItem('zippixy_sb_key', key);
+      initSupabase();
+      if (customerUser) upsertUserToSupabase(customerUser, 'Admin Connected Supabase');
+      pushLiveSync({});
+      showToast('☁️ Supabase Connected! All logins now auto-save to users table.');
+    }
+
+    async function upsertUserToSupabase(u, actionText) {
+      if (!u) return;
+      const now = new Date().toLocaleString('en-IN');
+      const record = {
+        id: u.id || ('USR-' + (u.phone || u.email)),
+        full_name: u.name,
+        phone: u.phone || 'N/A',
+        email: u.email || 'N/A',
+        login_method: u.loginMethod || 'OTP',
+        city: activeLoc.city,
+        last_seen: now,
+        last_action: actionText,
+        is_online: true
+      };
+
+      const idx = registeredUsers.findIndex(x => x.id === record.id);
+      if (idx >= 0) registeredUsers[idx] = record; else registeredUsers.unshift(record);
+      localStorage.setItem('zippixy_v9_users', JSON.stringify(registeredUsers));
+      pushLiveSync({});
+
+      if (sbClient) {
+        try { await sbClient.from('users').upsert(record); } catch {}
+      }
+    }
+
+    function recordUserActivity(actionText) {
+      if (!customerUser) return;
+      upsertUserToSupabase(customerUser, actionText);
+    }
+
+    async function loadSupabaseUsers() {
+      if (sbClient) {
+        try {
+          const { data } = await sbClient.from('users').select('*').order('last_seen', { ascending: false });
+          if (Array.isArray(data) && data.length) {
+            registeredUsers = data;
+            localStorage.setItem('zippixy_v9_users', JSON.stringify(registeredUsers));
+          }
+        } catch {}
+      }
+      if (currentRole !== 'customer' && activeOpsTab === 'users') renderOpsUsers();
+    }
+
+    async function syncKvFromSupabase() {
+      if (!sbClient) return;
+      try {
+        const { data } = await sbClient.from('zippixy_kv').select('*');
+        if (!Array.isArray(data)) return;
+        const prevLen = orders.length;
+        data.forEach(r => {
+          if (r.key === 'orders' && Array.isArray(r.data)) { orders = r.data; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); }
+          if (r.key === 'chat' && Array.isArray(r.data)) { liveChatMessages = r.data; localStorage.setItem('zippixy_v9_chat', JSON.stringify(liveChatMessages)); }
+          if (r.key === 'apps' && Array.isArray(r.data)) { partnerApps = r.data; localStorage.setItem('zippixy_v9_apps', JSON.stringify(partnerApps)); }
+        });
+        if (orders.length > prevLen && currentRole !== 'customer') triggerOrderBlink(orders[0].id, `₹${orders[0].total} • ${orders[0].customerName}`);
+        if (currentRole !== 'customer') { renderOpsKpis(); renderOpsOrders(); renderAdminLiveChat(); }
+      } catch {}
+    }
+
+    function setupLiveSync() {
       if (zippixyNode) {
         zippixyNode.get('state').on((data) => {
           if (!data || !data.payload) return;
           try {
-            const parsed = JSON.parse(data.payload);
+            const p = JSON.parse(data.payload);
             const prevLen = orders.length;
-            if (Array.isArray(parsed.orders)) { orders = parsed.orders; localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders)); }
-            if (Array.isArray(parsed.chat)) { liveChatMessages = parsed.chat; localStorage.setItem('zippixy_v8_chat', JSON.stringify(liveChatMessages)); }
-            if (Array.isArray(parsed.products)) { products = parsed.products; localStorage.setItem('zippixy_v8_products', JSON.stringify(products)); }
-            if (Array.isArray(parsed.apps)) { partnerApps = parsed.apps; localStorage.setItem('zippixy_v8_apps', JSON.stringify(partnerApps)); }
-
-            updateOrderCount(); renderProducts();
-            if (currentRole === 'customer') renderCustomerOrdersPage();
-            else {
-              renderOpsKpis();
-              if (activeOpsTab === 'orders') renderOpsOrders();
-              if (activeOpsTab === 'chat') renderAdminLiveChat();
+            if (Array.isArray(p.orders)) { orders = p.orders; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); }
+            if (Array.isArray(p.chat)) { liveChatMessages = p.chat; localStorage.setItem('zippixy_v9_chat', JSON.stringify(liveChatMessages)); }
+            if (Array.isArray(p.users)) { registeredUsers = p.users; localStorage.setItem('zippixy_v9_users', JSON.stringify(registeredUsers)); }
+            updateOrderCount();
+            if (currentRole !== 'customer') {
+              renderOpsKpis(); renderOpsOrders(); renderAdminLiveChat(); renderOpsUsers();
               if (orders.length > prevLen) triggerOrderBlink(orders[0].id, `₹${orders[0].total} • ${orders[0].customerName}`);
-            }
+            } else renderCustomerOrdersPage();
             if (chatMode === 'live') renderChatWindow();
           } catch {}
         });
       }
-
-      const handleLocalSync = (evt) => {
-        orders = JSON.parse(localStorage.getItem('zippixy_v8_orders')) || orders;
-        liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v8_chat')) || liveChatMessages;
-        products = JSON.parse(localStorage.getItem('zippixy_v8_products')) || products;
-        updateOrderCount(); renderProducts();
-        if (currentRole === 'customer') renderCustomerOrdersPage();
-        else {
-          renderOpsKpis(); renderOpsOrders(); renderAdminLiveChat();
-          if (evt?.type === 'NEW_ORDER') triggerOrderBlink(evt.orderId, evt.summary);
+      if (bcChannel) bcChannel.onmessage = (e) => {
+        orders = JSON.parse(localStorage.getItem('zippixy_v9_orders')) || orders;
+        registeredUsers = JSON.parse(localStorage.getItem('zippixy_v9_users')) || registeredUsers;
+        liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v9_chat')) || liveChatMessages;
+        updateOrderCount();
+        if (currentRole !== 'customer') {
+          renderOpsKpis(); renderOpsOrders(); renderAdminLiveChat(); renderOpsUsers();
+          if (e.data?.type === 'NEW_ORDER') triggerOrderBlink(e.data.orderId, e.data.summary);
         }
-        if (chatMode === 'live') renderChatWindow();
       };
-      if (bcChannel) bcChannel.onmessage = (e) => handleLocalSync(e.data);
-      window.addEventListener('storage', () => handleLocalSync({}));
     }
 
-    function pushLiveSync(evt = {}) {
+    async function pushLiveSync(evt = {}) {
       if (bcChannel) bcChannel.postMessage(evt);
-      if (zippixyNode) {
-        zippixyNode.get('state').put({ payload: JSON.stringify({ orders, chat: liveChatMessages, products, apps: partnerApps }), ts: Date.now() });
+      if (zippixyNode) zippixyNode.get('state').put({ payload: JSON.stringify({ orders, chat: liveChatMessages, users: registeredUsers }), ts: Date.now() });
+      if (sbClient) {
+        try { await sbClient.from('zippixy_kv').upsert([{ key: 'orders', data: orders }, { key: 'chat', data: liveChatMessages }, { key: 'apps', data: partnerApps }]); } catch {}
       }
     }
 
-    // ==================== ALARM & SIREN ====================
+    // ==================== ALARM ====================
     function playBeepSiren() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = 'square'; osc.frequency.setValueAtTime(880, ctx.currentTime); osc.frequency.setValueAtTime(1180, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.3);
       } catch {}
     }
     function triggerOrderBlink(id, sum) {
@@ -905,14 +997,13 @@
     }
     function acknowledgeOrderAlert() { document.getElementById('blinkingOrderAlert').classList.add('hidden'); clearInterval(alarmTimer); showToast('✅ Alert Acknowledged'); }
 
-    // ==================== 3-MODE AUTH GATE ====================
+    // ==================== 3-MODE AUTH GATE (ALL ASK FULL NAME) ====================
     function setAuthMode(mode) {
       authMode = mode;
       ['create','mobile','gmail'].forEach(m => {
         const btn = document.getElementById(`mode${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
         btn.className = m === mode ? 'py-2.5 px-2 rounded-xl bg-white text-slate-950 shadow-sm' : 'py-2.5 px-2 rounded-xl text-slate-500';
       });
-      document.getElementById('fieldNameWrap').classList.toggle('hidden', mode !== 'create');
       document.getElementById('fieldMobileWrap').classList.toggle('hidden', mode === 'gmail');
       document.getElementById('fieldGmailWrap').classList.toggle('hidden', mode === 'mobile');
       document.getElementById('authHeading').textContent = mode === 'create' ? 'Create your Zippixy Account' : (mode === 'mobile' ? 'Login via Mobile OTP' : 'Login via Gmail OTP');
@@ -924,7 +1015,8 @@
       const phone = document.getElementById('gatePhoneInput').value.trim().replace(/\D/g, '');
       const email = document.getElementById('gateEmailInput').value.trim();
 
-      if (authMode === 'create' && (name.length < 2 || phone.length !== 10 || !email.includes('@'))) return showToast('Fill Name, 10-digit Mobile & Gmail', 'error');
+      if (name.length < 2) return showToast('Please enter your Full Name first!', 'error');
+      if (authMode === 'create' && (phone.length !== 10 || !email.includes('@'))) return showToast('Fill 10-digit Mobile & Gmail ID', 'error');
       if (authMode === 'mobile' && phone.length !== 10) return showToast('Enter valid 10-digit Mobile Number', 'error');
       if (authMode === 'gmail' && !email.includes('@')) return showToast('Enter valid Gmail ID', 'error');
 
@@ -936,8 +1028,7 @@
       ['otp1','otp2','otp3','otp4'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('otp1').focus();
 
-      // Side OTP Pop-up Card
-      document.getElementById('sideOtpTarget').textContent = `Sent to ${target}`;
+      document.getElementById('sideOtpTarget').textContent = `Hi ${name} • Sent to ${target}`;
       document.getElementById('sideOtpCode').textContent = generatedOtp;
       document.getElementById('sideOtpCard').classList.remove('hidden');
     }
@@ -950,17 +1041,21 @@
     function moveOtp(el, next) { el.value = el.value.replace(/\D/g, ''); if (el.value && next) document.getElementById(next).focus(); }
     function resetAuthStep() { document.getElementById('authStep1').classList.remove('hidden'); document.getElementById('authStep2').classList.add('hidden'); document.getElementById('sideOtpCard').classList.add('hidden'); }
 
-    function verifyLoginOtp() {
+    async function verifyLoginOtp() {
       const entered = ['otp1','otp2','otp3','otp4'].map(id => document.getElementById(id).value).join('');
       if (entered !== generatedOtp) return showToast(`Wrong OTP! Check top-right card (${generatedOtp})`, 'error');
 
-      const phone = document.getElementById('gatePhoneInput').value.trim() || '9999900000';
-      const email = document.getElementById('gateEmailInput').value.trim() || 'member@gmail.com';
-      const name = document.getElementById('gateNameInput').value.trim() || email.split('@')[0];
-      customerUser = { name, phone, email, verified: true };
-      localStorage.setItem('zippixy_v8_user', JSON.stringify(customerUser));
+      const name = document.getElementById('gateNameInput').value.trim();
+      const phone = document.getElementById('gatePhoneInput').value.trim().replace(/\D/g, '') || 'Not Provided';
+      const email = document.getElementById('gateEmailInput').value.trim() || 'Not Provided';
+      const uid = 'USR-' + (phone !== 'Not Provided' ? phone : email);
+
+      customerUser = { id: uid, name, phone, email, loginMethod: authMode.toUpperCase(), verified: true };
+      localStorage.setItem('zippixy_v9_user', JSON.stringify(customerUser));
       document.getElementById('sideOtpCard').classList.add('hidden');
-      showToast(`✅ Verified! Welcome ${name}`);
+
+      await upsertUserToSupabase(customerUser, `Logged in via ${authMode.toUpperCase()} OTP`);
+      showToast(`✅ Welcome ${name}!`);
       unlockApp();
     }
 
@@ -974,28 +1069,75 @@
     }
 
     function logoutUser() {
-      localStorage.removeItem('zippixy_v8_user'); customerUser = null;
+      if (customerUser) upsertUserToSupabase(customerUser, 'Logged Out');
+      localStorage.removeItem('zippixy_v9_user'); customerUser = null;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('aiFab').classList.add('hidden');
       document.getElementById('authGate').classList.remove('hidden');
       resetAuthStep();
     }
 
-    // ==================== NOTIFICATION BELL (JOKES + DEALS + DIRECT PRODUCT LINKS) ====================
+    // ==================== PRODUCT DETAIL MODAL (TAPPING ANY PRODUCT OPENS FULL DETAILS) ====================
+    function openProductDetail(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      recordUserActivity(`Viewed Product: ${p.name}`);
+      const eff = getEffectivePrice(p.price);
+      const off = Math.max(0, Math.round(((p.mrp - eff) / p.mrp) * 100));
+      const stock = p.stockQty ?? 28;
+
+      document.getElementById('productDetailBody').innerHTML = `
+        <div class="relative h-56 rounded-2xl overflow-hidden bg-slate-100">
+          <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-black">${off}% OFF</span>
+          <button onclick="closeModal('productDetailModal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/75 text-white font-bold">✕</button>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold text-emerald-700">
+            <span>${p.category} • ${p.unit}</span>
+            <span>Available Stock: ${stock} units</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900">${p.name}</h3>
+          <div class="text-sm font-bold text-emerald-800">${p.hindi || ''}</div>
+          <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+            ${p.desc || 'Fresh dark-store verified quality item delivered in 10 minutes.'}
+          </p>
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-center pt-1">
+            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-900 font-bold">⚡ 10-Min Express</div>
+            <div class="p-2 rounded-xl bg-amber-50 text-amber-900 font-bold">🛡️ Quality Checked</div>
+            <div class="p-2 rounded-xl bg-slate-100 text-slate-800 font-bold">📄 GST Invoice</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t">
+          <div>
+            <span class="text-2xl font-black text-slate-900">₹${eff}</span>
+            <span class="text-xs text-slate-400 line-through ml-1">₹${p.mrp}</span>
+          </div>
+          ${stock <= 0
+            ? `<span class="text-xs font-extrabold text-rose-600">Out of Stock</span>`
+            : `<button onclick="updateCart(${p.id}, 1); closeModal('productDetailModal'); showToast('Added ${p.name} to Cart ⚡')" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg">+ Add to Cart</button>`
+          }
+        </div>
+      `;
+      openModal('productDetailModal');
+    }
+
+    // ==================== NOTIFICATION BELL ====================
     function openNotifModal() {
       document.getElementById('notifBadge').classList.add('hidden');
+      recordUserActivity('Opened Notifications & Deals');
       const items = [
         { type: '😂 Tech Joke', title: 'मज़ेदार चुटकुला:', body: 'Customer: "भाई 10 मिनट में डिलीवरी हो जाएगी?" Rider: "सर, आप ऑर्डर दबाइए, मैं आपकी गली के मोड़ पर ही खड़ा हूँ!" 😂', prodId: null },
-        { type: '⚡ Flash Deal', title: 'Pro ANC Wireless Earbuds @ ₹999 (50% OFF)', body: '40h battery backup के साथ 10 मिनट में घर मँगवाएँ!', prodId: 28 },
-        { type: '🤣 Study Joke', title: 'JEE Aspirant Special:', body: 'Physics में Friction कम हो सकता है, लेकिन Zippixy की 10-Min डिलीवरी की स्पीड कभी कम नहीं होती! 🚀', prodId: null },
-        { type: '🥛 Morning Essential', title: 'Amul Taaza Milk + Fresh Malai Paneer Combo', body: 'सीधे कार्ट में जोड़ने के लिए नीचे क्लिक करें:', prodId: 2 }
+        { type: '⚡ Flash Deal', title: 'Pro ANC Wireless Earbuds @ ₹999 (50% OFF)', body: '40h battery backup के साथ 10 मिनट में मँगवाएँ!', prodId: 28 },
+        { type: '🤣 JEE/NEET Special', title: 'Study Break Joke:', body: 'Physics में Friction कम हो सकता है, लेकिन Zippixy की 10-Min डिलीवरी की स्पीड कभी कम नहीं होती! 🚀', prodId: null },
+        { type: '☕ Study Fuel', title: 'Chikmagalur Cold Brew Coffee @ ₹89', body: 'Late-night revision के लिए सीधे कार्ट में जोड़ें:', prodId: 13 }
       ];
       document.getElementById('notifList').innerHTML = items.map(n => `
         <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
           <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${n.type}</span>
           <div class="font-extrabold text-slate-900">${n.title}</div>
           <p class="text-slate-600 leading-relaxed">${n.body}</p>
-          ${n.prodId ? `<button onclick="updateCart(${n.prodId},1);closeModal('notifModal');toggleCartDrawer(true);showToast('Product added from notification ⚡')" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">🛒 Add Product Directly →</button>` : ''}
+          ${n.prodId ? `<div class="flex gap-2 pt-1"><button onclick="closeModal('notifModal');openProductDetail(${n.prodId})" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-[11px]">👁️ View Details</button><button onclick="updateCart(${n.prodId},1);closeModal('notifModal');toggleCartDrawer(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">🛒 Add Directly</button></div>` : ''}
         </div>
       `).join('');
       openModal('notifModal');
@@ -1008,6 +1150,7 @@
       ['home','categories','orders','profile'].forEach(t => {
         document.getElementById(`bnav-${t}`).className = t === tab ? 'flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-extrabold relative' : 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold relative';
       });
+      recordUserActivity(`Opened ${tab.toUpperCase()} Tab`);
       if (tab === 'home') { document.getElementById('customerView').classList.remove('hidden'); document.getElementById('heroSection').classList.remove('hidden'); window.scrollTo(0, 0); }
       if (tab === 'categories') { document.getElementById('customerView').classList.remove('hidden'); document.getElementById('heroSection').classList.add('hidden'); document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' }); }
       if (tab === 'orders') { document.getElementById('ordersPageView').classList.remove('hidden'); renderCustomerOrdersPage(); window.scrollTo(0, 0); }
@@ -1018,7 +1161,7 @@
       if (!customerUser) return;
       document.getElementById('profileAvatarLetter').textContent = customerUser.name.charAt(0).toUpperCase();
       document.getElementById('profileUserName').textContent = customerUser.name;
-      document.getElementById('profileUserMeta').textContent = `📱 +91 ${customerUser.phone} • 📧 ${customerUser.email}`;
+      document.getElementById('profileUserMeta').textContent = `📱 ${customerUser.phone} • 📧 ${customerUser.email}`;
       document.getElementById('profileActiveHub').textContent = activeLoc.label;
     }
 
@@ -1030,18 +1173,20 @@
       setTimeout(() => el.remove(), 3200);
     }
 
-    // ==================== 55-CITY MODAL ====================
+    // ==================== 70-CITY MODAL (KOTA ON TOP, RANCHI IN MIDDLE OF COMING SOON) ====================
     function openLocationModal() { document.getElementById('citySearchInput').value = ''; renderAllCities(); openModal('locationModal'); }
     function renderAllCities() {
       const q = document.getElementById('citySearchInput').value.trim().toLowerCase();
       document.getElementById('liveCitiesGrid').innerHTML = Object.keys(LIVE_CITIES).filter(c => c.toLowerCase().includes(q)).map(c => `
-        <button onclick="selectedCityInModal='${c}';renderAllCities()" class="px-3 py-2 rounded-xl text-xs font-extrabold border ${selectedCityInModal === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-800 border-slate-200'}">${c}</button>
+        <button onclick="selectedCityInModal='${c}';renderAllCities()" class="px-3 py-2 rounded-xl text-xs font-extrabold border flex items-center justify-between ${selectedCityInModal === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-800 border-slate-200'}">
+          <span>${c}</span><span class="text-[9px] ${selectedCityInModal === c ? 'text-amber-300' : 'text-emerald-600'}">LIVE</span>
+        </button>
       `).join('');
-      const hub = LIVE_CITIES[selectedCityInModal] || LIVE_CITIES['New Delhi'];
+      const hub = LIVE_CITIES[selectedCityInModal] || LIVE_CITIES['Kota'];
       document.getElementById('selectedCityHeading').textContent = selectedCityInModal;
       document.getElementById('localityGrid').innerHTML = hub.localities.map(l => `
         <button onclick="setActiveHub('${selectedCityInModal}','${l.area}','${l.pin}')" class="p-2.5 rounded-xl bg-white border border-emerald-200 hover:border-emerald-500 text-left flex justify-between items-center text-xs">
-          <span><strong>${l.area}</strong> (${l.pin})</span><span class="text-emerald-700 font-black">LIVE</span>
+          <span><strong>${l.area}</strong> (${l.pin})</span><span class="text-emerald-700 font-black">10m</span>
         </button>
       `).join('');
       document.getElementById('comingSoonCitiesGrid').innerHTML = EXPANDING_CITIES.filter(c => c.toLowerCase().includes(q)).map(c => `
@@ -1054,12 +1199,13 @@
     function setActiveHub(city, area, pin) {
       activeLoc = { city, label: `${area}, ${city} (${pin})`, coords: LIVE_CITIES[city].coords };
       pinnedCoords = activeLoc.coords;
-      localStorage.setItem('zippixy_v8_loc', JSON.stringify(activeLoc));
+      localStorage.setItem('zippixy_v9_loc', JSON.stringify(activeLoc));
       document.getElementById('activeLocationLabel').textContent = activeLoc.label;
+      recordUserActivity(`Selected Hub: ${area}, ${city}`);
       closeModal('locationModal'); renderProfilePage(); showToast(`📍 Hub Set: ${area}, ${city}`);
     }
 
-    // ==================== 30 PRODUCTS CATALOG & STOCK ====================
+    // ==================== PRODUCTS CATALOG ====================
     function getEffectivePrice(b) { return surgeActive ? Math.round(b * 1.10) : b; }
     function toggleSurgeMode() { surgeActive = !surgeActive; document.getElementById('surgeStatusPill').textContent = surgeActive ? 'SURGE +10%' : 'NORMAL'; renderProducts(); updateCartUI(); }
     function renderCategories() {
@@ -1068,7 +1214,7 @@
         <button onclick="showWishlistOnly=false;activeCategory='${c}';renderCategories();renderProducts()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap ${activeCategory === c && !showWishlistOnly ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c}</button>
       `).join('');
     }
-    function toggleWishlist(id, e) { e.stopPropagation(); wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id]; localStorage.setItem('zippixy_v8_wish', JSON.stringify(wishlist)); updateWishlistUI(); renderProducts(); }
+    function toggleWishlist(id, e) { e.stopPropagation(); wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id]; localStorage.setItem('zippixy_v9_wish', JSON.stringify(wishlist)); updateWishlistUI(); renderProducts(); }
     function updateWishlistUI() { document.getElementById('wishlistCount').textContent = wishlist.length; }
     function toggleWishlistFilter() { showWishlistOnly = !showWishlistOnly; renderCategories(); renderProducts(); }
 
@@ -1085,7 +1231,7 @@
         const stock = p.stockQty ?? 28;
         return `
           <div class="sku-card bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col justify-between ${stock <= 0 ? 'opacity-60' : ''}">
-            <div>
+            <div onclick="openProductDetail(${p.id})" class="cursor-pointer">
               <div class="relative h-32 rounded-xl overflow-hidden bg-slate-100 mb-2">
                 <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80'" class="w-full h-full object-cover" />
                 <span class="absolute top-1.5 left-1.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">${off}% OFF</span>
@@ -1114,14 +1260,15 @@
       rec.onresult = (e) => { document.getElementById('searchInput').value = e.results[0][0].transcript; renderProducts(); };
     }
 
-    // ==================== 3-STEP CHECKOUT ====================
+    // ==================== CART & CHECKOUT ====================
     function updateCart(id, d) {
       const prod = products.find(x => x.id === id);
       const next = (cart[id] || 0) + d;
-      if (prod && next > (prod.stockQty ?? 28)) return showToast(`Max stock available: ${prod.stockQty}`, 'error');
+      if (prod && next > (prod.stockQty ?? 28)) return showToast(`Max stock: ${prod.stockQty}`, 'error');
       cart[id] = next;
       if (cart[id] <= 0) delete cart[id];
-      localStorage.setItem('zippixy_v8_cart', JSON.stringify(cart));
+      localStorage.setItem('zippixy_v9_cart', JSON.stringify(cart));
+      if (prod && d > 0) recordUserActivity(`Added to Cart: ${prod.name}`);
       renderProducts(); updateCartUI();
     }
 
@@ -1160,7 +1307,7 @@
       if (!Object.keys(cart).length) return showToast('Cart is empty!', 'error');
       showCheckoutStep(2);
       setTimeout(() => {
-        const [lat, lng] = pinnedCoords || activeLoc.coords || [28.6315, 77.2167];
+        const [lat, lng] = pinnedCoords || activeLoc.coords || [25.1825, 75.8391];
         if (pinMapInstance) { pinMapInstance.remove(); pinMapInstance = null; }
         pinMapInstance = L.map('checkoutPinMap').setView([lat, lng], 15);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(pinMapInstance);
@@ -1218,7 +1365,7 @@
       const exact = document.getElementById('addrExactInput').value.trim();
       if (!flat || !bldg || !landmark || !exact) return showToast('Fill Flat, Building, Landmark & Exact Address', 'error');
 
-      let receiver = `${customerUser.name} (+91 ${customerUser.phone})`;
+      let receiver = `${customerUser.name} (${customerUser.phone})`;
       if (orderForMode === 'Someone Else') {
         const rn = document.getElementById('recNameInput').value.trim(), rp = document.getElementById('recPhoneInput').value.trim();
         if (!rn || rp.length < 10) return showToast('Enter Receiver Name & Phone', 'error');
@@ -1232,8 +1379,8 @@
       if (paymentMode === 'UPI') {
         utr = document.getElementById('utrInput').value.trim();
         if (!/^\d{12}$/.test(utr)) return showToast('Enter exact 12-digit numeric UTR number', 'error');
-        if (/^(\d)\1{11}$/.test(utr) || utr === '123456789012') { logFraud(`Fake UTR: ${utr}`); return showToast('🚨 Fake UTR blocked!', 'error'); }
-        if (orders.some(o => o.utr === utr)) { logFraud(`Duplicate UTR: ${utr}`); return showToast('🚨 Duplicate UTR blocked!', 'error'); }
+        if (/^(\d)\1{11}$/.test(utr) || utr === '123456789012') return showToast('🚨 Fake UTR blocked!', 'error');
+        if (orders.some(o => o.utr === utr)) return showToast('🚨 Duplicate UTR blocked!', 'error');
       }
 
       const items = Object.keys(cart).map(Number).map(id => {
@@ -1241,7 +1388,7 @@
         if (p) p.stockQty = Math.max(0, (p.stockQty ?? 28) - cart[id]);
         return { id: p.id, name: p.name, price: getEffectivePrice(p.price), qty: cart[id], refundStatus: 'None', refundReason: '', refundPhoto: '' };
       });
-      localStorage.setItem('zippixy_v8_products', JSON.stringify(products));
+      localStorage.setItem('zippixy_v9_products', JSON.stringify(products));
 
       const sub = Number(document.getElementById('billSubtotal').textContent);
       const upiBonus = Number(document.getElementById('billUpiDiscount').textContent);
@@ -1257,20 +1404,20 @@
         paymentMode, utr: utr || 'COD', utrStatus: paymentMode === 'UPI' ? 'Pending Verification' : 'COD Approved',
         stageIndex: 0, status: DELIVERY_STAGES[0], createdAt: new Date().toLocaleString('en-IN')
       });
-      localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders));
+      localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders));
+      recordUserActivity(`Placed Order ${orderId} (₹${total})`);
       pushLiveSync({ type: 'NEW_ORDER', orderId, summary: `₹${total} • ${customerUser.name}` });
 
       cart = {}; appliedDiscount = 0; document.getElementById('utrInput').value = '';
-      localStorage.setItem('zippixy_v8_cart', JSON.stringify(cart));
+      localStorage.setItem('zippixy_v9_cart', JSON.stringify(cart));
       renderProducts(); updateCartUI(); updateOrderCount(); toggleCartDrawer(false); showCheckoutStep(1);
-      showToast(`🎉 Order ${orderId} Placed! Track all 6 stages live.`);
+      showToast(`🎉 Order ${orderId} Placed!`);
       setBottomTab('orders');
     }
 
-    function logFraud(r) { fraudLogs.unshift(`[${new Date().toLocaleString('en-IN')}] ${customerUser?.name} (${customerUser?.phone}) — ${r}`); localStorage.setItem('zippixy_v8_fraud', JSON.stringify(fraudLogs)); }
     function updateOrderCount() { document.getElementById('bnavOrderBadge').textContent = orders.length; }
 
-    // ==================== 6-STAGE CUSTOMER ORDERS + REFUND + FEEDBACK ====================
+    // ==================== CUSTOMER ORDERS ====================
     function renderCustomerOrdersPage() {
       const list = document.getElementById('customerOrdersList');
       if (!orders.length) { list.innerHTML = `<div class="bg-white rounded-3xl border p-10 text-center text-slate-400 text-xs font-bold">No orders yet.</div>`; return; }
@@ -1283,8 +1430,6 @@
               <div><strong class="text-sm">${o.id}</strong> <span class="ml-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${o.status}</span></div>
               <span class="text-slate-400">${o.createdAt}</span>
             </div>
-
-            <!-- 6-Stage Visual Stepper -->
             <div class="grid grid-cols-6 gap-1 text-center pt-1">
               ${DELIVERY_STAGES.map((st, idx) => `
                 <div class="space-y-1">
@@ -1293,26 +1438,19 @@
                 </div>
               `).join('')}
             </div>
-
-            <!-- Delivery Handover OTP Box (Shown when Out for Delivery) -->
             ${sIdx === 3 ? `
               <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-between">
-                <div><div class="font-extrabold text-amber-950">🔐 Share Delivery OTP with Rider:</div><div class="text-[11px] text-amber-800">Give this code only when rider arrives at your door.</div></div>
+                <div><div class="font-extrabold text-amber-950">🔐 Share Delivery OTP with Rider:</div><div class="text-[11px] text-amber-800">Give this code when rider reaches your door.</div></div>
                 <span class="font-mono text-xl font-black px-3 py-1 rounded-xl bg-slate-950 text-amber-300 tracking-widest">${o.deliveryOtp}</span>
               </div>
             ` : ''}
-
-            <!-- Delivery Proof Photo (Shown once Delivered) -->
             ${o.proofPhoto ? `
               <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
                 <img src="${o.proofPhoto}" class="w-14 h-14 rounded-xl object-cover border" />
-                <div><div class="font-extrabold text-emerald-900">📸 Delivery Proof Photo Verified</div><div class="text-[11px] text-emerald-700">OTP matched & parcel handed over safely.</div></div>
+                <div><div class="font-extrabold text-emerald-900">📸 Delivery Proof Photo Verified</div><div class="text-[11px] text-emerald-700">OTP matched & parcel delivered safely.</div></div>
               </div>
             ` : ''}
-
             <div class="bg-slate-50 p-2.5 rounded-xl text-slate-600">📍 ${o.location}<br>💳 ${o.paymentMode} (${o.utrStatus})</div>
-
-            <!-- Items + Photo Refund Button -->
             <div class="space-y-1.5">
               ${o.items.map((it, idx) => `
                 <div class="flex items-center justify-between py-1 border-b border-dashed">
@@ -1324,7 +1462,6 @@
                 </div>
               `).join('')}
             </div>
-
             <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
               <strong class="text-sm">Paid: ₹${o.total}</strong>
               <div class="flex flex-wrap gap-2">
@@ -1338,140 +1475,151 @@
       }).join('');
     }
 
-    // ==================== ITEM REFUND WITH PHOTO UPLOAD ====================
+    // ==================== REFUND, FEEDBACK & PDF ====================
     function openRefundModal(orderId, itemIdx) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
+      const o = orders.find(x => x.id === orderId); if (!o) return;
       activeRefundTarget = { orderId, itemIdx };
       document.getElementById('refundItemTitle').textContent = `Item: ${o.items[itemIdx].name} (Qty: ${o.items[itemIdx].qty})`;
-      document.getElementById('refundPhotoInput').value = '';
-      document.getElementById('refundNoteInput').value = '';
       openModal('refundModal');
     }
-
     function submitItemRefund() {
       if (!activeRefundTarget) return;
-      const reason = document.getElementById('refundReasonSelect').value;
-      const note = document.getElementById('refundNoteInput').value.trim();
-      const fileInp = document.getElementById('refundPhotoInput');
-      if (!fileInp.files || !fileInp.files[0]) return showToast('Please upload a photo of the issue!', 'error');
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      const reason = document.getElementById('refundReasonSelect').value, note = document.getElementById('refundNoteInput').value.trim(), fileInp = document.getElementById('refundPhotoInput');
+      if (!fileInp.files || !fileInp.files[0]) return showToast('Upload photo of the issue!', 'error');
+      const r = new FileReader();
+      r.onload = (e) => {
         const o = orders.find(x => x.id === activeRefundTarget.orderId);
         if (o) {
           const item = o.items[activeRefundTarget.itemIdx];
-          item.refundStatus = 'Pending Approval';
-          item.refundReason = `${reason}${note ? ' — ' + note : ''}`;
-          item.refundPhoto = e.target.result;
-          localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders));
-          pushLiveSync({});
-          closeModal('refundModal');
-          renderCustomerOrdersPage();
-          showToast('↩️ Refund Request with Photo Sent to Admin!');
+          item.refundStatus = 'Pending Approval'; item.refundReason = `${reason}${note ? ' — ' + note : ''}`; item.refundPhoto = e.target.result;
+          localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('refundModal'); renderCustomerOrdersPage(); showToast('↩️ Refund Request Sent!');
         }
       };
-      reader.readAsDataURL(fileInp.files[0]);
+      r.readAsDataURL(fileInp.files[0]);
     }
 
-    // ==================== FEEDBACK & STAR RATING ====================
-    function openFeedbackModal(orderId) {
-      activeFeedbackOrderId = orderId;
-      selectStar(5);
-      document.getElementById('feedbackTextInput').value = '';
-      openModal('feedbackModal');
-    }
-    function selectStar(n) {
-      selectedStarRating = n;
-      document.querySelectorAll('.star-btn').forEach((b, i) => b.style.opacity = i < n ? '1' : '0.3');
-      document.getElementById('selectedStarLabel').textContent = `${n} / 5 Stars`;
-    }
+    function openFeedbackModal(id) { activeFeedbackOrderId = id; selectStar(5); openModal('feedbackModal'); }
+    function selectStar(n) { selectedStarRating = n; document.querySelectorAll('.star-btn').forEach((b, i) => b.style.opacity = i < n ? '1' : '0.3'); document.getElementById('selectedStarLabel').textContent = `${n} / 5 Stars`; }
     function submitOrderFeedback() {
-      const o = orders.find(x => x.id === activeFeedbackOrderId);
-      if (!o) return;
-      o.rating = selectedStarRating;
-      o.feedbackText = document.getElementById('feedbackTextInput').value.trim() || 'Great 10-minute delivery!';
-      o.stageIndex = 5;
-      o.status = DELIVERY_STAGES[5];
-      localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders));
-      pushLiveSync({});
-      closeModal('feedbackModal');
-      renderCustomerOrdersPage();
-      showToast('⭐ Thank you for your feedback!');
+      const o = orders.find(x => x.id === activeFeedbackOrderId); if (!o) return;
+      o.rating = selectedStarRating; o.feedbackText = document.getElementById('feedbackTextInput').value.trim() || 'Super fast delivery!';
+      o.stageIndex = 5; o.status = DELIVERY_STAGES[5];
+      localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('feedbackModal'); renderCustomerOrdersPage(); showToast('⭐ Thank you for your feedback!');
     }
 
-    // ==================== STAMPED PDF INVOICE (NO BANK NAME) ====================
     function downloadOfficialPdf(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o || !window.jspdf) return showToast('PDF loading...', 'error');
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
+      const o = orders.find(x => x.id === orderId); if (!o || !window.jspdf) return;
+      const { jsPDF } = window.jspdf, doc = new jsPDF();
       doc.setFillColor(2, 6, 23); doc.rect(0, 0, 210, 38, 'F');
-      doc.setTextColor(250, 204, 21); doc.setFontSize(22); doc.setFont('helvetica', 'bold');
-      doc.text('ZIPPIXY TECHNOLOGIES', 14, 18);
+      doc.setTextColor(250, 204, 21); doc.setFontSize(22); doc.setFont('helvetica', 'bold'); doc.text('ZIPPIXY TECHNOLOGIES', 14, 18);
       doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.setFont('helvetica', 'normal');
       doc.text('Main HQ: Connaught Place, New Delhi (Delhi NCR) - 110001', 14, 26);
       doc.text(`24x7 Support: +91 ${SUPPORT_PHONE} | Verified UPI: ${MERCHANT_UPI_ID}`, 14, 32);
-
-      doc.setTextColor(15, 23, 42); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-      doc.text('OFFICIAL GST TAX INVOICE', 14, 50);
+      doc.setTextColor(15, 23, 42); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('OFFICIAL GST TAX INVOICE', 14, 50);
       doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
-      doc.text(`Invoice No: ${o.id}`, 140, 48);
-      doc.text(`Date: ${o.createdAt}`, 140, 54);
-      doc.text(`Payment: ${o.paymentMode} (UTR: ${o.utr})`, 140, 60);
-
+      doc.text(`Invoice No: ${o.id}`, 140, 48); doc.text(`Date: ${o.createdAt}`, 140, 54); doc.text(`Payment: ${o.paymentMode} (UTR: ${o.utr})`, 140, 60);
       doc.setFillColor(248, 250, 252); doc.roundedRect(14, 66, 182, 26, 3, 3, 'F');
       doc.setFont('helvetica', 'bold'); doc.text('Billed & Delivered To:', 18, 73);
-      doc.setFont('helvetica', 'normal'); doc.text(`${o.receiver || o.customerName}`, 18, 79);
-      doc.text(doc.splitTextToSize(o.location, 174).slice(0, 2), 18, 85);
-
+      doc.setFont('helvetica', 'normal'); doc.text(`${o.receiver || o.customerName}`, 18, 79); doc.text(doc.splitTextToSize(o.location, 174).slice(0, 2), 18, 85);
       let y = 102;
-      doc.setFillColor(5, 150, 105); doc.rect(14, y, 182, 8, 'F');
-      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold');
+      doc.setFillColor(5, 150, 105); doc.rect(14, y, 182, 8, 'F'); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold');
       doc.text('Item Description', 18, y + 5.5); doc.text('Qty', 122, y + 5.5); doc.text('Rate', 142, y + 5.5); doc.text('Amount', 170, y + 5.5);
-
       y += 14; doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'normal');
-      o.items.forEach(it => {
-        doc.text(it.name.slice(0, 48), 18, y); doc.text(String(it.qty), 124, y); doc.text(`Rs.${it.price}`, 142, y); doc.text(`Rs.${it.price * it.qty}`, 170, y);
-        doc.setDrawColor(226, 232, 240); doc.line(14, y + 2.5, 196, y + 2.5); y += 8.5;
-      });
-
-      y += 6;
-      doc.setFontSize(9.5);
-      doc.text(`Subtotal: Rs.${o.subtotal}   |   Promo: -Rs.${o.discount}   |   UPI 5% Bonus: -Rs.${o.upiBonus || 0}`, 14, y);
-      y += 9;
-      doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.setTextColor(5, 150, 105);
-      doc.text(`GRAND TOTAL (INCL. GST): Rs.${o.total}`, 14, y);
-
+      o.items.forEach(it => { doc.text(it.name.slice(0, 48), 18, y); doc.text(String(it.qty), 124, y); doc.text(`Rs.${it.price}`, 142, y); doc.text(`Rs.${it.price * it.qty}`, 170, y); y += 8.5; });
+      y += 8; doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.setTextColor(5, 150, 105); doc.text(`GRAND TOTAL (INCL. GST): Rs.${o.total}`, 14, y);
       const sy = Math.min(238, y + 26);
-      doc.setDrawColor(5, 150, 105); doc.setLineWidth(1.2); doc.circle(42, sy, 18);
-      doc.setLineWidth(0.5); doc.circle(42, sy, 15);
-      doc.setFontSize(7.5); doc.setTextColor(5, 150, 105); doc.setFont('helvetica', 'bold');
-      doc.text('ZIPPIXY INDIA', 31, sy - 4); doc.text('VERIFIED', 34.5, sy + 1); doc.text('NEW DELHI HQ', 31, sy + 6);
-
-      doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'italic'); doc.setFontSize(12);
-      doc.text('Gyandhan Kumar Chaurasiya', 128, sy - 2);
-      doc.setDrawColor(15, 23, 42); doc.line(124, sy + 1, 192, sy + 1);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
-      doc.text('Authorized Signatory & Founder', 132, sy + 6);
-      doc.setFont('helvetica', 'normal'); doc.text('Zippixy Technologies (Class 11 Student)', 126, sy + 11);
-
-      doc.setFillColor(236, 253, 245); doc.rect(14, 268, 182, 14, 'F');
-      doc.setFontSize(7.5); doc.setFont('courier', 'bold'); doc.setTextColor(6, 78, 59);
-      doc.text(`SHA-256 VERIFICATION HASH: ${o.hash || 'VERIFIED'}`, 17, 276);
-
+      doc.setDrawColor(5, 150, 105); doc.setLineWidth(1.2); doc.circle(42, sy, 18); doc.setFontSize(7.5); doc.text('ZIPPIXY INDIA', 31, sy - 4); doc.text('VERIFIED', 34.5, sy + 1); doc.text('NEW DELHI HQ', 31, sy + 6);
+      doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'italic'); doc.setFontSize(12); doc.text('Gyandhan Kumar Chaurasiya', 128, sy - 2);
+      doc.line(124, sy + 1, 192, sy + 1); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text('Authorized Signatory & Founder', 132, sy + 6);
       doc.save(`Zippixy_Invoice_${o.id}.pdf`);
       showToast(`📄 Downloaded Zippixy_Invoice_${o.id}.pdf`);
     }
 
-    // ==================== CONSOLE SWITCHER & 6-STAGE OPS ====================
+    // ==================== MASTER AI CHATBOT + LIVE AGENT ====================
+    function toggleAiChat(show) { document.getElementById('aiChatBox').classList.toggle('hidden', !show); if (show) { recordUserActivity('Opened Smart AI & Support Chat'); renderChatWindow(); } }
+    function quickAi(t) { document.getElementById('aiInput').value = t; sendCustomerChat(); }
+    function setChatMode(m) {
+      chatMode = m;
+      document.getElementById('chatTabAi').className = m === 'ai' ? 'flex-1 py-1.5 rounded-xl bg-white text-slate-950 shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
+      document.getElementById('chatTabLive').className = m === 'live' ? 'flex-1 py-1.5 rounded-xl bg-rose-600 text-white shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
+      renderChatWindow();
+    }
+    let aiHistory = [{ sender: 'bot', text: 'Namaste! मैं Zippixy Smart AI हूँ। मुझसे किसी भी प्रोडक्ट की कीमत/स्टॉक, Kota/Delhi/70 शहरों की उपलब्धता, 6-Stage डिलीवरी या रिफ़ंड के बारे में पूछें—या सीधे Live Agent से बात करें!' }];
+
+    function renderChatWindow() {
+      const box = document.getElementById('aiMessages');
+      if (chatMode === 'ai') {
+        box.innerHTML = aiHistory.map(m => m.sender === 'user'
+          ? `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-8 text-right font-medium">${m.text}</div>`
+          : `<div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none mr-5 text-slate-700 leading-relaxed">${m.text}</div>`
+        ).join('');
+      } else {
+        box.innerHTML = liveChatMessages.map(m => m.sender === 'customer'
+          ? `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-8 text-right font-medium">${m.text}<div class="text-[9px] text-emerald-200">${m.time}</div></div>`
+          : `<div class="bg-slate-900 text-white p-2.5 rounded-2xl rounded-tl-none mr-6"><div class="text-[9px] font-bold text-amber-300">🛡️ ${m.name}</div>${m.text}<div class="text-[9px] text-slate-400">${m.time}</div></div>`
+        ).join('');
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCustomerChat() {
+      const inp = document.getElementById('aiInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
+      if (chatMode === 'live' || txt.toLowerCase().includes('agent') || txt.toLowerCase().includes('human')) {
+        if (chatMode !== 'live') setChatMode('live');
+        liveChatMessages.push({ sender: 'customer', name: customerUser?.name || 'Customer', phone: customerUser?.phone || '', text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+        localStorage.setItem('zippixy_v9_chat', JSON.stringify(liveChatMessages));
+        document.getElementById('adminAlertDot').classList.remove('hidden');
+        pushLiveSync({ type: 'LIVE_CHAT' }); renderChatWindow();
+        showToast('🔴 Message sent live to Admin/Shopkeeper!'); return;
+      }
+
+      aiHistory.push({ sender: 'user', text: txt });
+      const q = txt.toLowerCase();
+      let reply = '';
+
+      const prod = products.find(p => q.split(' ').some(w => w.length > 3 && (p.name.toLowerCase().includes(w) || (p.hindi || '').includes(w))));
+      const liveCity = Object.keys(LIVE_CITIES).find(c => q.includes(c.toLowerCase()));
+      const soonCity = EXPANDING_CITIES.find(c => q.includes(c.toLowerCase()));
+
+      if (prod) {
+        reply = `🏷️ <strong>${prod.name} (${prod.hindi || ''})</strong><br>• Price: <strong>₹${getEffectivePrice(prod.price)}</strong> (MRP ₹${prod.mrp})<br>• Pack: ${prod.unit} | Available Stock: <strong>${prod.stockQty ?? 28} units</strong><br>• Details: ${prod.desc}`;
+      } else if (liveCity) {
+        reply = `✅ <strong>${liveCity}</strong> is <strong>100% LIVE</strong> on Zippixy with 10-minute express delivery!`;
+      } else if (soonCity) {
+        reply = `🚧 <strong>${soonCity}</strong> is on our expansion roadmap — <strong>Infrastructure Expanding Soon!</strong>`;
+      } else if (q.includes('upi') || q.includes('5%') || q.includes('discount') || q.includes('coupon')) {
+        reply = `⚡ Pay online via UPI (<code>${MERCHANT_UPI_ID}</code>) for an automatic <strong>Extra 5% Instant Discount</strong> (up to ₹50), plus use promo code <strong>ZIPPIXY10</strong> (10% OFF) or <strong>INDIA50</strong> (₹50 OFF on ₹299+)!`;
+      } else if (q.includes('refund') || q.includes('return')) {
+        reply = `↩️ Go to the <strong>Orders</strong> tab, tap <strong>Request Refund</strong> on any item, choose the issue reason, and upload a photo of the item. Our team reviews it immediately.`;
+      } else if (q.includes('otp') || q.includes('track') || q.includes('stage')) {
+        reply = `📦 Every order has 6 live stages: <em>Order Placed → Accepted by Store → Packing → Out for Delivery → Delivered → Feedback</em>. When Out for Delivery, share your 4-digit Delivery OTP with the rider.`;
+      } else if (q.includes('founder') || q.includes('owner') || q.includes('who') || q.includes('gyandhan')) {
+        reply = `🚀 Zippixy is headquartered in <strong>New Delhi (Delhi NCR)</strong> and founded with immense hard work by <strong>Gyandhan Kumar Chaurasiya (A Class 11 Student)</strong>.`;
+      } else if (q.includes('whatsapp') || q.includes('contact') || q.includes('number')) {
+        reply = `💬 Tap here to chat directly on WhatsApp: <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="text-emerald-700 font-extrabold underline">+91 9263447363</a>`;
+      } else {
+        reply = `⚡ I can help with any of our 30 products, Kota & 70 cities, 5% UPI discount, or refunds! Want a human? Switch to <strong>🔴 Live Agent Chat</strong> or <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help." target="_blank" class="text-emerald-700 font-bold underline">WhatsApp +91 9263447363</a>.`;
+      }
+      aiHistory.push({ sender: 'bot', text: reply }); renderChatWindow();
+    }
+
+    function renderAdminLiveChat() {
+      const box = document.getElementById('adminLiveChatFeed'); if (!box) return;
+      box.innerHTML = liveChatMessages.map(m => `<div class="p-2.5 rounded-xl ${m.sender === 'admin' ? 'bg-emerald-50 border border-emerald-200 ml-8' : 'bg-white border mr-8'}"><div class="text-[10px] font-extrabold ${m.sender === 'admin' ? 'text-emerald-800' : 'text-rose-600'}">${m.sender === 'admin' ? '🛡️ You' : `👤 ${m.name} (${m.phone})`} • ${m.time}</div><div>${m.text}</div></div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendAdminLiveReply() {
+      const inp = document.getElementById('adminReplyInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
+      liveChatMessages.push({ sender: 'admin', name: `${currentRole.toUpperCase()} Support`, text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('zippixy_v9_chat', JSON.stringify(liveChatMessages)); pushLiveSync({ type: 'LIVE_CHAT' }); renderAdminLiveChat();
+    }
+
+    // ==================== CONSOLE SWITCHER & OPS ====================
     function openRoleModal() { document.getElementById('rolePasswordInput').value = ''; openModal('roleModal'); setTimeout(() => document.getElementById('rolePasswordInput').focus(), 80); }
     function authenticateRole() {
-      const role = document.getElementById('roleSelect').value;
-      const pass = document.getElementById('rolePasswordInput').value.trim();
+      const role = document.getElementById('roleSelect').value, pass = document.getElementById('rolePasswordInput').value.trim();
       if (role === 'customer') { closeModal('roleModal'); switchView('customer'); return; }
-      if (ROLE_PASSWORDS[role] !== pass) return showToast('Wrong Password! Check table', 'error');
+      if (ROLE_PASSWORDS[role] !== pass) return showToast('Wrong Password!', 'error');
       document.getElementById('rolePasswordInput').value = '';
       closeModal('roleModal'); switchView(role);
       showToast(`✅ Unlocked ${role.toUpperCase()} Console`);
@@ -1490,11 +1638,10 @@
 
     function renderOpsKpis() {
       const gmv = orders.reduce((s, o) => s + o.total, 0);
-      const avgRating = orders.filter(o => o.rating).length ? (orders.filter(o => o.rating).reduce((s, o) => s + o.rating, 0) / orders.filter(o => o.rating).length).toFixed(1) : '5.0';
       document.getElementById('opsKpiRow').innerHTML = `
         <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">TOTAL GMV</div><div class="text-xl font-black text-emerald-700">₹${gmv}</div></div>
         <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">LIVE ORDERS</div><div class="text-xl font-black">${orders.length}</div></div>
-        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">AVG RATING</div><div class="text-xl font-black text-amber-500">${avgRating} ⭐</div></div>
+        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">REGISTERED USERS</div><div class="text-xl font-black text-sky-600">${registeredUsers.length}</div></div>
         <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">CATALOG SKUs</div><div class="text-xl font-black text-slate-900">${products.length} Items</div></div>
       `;
     }
@@ -1503,22 +1650,39 @@
       activeOpsTab = tab;
       const tabs = [{ id: 'orders', label: '📦 6-Stage Orders & Refunds' }];
       if (currentRole === 'shopkeeper' || currentRole === 'admin') {
+        tabs.push({ id: 'users', label: `👥 Live Users & Activity (${registeredUsers.length})` });
         tabs.push({ id: 'chat', label: '💬 Live Customer Chat' });
         tabs.push({ id: 'inventory', label: '🏪 Stock & Upload' });
-        tabs.push({ id: 'fraud', label: '🛡️ Return % & Fraud' });
       }
-      if (currentRole === 'admin') tabs.push({ id: 'apps', label: '⭐ Feedback & Partner Apps' });
+      if (currentRole === 'admin') tabs.push({ id: 'cloud', label: '☁️ Cloud & Supabase' });
 
       document.getElementById('opsTabsBar').innerHTML = tabs.map(t => `<button onclick="setOpsTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap ${activeOpsTab === t.id ? 'bg-slate-950 text-amber-300' : 'bg-white border border-slate-200'}">${t.label}</button>`).join('');
-      ['Orders','Chat','Inventory','Apps','Fraud'].forEach(p => document.getElementById(`opsTab${p}`).classList.add('hidden'));
-      const m = { orders: 'Orders', chat: 'Chat', inventory: 'Inventory', apps: 'Apps', fraud: 'Fraud' };
+      ['Orders','Users','Chat','Inventory','Cloud'].forEach(p => document.getElementById(`opsTab${p}`).classList.add('hidden'));
+      const m = { orders: 'Orders', users: 'Users', chat: 'Chat', inventory: 'Inventory', cloud: 'Cloud' };
       document.getElementById(`opsTab${m[tab]}`).classList.remove('hidden');
 
       if (tab === 'orders') renderOpsOrders();
+      if (tab === 'users') { loadSupabaseUsers(); renderOpsUsers(); }
       if (tab === 'chat') renderAdminLiveChat();
       if (tab === 'inventory') renderOpsInventory();
-      if (tab === 'apps') renderOpsAppsAndFeedback();
-      if (tab === 'fraud') { renderCustomerReturnMonitor(); renderFraudLogs(); }
+      if (tab === 'cloud') renderOpsCloudAndMisc();
+    }
+
+    function renderOpsUsers() {
+      const box = document.getElementById('opsUsersList');
+      if (!registeredUsers.length) { box.innerHTML = `<div class="text-xs text-slate-400 col-span-full">No accounts logged in yet.</div>`; return; }
+      box.innerHTML = registeredUsers.map(u => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <strong class="text-sm text-slate-900">${u.full_name}</strong>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${u.is_online ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${u.is_online ? '🟢 ONLINE' : 'Offline'}</span>
+          </div>
+          <div class="text-slate-600">📱 ${u.phone} • 📧 ${u.email}</div>
+          <div class="text-[11px] text-slate-500">Hub: <strong>${u.city}</strong> • Via: ${u.login_method}</div>
+          <div class="p-2 rounded-xl bg-white border text-[11px] text-emerald-800 font-bold">👆 Last Touch: ${u.last_action}</div>
+          <div class="text-[10px] text-slate-400">Active: ${u.last_seen}</div>
+        </div>
+      `).join('');
     }
 
     function renderOpsOrders() {
@@ -1531,145 +1695,42 @@
             <span class="px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 font-bold">Stage ${(o.stageIndex ?? 0) + 1}/6: ${o.status}</span>
           </div>
           <div class="text-slate-600">📍 ${o.location}<br>💰 <strong>₹${o.total}</strong> | ${o.paymentMode} (UTR: <code>${o.utr}</code> — <strong>${o.utrStatus}</strong>) | Customer Delivery OTP: <code class="bg-amber-200 px-1.5 rounded font-black">${o.deliveryOtp}</code></div>
-
-          <!-- Items & Photo Refund Approval -->
           <div class="bg-white p-2.5 rounded-xl border space-y-1.5">
             ${o.items.map((i, idx) => `
               <div class="flex flex-wrap justify-between items-center gap-2">
                 <span>${i.name} ×${i.qty} ${i.refundStatus && i.refundStatus !== 'None' ? `<strong class="text-rose-600">[Refund: ${i.refundStatus} — ${i.refundReason}]</strong>` : ''}</span>
-                ${i.refundPhoto ? `<a href="${i.refundPhoto}" target="_blank" class="text-sky-600 underline font-bold">🖼️ View Issue Photo</a>` : ''}
-                ${(currentRole === 'shopkeeper' || currentRole === 'admin') && i.refundStatus === 'Pending Approval' ? `
-                  <div class="flex gap-1">
-                    <button onclick="decideItemRefund('${o.id}',${idx},'Approved')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">✅ Approve</button>
-                    <button onclick="decideItemRefund('${o.id}',${idx},'Rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">❌ Reject</button>
-                  </div>
-                ` : ''}
+                ${i.refundPhoto ? `<a href="${i.refundPhoto}" target="_blank" class="text-sky-600 underline font-bold">🖼️ Issue Photo</a>` : ''}
+                ${(currentRole === 'shopkeeper' || currentRole === 'admin') && i.refundStatus === 'Pending Approval' ? `<div class="flex gap-1"><button onclick="decideItemRefund('${o.id}',${idx},'Approved')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">✅ Approve</button><button onclick="decideItemRefund('${o.id}',${idx},'Rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">❌ Reject</button></div>` : ''}
               </div>
             `).join('')}
           </div>
-
-          <!-- 6-Stage Role Action Buttons -->
           <div class="flex flex-wrap gap-2">
-            ${(currentRole === 'shopkeeper' || currentRole === 'admin') && o.paymentMode === 'UPI' ? `
-              <button onclick="updateUtr('${o.id}','Verified')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">✅ Accept UTR</button>
-              <button onclick="updateUtr('${o.id}','Rejected')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">❌ Reject UTR</button>
-            ` : ''}
-            ${(currentRole === 'shopkeeper' || currentRole === 'admin') && (o.stageIndex ?? 0) === 0 ? `
-              <button onclick="advanceStage('${o.id}',1)" class="px-3 py-1.5 rounded-xl bg-teal-700 text-white font-bold">✔️ Stage 2: Accept Order</button>
-            ` : ''}
-            ${(currentRole === 'picker' || currentRole === 'admin') && (o.stageIndex ?? 0) <= 1 ? `
-              <button onclick="advanceStage('${o.id}',2)" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">📦 Stage 3: Mark Packing</button>
-            ` : ''}
-            ${(currentRole === 'rider' || currentRole === 'admin') && (o.stageIndex ?? 0) <= 2 ? `
-              <button onclick="advanceStage('${o.id}',3)" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold">🛵 Stage 4: Out for Delivery</button>
-            ` : ''}
-            ${(currentRole === 'rider' || currentRole === 'admin') && (o.stageIndex ?? 0) === 3 ? `
-              <button onclick="openRiderDeliverModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold">🏁 Stage 5: Verify OTP & Deliver</button>
-            ` : ''}
+            ${(currentRole === 'shopkeeper' || currentRole === 'admin') && o.paymentMode === 'UPI' ? `<button onclick="updateUtr('${o.id}','Verified')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">✅ Accept UTR</button><button onclick="updateUtr('${o.id}','Rejected')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">❌ Reject UTR</button>` : ''}
+            ${(currentRole === 'shopkeeper' || currentRole === 'admin') && (o.stageIndex ?? 0) === 0 ? `<button onclick="advanceStage('${o.id}',1)" class="px-3 py-1.5 rounded-xl bg-teal-700 text-white font-bold">✔️ Stage 2: Accept Order</button>` : ''}
+            ${(currentRole === 'picker' || currentRole === 'admin') && (o.stageIndex ?? 0) <= 1 ? `<button onclick="advanceStage('${o.id}',2)" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">📦 Stage 3: Packing</button>` : ''}
+            ${(currentRole === 'rider' || currentRole === 'admin') && (o.stageIndex ?? 0) <= 2 ? `<button onclick="advanceStage('${o.id}',3)" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold">🛵 Stage 4: Out for Delivery</button>` : ''}
+            ${(currentRole === 'rider' || currentRole === 'admin') && (o.stageIndex ?? 0) === 3 ? `<button onclick="openRiderDeliverModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold">🏁 Stage 5: Verify OTP & Deliver</button>` : ''}
             <button onclick="downloadOfficialPdf('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-bold">📄 PDF Bill</button>
           </div>
         </div>
       `).join('');
     }
 
-    function advanceStage(id, nextIdx) {
-      const o = orders.find(x => x.id === id);
-      if (o) { o.stageIndex = nextIdx; o.status = DELIVERY_STAGES[nextIdx]; localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); showToast(`${id} → ${o.status}`); }
-    }
-    function updateUtr(id, st) { const o = orders.find(x => x.id === id); if (o) { o.utrStatus = st; localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); } }
-    function decideItemRefund(id, idx, st) { const o = orders.find(x => x.id === id); if (o) { o.items[idx].refundStatus = st; localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); renderCustomerReturnMonitor(); showToast(`Refund ${st}`); } }
+    function advanceStage(id, nextIdx) { const o = orders.find(x => x.id === id); if (o) { o.stageIndex = nextIdx; o.status = DELIVERY_STAGES[nextIdx]; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); showToast(`${id} → ${o.status}`); } }
+    function updateUtr(id, st) { const o = orders.find(x => x.id === id); if (o) { o.utrStatus = st; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); } }
+    function decideItemRefund(id, idx, st) { const o = orders.find(x => x.id === id); if (o) { o.items[idx].refundStatus = st; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); showToast(`Refund ${st}`); } }
 
-    // Rider Delivery OTP + Proof Photo Verification
-    function openRiderDeliverModal(orderId) {
-      activeRiderDeliverId = orderId;
-      document.getElementById('riderOtpInput').value = '';
-      document.getElementById('riderProofFile').value = '';
-      openModal('riderDeliverModal');
-    }
+    function openRiderDeliverModal(id) { activeRiderDeliverId = id; openModal('riderDeliverModal'); }
     function completeRiderDelivery() {
-      const o = orders.find(x => x.id === activeRiderDeliverId);
-      if (!o) return;
-      const enteredOtp = document.getElementById('riderOtpInput').value.trim();
+      const o = orders.find(x => x.id === activeRiderDeliverId); if (!o) return;
+      if (document.getElementById('riderOtpInput').value.trim() !== o.deliveryOtp) return showToast('❌ Invalid Delivery OTP!', 'error');
       const fileInp = document.getElementById('riderProofFile');
-      if (enteredOtp !== o.deliveryOtp) return showToast('❌ Invalid Customer Delivery OTP!', 'error');
-      if (!fileInp.files || !fileInp.files[0]) return showToast('Please upload/capture Delivery Proof Photo!', 'error');
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        o.proofPhoto = e.target.result;
-        o.stageIndex = 4;
-        o.status = DELIVERY_STAGES[4];
-        localStorage.setItem('zippixy_v8_orders', JSON.stringify(orders));
-        pushLiveSync({});
-        closeModal('riderDeliverModal');
-        renderOpsOrders();
-        showToast('🏁 OTP Verified & Proof Photo Uploaded! Order Delivered.');
-      };
-      reader.readAsDataURL(fileInp.files[0]);
+      if (!fileInp.files || !fileInp.files[0]) return showToast('Upload Delivery Proof Photo!', 'error');
+      const r = new FileReader();
+      r.onload = (e) => { o.proofPhoto = e.target.result; o.stageIndex = 4; o.status = DELIVERY_STAGES[4]; localStorage.setItem('zippixy_v9_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('riderDeliverModal'); renderOpsOrders(); showToast('🏁 Order Delivered!'); };
+      r.readAsDataURL(fileInp.files[0]);
     }
 
-    // ==================== SMART AI + LIVE CHAT ====================
-    function toggleAiChat(show) { document.getElementById('aiChatBox').classList.toggle('hidden', !show); if (show) renderChatWindow(); }
-    function setChatMode(m) {
-      chatMode = m;
-      document.getElementById('chatTabAi').className = m === 'ai' ? 'flex-1 py-1.5 rounded-xl bg-white text-slate-950 shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
-      document.getElementById('chatTabLive').className = m === 'live' ? 'flex-1 py-1.5 rounded-xl bg-rose-600 text-white shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
-      renderChatWindow();
-    }
-    let aiHistory = [{ sender: 'bot', text: 'Hi! Ask me any product price/stock, city availability, 6-stage tracking, refund rules, or switch to 🔴 Live Agent Chat!' }];
-
-    function renderChatWindow() {
-      const box = document.getElementById('aiMessages');
-      if (chatMode === 'ai') {
-        box.innerHTML = aiHistory.map(m => m.sender === 'user'
-          ? `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-8 text-right font-medium">${m.text}</div>`
-          : `<div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none mr-5 text-slate-700">${m.text}</div>`
-        ).join('');
-      } else {
-        box.innerHTML = liveChatMessages.map(m => m.sender === 'customer'
-          ? `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-8 text-right font-medium">${m.text}<div class="text-[9px] text-emerald-200">${m.time}</div></div>`
-          : `<div class="bg-slate-900 text-white p-2.5 rounded-2xl rounded-tl-none mr-6"><div class="text-[9px] font-bold text-amber-300">🛡️ ${m.name}</div>${m.text}<div class="text-[9px] text-slate-400">${m.time}</div></div>`
-        ).join('');
-      }
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function sendCustomerChat() {
-      const inp = document.getElementById('aiInput'), txt = inp.value.trim();
-      if (!txt) return; inp.value = '';
-      if (chatMode === 'live' || txt.toLowerCase().includes('agent')) {
-        if (chatMode !== 'live') setChatMode('live');
-        liveChatMessages.push({ sender: 'customer', name: customerUser?.name || 'Customer', phone: customerUser?.phone || '', text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
-        localStorage.setItem('zippixy_v8_chat', JSON.stringify(liveChatMessages));
-        document.getElementById('adminAlertDot').classList.remove('hidden');
-        pushLiveSync({ type: 'LIVE_CHAT' }); renderChatWindow();
-        showToast('🔴 Message sent live to Admin/Shopkeeper!'); return;
-      }
-
-      aiHistory.push({ sender: 'user', text: txt });
-      const q = txt.toLowerCase();
-      let reply = `⚡ I can check any of our 30 products, 55 cities, order status, or refunds. Need a human? Switch to <strong>🔴 Live Agent Chat</strong> or call <strong>+91 ${SUPPORT_PHONE}</strong>!`;
-      const prod = products.find(p => q.split(' ').some(w => w.length > 3 && (p.name.toLowerCase().includes(w) || (p.hindi || '').includes(w))));
-      if (prod) reply = `🏷️ <strong>${prod.name} (${prod.hindi || ''})</strong> — ₹${getEffectivePrice(prod.price)} (${prod.unit}) • Stock available: <strong>${prod.stockQty ?? 28} units</strong>.`;
-      else if (q.includes('refund') || q.includes('return')) reply = `↩️ Go to the <strong>Orders</strong> tab, click <strong>Request Refund</strong> on any item, select the reason & upload a photo of the issue.`;
-      else if (q.includes('otp') || q.includes('stage') || q.includes('track')) reply = `📦 Every order goes through 6 stages (Placed → Accepted → Packing → Out for Delivery → Delivered → Feedback). When Out for Delivery, share your 4-digit Delivery OTP with the rider.`;
-      else if (q.includes('upi') || q.includes('5%')) reply = `📱 Pay via <code>${MERCHANT_UPI_ID}</code> for an automatic <strong>Extra 5% Instant Discount</strong>!`;
-      else if (q.includes('founder') || q.includes('owner')) reply = `🚀 Founded by <strong>Gyandhan Kumar Chaurasiya</strong> (A Class 11 Student), Main HQ: New Delhi (Delhi NCR).`;
-      aiHistory.push({ sender: 'bot', text: reply }); renderChatWindow();
-    }
-
-    function renderAdminLiveChat() {
-      const box = document.getElementById('adminLiveChatFeed'); if (!box) return;
-      box.innerHTML = liveChatMessages.map(m => `<div class="p-2.5 rounded-xl ${m.sender === 'admin' ? 'bg-emerald-50 border border-emerald-200 ml-8' : 'bg-white border mr-8'}"><div class="text-[10px] font-extrabold ${m.sender === 'admin' ? 'text-emerald-800' : 'text-rose-600'}">${m.sender === 'admin' ? '🛡️ You' : `👤 ${m.name} (${m.phone})`} • ${m.time}</div><div>${m.text}</div></div>`).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-    function sendAdminLiveReply() {
-      const inp = document.getElementById('adminReplyInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
-      liveChatMessages.push({ sender: 'admin', name: `${currentRole.toUpperCase()} Support`, text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
-      localStorage.setItem('zippixy_v8_chat', JSON.stringify(liveChatMessages)); pushLiveSync({ type: 'LIVE_CHAT' }); renderAdminLiveChat();
-    }
-
-    // ==================== INVENTORY, FEEDBACK, PARTNER & RETURN MONITOR ====================
     function addNewProduct() {
       const name = document.getElementById('newProdName').value.trim(), hindi = document.getElementById('newProdHindi').value.trim();
       const price = Number(document.getElementById('newProdPrice').value), mrp = Number(document.getElementById('newProdMrp').value);
@@ -1677,12 +1738,7 @@
       const category = document.getElementById('newProdCat').value, desc = document.getElementById('newProdDesc').value.trim() || 'Fresh item.';
       const fileInp = document.getElementById('newProdFile');
       if (!name || !price || !mrp) return showToast('Enter Name, Price & MRP', 'error');
-
-      const save = (img) => {
-        products.unshift({ id: Date.now(), name, hindi, price, mrp, unit, stockQty, category, desc, img });
-        localStorage.setItem('zippixy_v8_products', JSON.stringify(products)); pushLiveSync({});
-        renderOpsInventory(); renderCategories(); renderProducts(); showToast('🚀 SKU Published!');
-      };
+      const save = (img) => { products.unshift({ id: Date.now(), name, hindi, price, mrp, unit, stockQty, category, desc, img }); localStorage.setItem('zippixy_v9_products', JSON.stringify(products)); renderOpsInventory(); renderCategories(); renderProducts(); showToast('🚀 SKU Published!'); };
       if (fileInp.files && fileInp.files[0]) { const r = new FileReader(); r.onload = (e) => save(e.target.result); r.readAsDataURL(fileInp.files[0]); }
       else save('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80');
     }
@@ -1692,41 +1748,36 @@
         <div class="p-3 rounded-2xl border bg-slate-50 space-y-2 text-xs">
           <div class="flex items-center gap-2.5"><img src="${p.img}" class="w-11 h-11 rounded-xl object-cover border" /><div class="min-w-0"><div class="font-extrabold truncate">${p.name}</div><div class="text-[10px] text-emerald-700 font-bold">₹${p.price} • Stock: ${p.stockQty ?? 28}</div></div></div>
           <div class="flex gap-1.5">
-            <button onclick="editQty(${p.id})" class="flex-1 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">📦 Edit Qty</button>
+            <button onclick="editQty(${p.id})" class="flex-1 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">📦 Qty</button>
             <button onclick="editPrice(${p.id})" class="flex-1 py-1 rounded-lg bg-slate-200 font-bold text-[10px]">₹ Price</button>
             <button onclick="delSku(${p.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">🗑️</button>
           </div>
         </div>
       `).join('');
     }
-    function editQty(id) { const p = products.find(x => x.id === id); const v = prompt(`Stock Quantity for ${p.name}:`, p.stockQty ?? 28); if (v !== null && !isNaN(v)) { p.stockQty = Math.max(0, Number(v)); localStorage.setItem('zippixy_v8_products', JSON.stringify(products)); pushLiveSync({}); renderOpsInventory(); renderProducts(); } }
-    function editPrice(id) { const p = products.find(x => x.id === id); const v = prompt(`Selling Price (₹) for ${p.name}:`, p.price); if (v && !isNaN(v)) { p.price = Number(v); localStorage.setItem('zippixy_v8_products', JSON.stringify(products)); pushLiveSync({}); renderOpsInventory(); renderProducts(); } }
-    function delSku(id) { products = products.filter(x => x.id !== id); localStorage.setItem('zippixy_v8_products', JSON.stringify(products)); pushLiveSync({}); renderOpsInventory(); renderProducts(); }
+    function editQty(id) { const p = products.find(x => x.id === id); const v = prompt(`Stock Qty for ${p.name}:`, p.stockQty ?? 28); if (v !== null && !isNaN(v)) { p.stockQty = Math.max(0, Number(v)); localStorage.setItem('zippixy_v9_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
+    function editPrice(id) { const p = products.find(x => x.id === id); const v = prompt(`Price (₹) for ${p.name}:`, p.price); if (v && !isNaN(v)) { p.price = Number(v); localStorage.setItem('zippixy_v9_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
+    function delSku(id) { products = products.filter(x => x.id !== id); localStorage.setItem('zippixy_v9_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); }
 
     function openPartnerModal(t) { partnerModalType = t; document.getElementById('partnerModalTitle').textContent = t === 'Rider' ? '🛵 Rider Application' : '🏪 Franchise Application'; openModal('partnerModal'); }
     function submitPartnerApplication() {
       const name = document.getElementById('appNameInput').value.trim(), phone = document.getElementById('appPhoneInput').value.trim(), city = document.getElementById('appCityInput').value.trim(), extra = document.getElementById('appExtraInput').value.trim();
       if (!name || phone.length < 10 || !city || !extra) return showToast('Fill all fields', 'error');
       partnerApps.unshift({ id: 'APP-' + Math.floor(1000 + Math.random() * 9000), type: partnerModalType, name, phone, city, extra, status: 'Pending' });
-      localStorage.setItem('zippixy_v8_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('partnerModal'); showToast('✅ Application Submitted!');
+      localStorage.setItem('zippixy_v9_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('partnerModal'); showToast('✅ Application Submitted!');
     }
-    function renderOpsAppsAndFeedback() {
-      const fb = orders.filter(o => o.rating);
-      document.getElementById('opsFeedbackList').innerHTML = fb.length ? fb.map(o => `<div class="p-3 rounded-2xl border bg-amber-50/50 text-xs"><strong>${o.id}</strong> (${o.customerName}) — <strong>${o.rating} ⭐</strong>: "${o.feedbackText}"</div>`).join('') : '<div class="text-xs text-slate-400">No customer reviews yet.</div>';
-      document.getElementById('opsAppsList').innerHTML = partnerApps.length ? partnerApps.map(a => `<div class="p-3 rounded-2xl border bg-slate-50 flex justify-between items-center text-xs"><div><strong>${a.id} [${a.type}]</strong> ${a.name} (+91 ${a.phone}) — ${a.city} (${a.extra}) • <strong>${a.status}</strong></div><button onclick="aSt('${a.id}','Approved')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold">Approve</button></div>`).join('') : '<div class="text-xs text-slate-400">No applications yet.</div>';
-    }
-    function aSt(id, s) { const a = partnerApps.find(x => x.id === id); if (a) { a.status = s; localStorage.setItem('zippixy_v8_apps', JSON.stringify(partnerApps)); renderOpsAppsAndFeedback(); } }
 
-    function renderCustomerReturnMonitor() {
+    function renderOpsCloudAndMisc() {
+      const fb = orders.filter(o => o.rating);
+      document.getElementById('opsFeedbackList').innerHTML = fb.length ? fb.map(o => `<div class="p-3 rounded-2xl border bg-amber-50/50 text-xs"><strong>${o.id}</strong> (${o.customerName}) — <strong>${o.rating} ⭐</strong>: "${o.feedbackText}"</div>`).join('') : '<div class="text-xs text-slate-400">No reviews yet.</div>';
+      document.getElementById('opsAppsList').innerHTML = partnerApps.length ? partnerApps.map(a => `<div class="p-3 rounded-2xl border bg-slate-50 flex justify-between items-center text-xs"><div><strong>${a.id} [${a.type}]</strong> ${a.name} (${a.phone}) — ${a.city} • <strong>${a.status}</strong></div><button onclick="aSt('${a.id}','Approved')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold">Approve</button></div>`).join('') : '<div class="text-xs text-slate-400">No partner applications yet.</div>';
+
       const box = document.getElementById('customerReturnTable'), stats = {};
       orders.forEach(o => { const k = `${o.customerName} (${o.customerPhone})`; if (!stats[k]) stats[k] = { t: 0, r: 0 }; o.items.forEach(i => { stats[k].t += i.qty; if (i.refundStatus && i.refundStatus !== 'None') stats[k].r += i.qty; }); });
       const entries = Object.entries(stats);
-      box.innerHTML = entries.length ? entries.map(([c, s]) => {
-        const rate = s.t ? Math.round((s.r / s.t) * 100) : 0;
-        return `<div class="p-3 rounded-2xl border ${rate >= 30 ? 'border-rose-300 bg-rose-50' : 'bg-slate-50'} text-xs flex justify-between"><strong>${c}</strong><span class="font-black ${rate >= 30 ? 'text-rose-600' : 'text-emerald-700'}">${rate}% Return</span></div>`;
-      }).join('') : '<div class="text-xs text-slate-400">No order history yet.</div>';
+      box.innerHTML = entries.length ? entries.map(([c, s]) => { const rate = s.t ? Math.round((s.r / s.t) * 100) : 0; return `<div class="p-3 rounded-2xl border ${rate >= 30 ? 'border-rose-300 bg-rose-50' : 'bg-slate-50'} text-xs flex justify-between"><strong>${c}</strong><span class="font-black ${rate >= 30 ? 'text-rose-600' : 'text-emerald-700'}">${rate}% Return</span></div>`; }).join('') : '<div class="text-xs text-slate-400">No order telemetry yet.</div>';
     }
-    function renderFraudLogs() { document.getElementById('fraudLogList').innerHTML = fraudLogs.length ? fraudLogs.map(l => `<div class="p-2 rounded bg-rose-50 text-rose-800">${l}</div>`).join('') : '<div class="text-slate-400">No fraud attempts logged.</div>'; }
+    function aSt(id, s) { const a = partnerApps.find(x => x.id === id); if (a) { a.status = s; localStorage.setItem('zippixy_v9_apps', JSON.stringify(partnerApps)); renderOpsCloudAndMisc(); } }
 
     function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
     function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
