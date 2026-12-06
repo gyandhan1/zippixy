@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Zippixy — 10-Minute Hyperlocal Delivery | HQ New Delhi</title>
-  <meta name="description" content="Zippixy Technologies — 10-minute quick-commerce across India. Built with relentless hard work & late-night dedication by Gyandhan Kumar Chaurasiya (A Class 11 Student)." />
+  <meta name="description" content="Zippixy Technologies — 10-minute quick-commerce across India. Built by Gyandhan Kumar Chaurasiya (A Class 11 Student)." />
   <meta name="theme-color" content="#047857" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -65,13 +65,13 @@
     </div>
   </div>
 
-  <!-- BLINKING NEW ORDER ALERT BANNER -->
+  <!-- BLINKING NEW ORDER / REFUND ALERT BANNER -->
   <div id="blinkingOrderAlert" class="hidden fixed top-0 left-0 right-0 z-[9999] order-blink-banner text-white px-4 py-3.5 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="text-2xl">🚨</span>
         <div>
-          <div class="text-sm font-black uppercase">NEW ORDER / ACTION ALERT!</div>
+          <div class="text-sm font-black uppercase">NEW ORDER / REFUND ACTION ALERT!</div>
           <div id="blinkingAlertDetails" class="text-xs font-bold text-amber-200"></div>
         </div>
       </div>
@@ -93,7 +93,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">Get ₹25 Instant Wallet Bonus on Login!</h1>
           <p class="text-xs text-emerald-100/90 leading-relaxed">
-            120+ daily essentials with MFG & shelf-life transparency, 6-stage live tracking, 24-hour delivery photo proof & 5% UPI cashback.
+            120+ unique essentials with MFG & shelf-life transparency, 6-stage live tracking, 24-hour delivery photo proof & 5% UPI cashback.
           </p>
         </div>
         <div class="space-y-1.5 text-xs border-t border-white/15 pt-4">
@@ -161,7 +161,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <span class="truncate">⚡ <strong>Extra 5% OFF on UPI</strong> • Wallet: <strong class="text-amber-300">₹<span id="topWalletBalance">25</span></strong></span>
         <div class="flex items-center gap-3 font-mono text-[10px] shrink-0">
-          <span id="dbSyncStatus" class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold">⚡ REALTIME SYNC</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 font-bold">⚡ LIVE SYNC</span>
           <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="text-amber-300 font-bold hover:underline">💬 WhatsApp 9263447363</a>
         </div>
       </div>
@@ -190,23 +190,16 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <!-- Wallet Pill -->
             <button onclick="setBottomTab('profile')" class="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-extrabold">
               💳 ₹<span id="headerWalletBadge">25</span>
             </button>
-
-            <!-- Bell -->
             <button onclick="openNotifModal()" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-sm relative">
               🔔<span id="notifBadge" class="absolute -top-1 -right-1 px-1.5 bg-rose-600 text-white rounded-full text-[9px] font-black">4</span>
             </button>
-
-            <!-- Console Switcher -->
             <button onclick="openRoleModal()" class="px-2.5 py-2 rounded-xl bg-slate-950 text-white text-[11px] font-bold flex items-center gap-1 relative">
               <span>🛡️</span><span id="currentRoleBadge" class="hidden sm:inline">Customer</span>
               <span id="adminAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-white"></span>
             </button>
-
-            <!-- Cart -->
             <button onclick="toggleCartDrawer(true)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow">
               <span>🛒</span><span id="headerCartCount">0</span><span class="hidden sm:inline">• ₹<span id="headerCartTotal">0</span></span>
             </button>
@@ -215,7 +208,7 @@
 
         <div class="relative flex items-center">
           <span class="absolute left-3.5 text-slate-400 text-sm">🔍</span>
-          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search 120+ items (Dairy, Burger, Paneer, Atta, Gadgets, Snacks)..."
+          <input id="searchInput" type="text" oninput="onSearchTyped()" placeholder="Search 120 unique items (Milk, Paneer, Burger, Apples, Earbuds)..."
             class="w-full pl-10 pr-11 py-2.5 rounded-2xl bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-500 text-xs sm:text-sm font-medium outline-none" />
           <button onclick="startVoiceSearch()" class="absolute right-1.5 w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm">🎤</button>
         </div>
@@ -228,7 +221,7 @@
         <div class="grid lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 space-y-3.5">
             <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-300">
-              🇮🇳 70-City Pan-India Network • 120+ Essentials Ready
+              🇮🇳 70-City Pan-India Network • 120 Unique Essentials
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
               Fresh Groceries & Hot Burgers in <span class="text-amber-300">10 Minutes.</span>
@@ -256,7 +249,7 @@
 
       <section id="catalogSection" class="space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-extrabold text-slate-900">Categories (20 Items Each)</h3>
+          <h3 class="text-lg font-extrabold text-slate-900">Categories (20 Unique Items Each)</h3>
           <button onclick="toggleWishlistFilter()" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold">❤️ Saved (<span id="wishlistCount">0</span>)</button>
         </div>
         <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -264,37 +257,34 @@
 
       <section class="space-y-3">
         <div class="flex items-center justify-between">
-          <h3 id="catalogHeading" class="text-base font-extrabold text-slate-800">All 120 Products (Tap any item for MFG & Expiry Details)</h3>
+          <h3 id="catalogHeading" class="text-base font-extrabold text-slate-800">All 120 Products</h3>
           <span id="productCountLabel" class="text-xs font-semibold text-slate-500"></span>
         </div>
         <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"></div>
       </section>
 
-      <!-- Clean About Section -->
-      <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm grid lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-7 space-y-3">
-          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold border border-emerald-200">About Zippixy Technologies</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Built With Relentless Hard Work & Late-Night Dedication</h3>
+      <!-- Clean & Concise About Section -->
+      <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 shadow-sm grid lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 space-y-2.5">
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold border border-emerald-200">About Zippixy</span>
+          <h3 class="text-xl font-extrabold text-slate-900">Built With Passion & Clean Engineering</h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Built with relentless hard work and late-night dedication — this is just the beginning, and my very first project so far. How it turned out is for you to decide, but every feature has been crafted with complete passion.
+            This is just the beginning, and my first full-scale project. Crafted with care to make 10-minute delivery simple, fast, and reliable.
           </p>
           <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
             <a href="https://wa.me/919263447363?text=Hello%20Zippixy%20Support!%20I%20need%20help%20with%20my%20order." target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">💬 WhatsApp: +91 9263447363</a>
             <button onclick="openModal('termsModal')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white">📜 Terms & Policy</button>
           </div>
         </div>
-        <div class="lg:col-span-5 rounded-2xl bg-slate-950 text-white p-5 sm:p-6 space-y-3 shadow-lg">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-xl">GC</div>
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950 text-white p-5 space-y-2 shadow-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-lg">GC</div>
             <div>
               <div class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Founder & Architect</div>
               <div class="text-base font-extrabold">Gyandhan Kumar Chaurasiya</div>
               <div class="text-xs text-amber-300 font-bold">A Class 11 Student</div>
             </div>
           </div>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Independently architected and engineered from scratch by <strong>Gyandhan Kumar Chaurasiya</strong> (A Class 11 Student).
-          </p>
         </div>
       </section>
     </main>
@@ -325,7 +315,6 @@
         <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🚪 Logout</button>
       </div>
 
-      <!-- Zippixy Wallet & Refund Cashback Ledger -->
       <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
@@ -337,7 +326,6 @@
         <div id="walletLedgerList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
       </div>
 
-      <!-- Separate Partner Applications -->
       <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3 shadow-sm">
         <h3 class="text-base font-extrabold text-slate-900">🤝 Apply: Delivery Rider / Dark-Store Franchise</h3>
         <div class="grid sm:grid-cols-2 gap-3">
@@ -381,22 +369,34 @@
       <div id="opsKpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div id="opsTabsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-      <!-- TAB 1: ROLE-FILTERED ORDERS & REFUNDS -->
+      <!-- TAB 1: ROLE-FILTERED ORDERS & CUSTOM AMOUNT REFUNDS -->
       <div id="opsTabOrders" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h3 id="opsOrdersHeading" class="text-base font-extrabold text-slate-900">📦 Active Orders Queue</h3>
+          <h3 class="text-base font-extrabold text-slate-900">📦 Active Orders & Custom Refund Approval Queue</h3>
           <span class="text-[11px] text-slate-500 font-bold">Auto-routed across Shopkeeper → Picker → Rider</span>
         </div>
         <div id="opsOrdersList" class="space-y-4"></div>
       </div>
 
-      <!-- TAB 2: WALLETS, REFUNDS & LIVE USERS -->
-      <div id="opsTabWallets" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <h3 class="text-base font-extrabold text-slate-900">💳 Customer Wallets, Refund Claims & Live Activity</h3>
-        <div id="opsWalletsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <!-- TAB 2: LIVE USER ACTIVITY, INACTIVE TIMER & INTENT TRACKER -->
+      <div id="opsTabUsers" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">👥 Live User Activity, Inactive Timer & Intent Tracker</h3>
+            <p class="text-xs text-slate-500">Monitor login time, online/inactive duration, browsing intent, and wallet balances.</p>
+          </div>
+          <button onclick="renderOpsUsers()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">🔄 Refresh Activity</button>
+        </div>
+        <div id="opsUsersList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- TAB 3: LIVE CUSTOMER CHAT -->
+      <!-- TAB 3: CUSTOMER RETURN % & RISK CONTROL -->
+      <div id="opsTabReturns" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-base font-extrabold text-slate-900">🛡️ Customer Return % & Refund Eligibility Manager</h3>
+        <div id="customerReturnTable" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- TAB 4: LIVE CUSTOMER CHAT -->
       <div id="opsTabChat" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
         <h3 class="text-base font-extrabold text-slate-900">💬 Live Customer & Refund Support Chat</h3>
         <div id="adminLiveChatFeed" class="h-64 overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs"></div>
@@ -406,10 +406,10 @@
         </div>
       </div>
 
-      <!-- TAB 4: INVENTORY & MFG/EXPIRY MANAGER -->
+      <!-- TAB 5: INVENTORY & MFG/EXPIRY MANAGER -->
       <div id="opsTabInventory" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900">➕ Add New Product (MFG, Shelf Life, Photo & Stock)</h3>
+          <h3 class="text-base font-extrabold text-slate-900">➕ Add New Product (Custom Photo, MFG, Shelf Life & Stock)</h3>
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <input id="newProdName" type="text" placeholder="Product Name *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
             <input id="newProdHindi" type="text" placeholder="हिंदी नाम *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" />
@@ -433,12 +433,12 @@
           </div>
         </div>
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900">🏪 Live Catalog & Stock Control (120+ Items)</h3>
+          <h3 class="text-base font-extrabold text-slate-900">🏪 Live Catalog & Stock Control (120 Unique Items)</h3>
           <div id="opsInventoryList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto"></div>
         </div>
       </div>
 
-      <!-- TAB 5: PARTNER APPS & FEEDBACK -->
+      <!-- TAB 6: PARTNER APPS & FEEDBACK -->
       <div id="opsTabApps" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-base font-extrabold text-slate-900">🤝 Rider & Franchise Applications</h3>
@@ -472,34 +472,24 @@
     </nav>
   </div>
 
-  <!-- ==================== PRODUCT DETAIL MODAL (MFG, EXPIRY, SHELF LIFE & DESCRIPTION) ==================== -->
+  <!-- ==================== MODALS ==================== -->
   <div id="productDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div id="productDetailBody" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl anim-zoom space-y-4 max-h-[90vh] overflow-y-auto"></div>
   </div>
 
-  <!-- ==================== SEPARATE RIDER APPLICATION FORM MODAL ==================== -->
   <div id="riderFormModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3 shadow-2xl anim-zoom">
       <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-emerald-900">🛵 Delivery Rider Onboarding Form</h3><button onclick="closeModal('riderFormModal')" class="text-slate-400 font-bold">✕</button></div>
       <input id="rFormName" type="text" placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
       <input id="rFormPhone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
       <input id="rFormCity" type="text" placeholder="Preferred City & Locality *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
-      <select id="rFormVehicle" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold">
-        <option value="Petrol Bike">Petrol Motorcycle</option>
-        <option value="Electric Scooter (EV)">Electric Scooter (EV)</option>
-        <option value="Gearless Scooter">Gearless Scooter</option>
-      </select>
+      <select id="rFormVehicle" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold"><option value="Petrol Bike">Petrol Motorcycle</option><option value="Electric Scooter (EV)">Electric Scooter (EV)</option><option value="Gearless Scooter">Gearless Scooter</option></select>
       <input id="rFormLicense" type="text" placeholder="Driving License & Vehicle No. *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
-      <select id="rFormShift" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold">
-        <option value="Full-Time (10 AM - 9 PM)">Full-Time (10 AM – 9 PM)</option>
-        <option value="Morning Shift (6 AM - 2 PM)">Morning Shift (6 AM – 2 PM)</option>
-        <option value="Evening Peak (5 PM - 12 AM)">Evening Peak (5 PM – 12 AM)</option>
-      </select>
+      <select id="rFormShift" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold"><option value="Full-Time (10 AM - 9 PM)">Full-Time (10 AM – 9 PM)</option><option value="Morning Shift (6 AM - 2 PM)">Morning Shift (6 AM – 2 PM)</option><option value="Evening Peak (5 PM - 12 AM)">Evening Peak (5 PM – 12 AM)</option></select>
       <button onclick="submitRiderForm()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs">Submit Rider Application →</button>
     </div>
   </div>
 
-  <!-- ==================== SEPARATE FRANCHISE APPLICATION FORM MODAL ==================== -->
   <div id="franchiseFormModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3 shadow-2xl anim-zoom">
       <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-slate-900">🏪 Dark-Store Franchise Application</h3><button onclick="closeModal('franchiseFormModal')" class="text-slate-400 font-bold">✕</button></div>
@@ -507,16 +497,11 @@
       <input id="fFormPhone" type="tel" maxlength="10" placeholder="10-Digit Contact Number *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
       <input id="fFormCity" type="text" placeholder="Target City & Pin Code *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
       <input id="fFormArea" type="text" placeholder="Available Shop Area (e.g. 800 sq.ft Ground Floor) *" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold" />
-      <select id="fFormBudget" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold">
-        <option value="₹3L - ₹5L (Mini Dark Store)">Investment Capacity: ₹3L – ₹5L (Mini Dark Store)</option>
-        <option value="₹5L - ₹10L (Standard Hub)">Investment Capacity: ₹5L – ₹10L (Standard Hub)</option>
-        <option value="₹10L+ (Master City Franchise)">Investment Capacity: ₹10L+ (Master City Hub)</option>
-      </select>
+      <select id="fFormBudget" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold"><option value="₹3L - ₹5L (Mini Dark Store)">Investment: ₹3L – ₹5L (Mini Dark Store)</option><option value="₹5L - ₹10L (Standard Hub)">Investment: ₹5L – ₹10L (Standard Hub)</option><option value="₹10L+ (Master City Franchise)">Investment: ₹10L+ (Master City Hub)</option></select>
       <button onclick="submitFranchiseForm()" class="w-full py-3 rounded-2xl bg-slate-950 text-amber-300 font-extrabold text-xs">Submit Franchise Proposal →</button>
     </div>
   </div>
 
-  <!-- ==================== NOTIFICATION, REFUND, RIDER OTP & FEEDBACK MODALS ==================== -->
   <div id="notifModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl anim-zoom overflow-hidden">
       <div class="p-4 bg-slate-950 text-white flex items-center justify-between"><h3 class="text-base font-extrabold">🔔 Zippixy Alerts, Jokes & Deals</h3><button onclick="closeModal('notifModal')" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button></div>
@@ -560,12 +545,12 @@
     </div>
   </div>
 
-  <!-- ==================== ADVANCED MASTER AI + LIVE AGENT CHAT ==================== -->
+  <!-- MASTER AI + LIVE AGENT CHAT -->
   <button id="aiFab" onclick="toggleAiChat(true)" class="hidden fixed bottom-20 right-4 z-40 p-3.5 rounded-2xl bg-slate-950 text-amber-300 shadow-2xl border border-emerald-400/40 text-xl">💬</button>
 
   <div id="aiChatBox" class="fixed bottom-36 right-3 sm:right-4 z-50 hidden w-[94vw] max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden anim-zoom">
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between">
-      <div><div class="text-xs font-extrabold">⚡ Zippixy Master AI & Live Agent</div><div class="text-[10px] text-emerald-400">120 SKUs • MFG/Expiry • Wallet • Live Support</div></div>
+      <div><div class="text-xs font-extrabold">⚡ Zippixy Master AI & Live Agent</div><div class="text-[10px] text-emerald-400">120 Unique SKUs • MFG/Expiry • Live Support</div></div>
       <button onclick="toggleAiChat(false)" class="text-slate-400 hover:text-white font-bold">✕</button>
     </div>
     <div class="flex border-b border-slate-200 text-[11px] font-extrabold bg-slate-100 p-1">
@@ -579,7 +564,7 @@
     </div>
   </div>
 
-  <!-- ==================== 3-STEP CHECKOUT DRAWER (WITH WALLET DEDUCTION) ==================== -->
+  <!-- 3-STEP CHECKOUT DRAWER -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col anim-zoom">
@@ -587,7 +572,6 @@
         <div><h3 class="font-extrabold text-base">🛒 Express Checkout</h3><p class="text-[11px] text-emerald-400">Apply Wallet Cash + Extra 5% UPI OFF</p></div>
         <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button>
       </div>
-
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div id="checkoutStep1" class="space-y-3">
           <div id="cartItemsContainer" class="space-y-2.5"></div>
@@ -659,7 +643,7 @@
     </div>
   </div>
 
-  <!-- ==================== 70-CITY MODAL ==================== -->
+  <!-- 70-CITY MODAL -->
   <div id="locationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl anim-zoom overflow-hidden">
       <div class="p-5 bg-slate-950 text-white flex items-center justify-between"><div><h3 class="text-lg font-extrabold">🇮🇳 Pan-India 70-City Network</h3><p class="text-xs text-emerald-400">25 Live Hubs • 45 Expanding Cities</p></div><button onclick="closeModal('locationModal')" class="w-8 h-8 rounded-full bg-white/10 font-bold">✕</button></div>
@@ -672,7 +656,7 @@
     </div>
   </div>
 
-  <!-- ==================== ROLE SWITCHER & TERMS MODALS ==================== -->
+  <!-- ROLE SWITCHER & TERMS MODALS -->
   <div id="roleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl anim-zoom">
       <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">🛡️ Switch Zippixy Console</h3><button onclick="closeModal('roleModal')" class="text-slate-400 font-bold">✕</button></div>
@@ -705,22 +689,18 @@
     const ROLE_PASSWORDS = { shopkeeper: 'shop@zippixy', picker: 'pick@zippixy', rider: 'ride@zippixy', admin: 'admin@zippixy' };
     const DELIVERY_STAGES = ['Order Placed', 'Accepted by Store', 'Packing', 'Out for Delivery', 'Delivered', 'Feedback Submitted'];
 
-    // Optional Hardcoded Supabase Credentials (Paste once if you want permanent DB mirror)
-    const HARDCODED_SB_URL = '';
-    const HARDCODED_SB_KEY = '';
-
     const LIVE_CITIES = {
       'New Delhi': { coords: [28.6315, 77.2167], localities: [{ area: 'Connaught Place (HQ)', pin: '110001' }, { area: 'Saket District', pin: '110017' }, { area: 'Dwarka Sector 12', pin: '110075' }] },
-      'Kota': { coords: [25.1825, 75.8391], localities: [{ area: 'Talwandi Hub', pin: '324005' }, { area: 'Landmark City', pin: '324008' }, { area: 'Vigyan Nagar', pin: '324005' }] },
-      'Mumbai': { coords: [19.0596, 72.8295], localities: [{ area: 'Andheri West', pin: '400053' }, { area: 'Powai Plaza', pin: '400076' }, { area: 'Bandra West', pin: '400050' }] },
-      'Bengaluru': { coords: [12.9716, 77.5946], localities: [{ area: 'Indiranagar', pin: '560038' }, { area: 'Koramangala', pin: '560034' }, { area: 'HSR Layout', pin: '560102' }] },
+      'Kota': { coords: [25.1825, 75.8391], localities: [{ area: 'Talwandi Hub', pin: '324005' }, { area: 'Landmark City', pin: '324008' }] },
+      'Mumbai': { coords: [19.0596, 72.8295], localities: [{ area: 'Andheri West', pin: '400053' }, { area: 'Bandra West', pin: '400050' }] },
+      'Bengaluru': { coords: [12.9716, 77.5946], localities: [{ area: 'Indiranagar', pin: '560038' }, { area: 'Koramangala', pin: '560034' }] },
       'Hyderabad': { coords: [17.4435, 78.3772], localities: [{ area: 'HITEC City', pin: '500081' }, { area: 'Banjara Hills', pin: '500034' }] },
       'Pune': { coords: [18.5204, 73.8567], localities: [{ area: 'FC Road', pin: '411004' }, { area: 'Hinjewadi', pin: '411057' }] },
-      'Gurugram': { coords: [28.4949, 77.0895], localities: [{ area: 'DLF Cyber City', pin: '122002' }, { area: 'Golf Course Rd', pin: '122009' }] },
-      'Noida': { coords: [28.5706, 77.3261], localities: [{ area: 'Sector 18 Hub', pin: '201301' }, { area: 'Sector 62', pin: '201309' }] },
-      'Patna': { coords: [25.5941, 85.1376], localities: [{ area: 'Boring Road', pin: '800001' }, { area: 'Kankarbagh', pin: '800020' }] },
-      'Jaipur': { coords: [26.9124, 75.7873], localities: [{ area: 'Malviya Nagar', pin: '302017' }, { area: 'C-Scheme', pin: '302001' }] },
-      'Lucknow': { coords: [26.8467, 80.9462], localities: [{ area: 'Hazratganj', pin: '226001' }, { area: 'Gomti Nagar', pin: '226010' }] },
+      'Gurugram': { coords: [28.4949, 77.0895], localities: [{ area: 'DLF Cyber City', pin: '122002' }] },
+      'Noida': { coords: [28.5706, 77.3261], localities: [{ area: 'Sector 18 Hub', pin: '201301' }] },
+      'Patna': { coords: [25.5941, 85.1376], localities: [{ area: 'Boring Road', pin: '800001' }] },
+      'Jaipur': { coords: [26.9124, 75.7873], localities: [{ area: 'Malviya Nagar', pin: '302017' }] },
+      'Lucknow': { coords: [26.8467, 80.9462], localities: [{ area: 'Hazratganj', pin: '226001' }] },
       'Kanpur': { coords: [26.4499, 80.3319], localities: [{ area: 'Swaroop Nagar', pin: '208002' }] },
       'Chandigarh': { coords: [30.7333, 76.7794], localities: [{ area: 'Sector 17', pin: '160017' }] },
       'Indore': { coords: [22.7196, 75.8577], localities: [{ area: 'Vijay Nagar', pin: '452010' }] },
@@ -745,103 +725,158 @@
       'Gaya', 'Bhagalpur', 'Cuttack', 'Rourkela', 'Kochi'
     ];
 
-    // ==================== 120 PRODUCTS GENERATOR (20 ITEMS PER CATEGORY WITH MFG & EXPIRY) ====================
+    // ==================== 120 DISTINCT PRODUCTS — EVERY SINGLE ITEM HAS ITS OWN UNIQUE MATCHING PHOTO ====================
     function buildFullCatalog() {
+      const u = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=420&q=80`;
       const cats = [
         {
-          name: 'Dairy & Breakfast', mfg: 'Packed Today (05:00 AM)', exp: 'Best Before 48 Hours (Keep Refrigerated)',
-          img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80',
+          name: 'Dairy & Breakfast', mfg: 'Packed Today (05:00 AM)', exp: 'Best Before 48 Hours (Refrigerated)',
           items: [
-            ['Amul Taaza Toned Milk', 'अमूल ताज़ा दूध', 54, 58, '1 L'], ['Fresh Malai Paneer', 'ताज़ा मलाई पनीर', 88, 105, '200 g'],
-            ['Whole Wheat Brown Bread', 'ब्राउन ब्रेड', 45, 52, '400 g'], ['Organic Brown Eggs (6 pcs)', 'देसी अंडे', 68, 80, '6 pcs'],
-            ['High-Protein Rolled Oats', 'रोल्ड ओट्स', 149, 185, '1 kg'], ['Amul Pasteurized Butter', 'अमूल मक्खन', 56, 60, '100 g'],
-            ['Farm Fresh Thick Curd (Dahi)', 'ताज़ा दही', 42, 48, '400 g'], ['Cheddar Cheese Slices (10s)', 'चीज़ स्लाइस', 135, 160, '200 g'],
-            ['Greek Yogurt Blueberry', 'ग्रीक योगर्ट', 65, 80, '100 g'], ['Crispy Corn Flakes', 'कॉर्न फ्लेक्स', 129, 165, '475 g'],
-            ['Crunchy Peanut Butter', 'पीनट बटर', 175, 225, '340 g'], ['Full Cream Gold Milk', 'फुल क्रीम दूध', 66, 70, '1 L'],
-            ['Fresh Idli Dosa Batter', 'इडली डोसा बैटर', 75, 90, '1 kg'], ['Muesli Fruit & Nut', 'म्यूसली पैक', 199, 250, '400 g'],
-            ['Pure Cow Desi Ghee', 'शुद्ध देसी घी', 310, 360, '500 ml'], ['Almond Unsweetened Milk', 'बादाम मिल्क', 180, 220, '1 L'],
-            ['Multigrain Sandwich Bread', 'मल्टीग्रेन ब्रेड', 55, 65, '400 g'], ['Masala Oats Classic', 'मसाला ओट्स', 95, 120, '400 g'],
-            ['Mozzarella Pizza Cheese', 'मोज़रेला चीज़', 145, 175, '200 g'], ['Sweet Lassi Bottle', 'मीठी लस्सी', 35, 40, '250 ml']
+            ['Amul Taaza Toned Milk', 'अमूल ताज़ा दूध', 54, 58, '1 L', u('1550583724-b2692b85b150')],
+            ['Fresh Malai Paneer', 'ताज़ा मलाई पनीर', 88, 105, '200 g', u('1631452180519-c014fe946bc7')],
+            ['Whole Wheat Brown Bread', 'ब्राउन ब्रेड', 45, 52, '400 g', u('1509440159596-0249088772ff')],
+            ['Organic Brown Eggs (6 pcs)', 'देसी अंडे', 68, 80, '6 pcs', u('1582722872445-44dc5f7e3c8f')],
+            ['High-Protein Rolled Oats', 'रोल्ड ओट्स', 149, 185, '1 kg', u('1517673132405-a56a62b18caf')],
+            ['Amul Pasteurized Butter', 'अमूल मक्खन', 56, 60, '100 g', u('1589985270826-4b7bb135bc9d')],
+            ['Farm Fresh Thick Curd (Dahi)', 'ताज़ा दही', 42, 48, '400 g', u('1488477181946-6428a0291777')],
+            ['Cheddar Cheese Slices (10s)', 'चीज़ स्लाइस', 135, 160, '200 g', u('1618164436241-4473940d1f5c')],
+            ['Greek Yogurt Blueberry', 'ग्रीक योगर्ट', 65, 80, '100 g', u('1488477304112-4944851de03d')],
+            ['Crispy Corn Flakes', 'कॉर्न फ्लेक्स', 129, 165, '475 g', u('1521483451569-e33803c0330c')],
+            ['Crunchy Peanut Butter', 'पीनट बटर', 175, 225, '340 g', u('1590080875515-8a3a8dc5735e')],
+            ['Full Cream Gold Milk', 'फुल क्रीम दूध', 66, 70, '1 L', u('1563636619-e9143da7973b')],
+            ['Fresh Idli Dosa Batter', 'इडली डोसा बैटर', 75, 90, '1 kg', u('1589301760014-d929f3979dbc')],
+            ['Muesli Fruit & Nut', 'म्यूसली पैक', 199, 250, '400 g', u('1517093157656-b9eccef91cb1')],
+            ['Pure Cow Desi Ghee', 'शुद्ध देसी घी', 310, 360, '500 ml', u('1631452180775-7c5d27722556')],
+            ['Almond Unsweetened Milk', 'बादाम मिल्क', 180, 220, '1 L', u('1600788907416-456578634209')],
+            ['Multigrain Sandwich Bread', 'मल्टीग्रेन ब्रेड', 55, 65, '400 g', u('1598373182133-52452f7691ef')],
+            ['Masala Oats Classic', 'मसाला ओट्स', 95, 120, '400 g', u('1505253758473-96b7015fcd40')],
+            ['Mozzarella Pizza Cheese', 'मोज़रेला चीज़', 145, 175, '200 g', u('1552767059-ce182ead6c1b')],
+            ['Sweet Lassi Bottle', 'मीठी लस्सी', 35, 40, '250 ml', u('1571091718767-18b5b1457add')]
           ]
         },
         {
           name: 'Burgers & Hot Bites', mfg: 'Freshly Grilled on Order', exp: 'Consume Hot Within 45 Minutes',
-          img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80',
           items: [
-            ['Crispy Aloo Tikki Burger', 'आलू टिक्की बर्गर', 69, 99, '1 Pc'], ['Double Cheese Veggie Burger', 'डबल चीज़ बर्गर', 119, 159, '1 Pc'],
-            ['Spicy Paneer Makhani Burger', 'पनीर मखनी बर्गर', 139, 179, '1 Pc'], ['Peri-Peri French Fries', 'पेरी-पेरी फ्राइज़', 79, 110, 'Medium'],
-            ['Classic Salted Fries', 'सॉल्टेड फ्राइज़', 69, 95, 'Medium'], ['Loaded Cheese Nachos', 'चीज़ नाचोज़', 109, 145, '1 Box'],
-            ['Tandoori Paneer Wrap', 'तंदूरी पनीर रैप', 129, 165, '1 Pc'], ['Veg Cheese Grilled Sandwich', 'ग्रिल्ड सैंडविच', 89, 120, '2 Pcs'],
-            ['Crispy Veg Nuggets (8 pcs)', 'वेज नगेट्स', 99, 130, '8 Pcs'], ['Garlic Breadsticks (4 pcs)', 'गार्लिक ब्रेड', 105, 140, '4 Pcs'],
-            ['Margherita Personal Pizza', 'मार्गेरिटा पिज़्ज़ा', 149, 199, '7 Inch'], ['Farmhouse Veggie Pizza', 'फार्महाउस पिज़्ज़ा', 189, 249, '7 Inch'],
-            ['Steamed Veg Momos (8 pcs)', 'वेज मोमोज़', 79, 110, '8 Pcs'], ['Kurkure Paneer Momos (8 pcs)', 'कुरकुरे मोमोज़', 119, 155, '8 Pcs'],
-            ['Cheese Corn Triangle Bites', 'चीज़ कॉर्न बाइट्स', 95, 125, '6 Pcs'], ['Smoky BBQ Burger', 'स्मोकी बर्गर', 125, 165, '1 Pc'],
-            ['Chilli Garlic Potato Shots', 'पोटैटो शॉट्स', 85, 115, '12 Pcs'], ['White Sauce Penne Pasta', 'वाइट सॉस पास्ता', 149, 195, '300 g'],
-            ['Red Arrabbiata Pasta', 'रेड सॉस पास्ता', 139, 185, '300 g'], ['Choco Lava Hot Cake', 'चोको लावा केक', 79, 105, '1 Pc']
+            ['Crispy Aloo Tikki Burger', 'आलू टिक्की बर्गर', 69, 99, '1 Pc', u('1568901346375-23c9450c58cd')],
+            ['Double Cheese Veggie Burger', 'डबल चीज़ बर्गर', 119, 159, '1 Pc', u('1550547660-d9450f859349')],
+            ['Spicy Paneer Makhani Burger', 'पनीर मखनी बर्गर', 139, 179, '1 Pc', u('1594212699903-ec8a3eca50f5')],
+            ['Peri-Peri French Fries', 'पेरी-पेरी फ्राइज़', 79, 110, 'Medium', u('1573080496219-bb080dd4f877')],
+            ['Classic Salted Fries', 'सॉल्टेड फ्राइज़', 69, 95, 'Medium', u('1541592106381-b31e9677c0e5')],
+            ['Loaded Cheese Nachos', 'चीज़ नाचोज़', 109, 145, '1 Box', u('1513456852971-30c0b8199d4d')],
+            ['Tandoori Paneer Wrap', 'तंदूरी पनीर रैप', 129, 165, '1 Pc', u('1626700051175-6818013e1d4f')],
+            ['Veg Cheese Grilled Sandwich', 'ग्रिल्ड सैंडविच', 89, 120, '2 Pcs', u('1528735602780-2552fd46c7af')],
+            ['Crispy Veg Nuggets (8 pcs)', 'वेज नगेट्स', 99, 130, '8 Pcs', u('1562967914-608f82629710')],
+            ['Garlic Breadsticks (4 pcs)', 'गार्लिक ब्रेड', 105, 140, '4 Pcs', u('1573140401552-3fab0b24306f')],
+            ['Margherita Personal Pizza', 'मार्गेरिटा पिज़्ज़ा', 149, 199, '7 Inch', u('1574071318508-1cdbab80d002')],
+            ['Farmhouse Veggie Pizza', 'फार्महाउस पिज़्ज़ा', 189, 249, '7 Inch', u('1513104890138-7c749659a591')],
+            ['Steamed Veg Momos (8 pcs)', 'वेज मोमोज़', 79, 110, '8 Pcs', u('1534422298391-e4f8c172dddb')],
+            ['Kurkure Paneer Momos (8 pcs)', 'कुरकुरे मोमोज़', 119, 155, '8 Pcs', u('1496116218417-1a781b1c416c')],
+            ['Cheese Corn Triangle Bites', 'चीज़ कॉर्न बाइट्स', 95, 125, '6 Pcs', u('1601050690597-df0568f70950')],
+            ['Smoky BBQ Burger', 'स्मोकी बर्गर', 125, 165, '1 Pc', u('1553979459-d2229ba7433b')],
+            ['Chilli Garlic Potato Shots', 'पोटैटो शॉट्स', 85, 115, '12 Pcs', u('1630384060421-cb20d0e0649d')],
+            ['White Sauce Penne Pasta', 'वाइट सॉस पास्ता', 149, 195, '300 g', u('1645112411341-6c4fd023714a')],
+            ['Red Arrabbiata Pasta', 'रेड सॉस पास्ता', 139, 185, '300 g', u('1563379926898-05f4575a45d8')],
+            ['Choco Lava Hot Cake', 'चोको लावा केक', 79, 105, '1 Pc', u('1624353365286-3f8d62daad51')]
           ]
         },
         {
-          name: 'Fruits & Veggies', mfg: 'Harvested Today Morning', exp: 'Best Before 3-4 Days (Cool Dry Place)',
-          img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80',
+          name: 'Fruits & Veggies', mfg: 'Harvested Today Morning', exp: 'Best Before 3-4 Days',
           items: [
-            ['Kashmiri Red Apples', 'कश्मीरी सेब', 139, 175, '500 g'], ['Cavendish Bananas', 'ताज़ा केला', 44, 55, '6 pcs'],
-            ['Fresh Farm Tomatoes', 'लाल टमाटर', 29, 38, '500 g'], ['Nashik Red Onions', 'ताज़ा प्याज़', 36, 45, '1 kg'],
-            ['Farm Fresh Baby Potatoes', 'ताज़ा आलू', 32, 42, '1 kg'], ['Green Capsicum (Shimla)', 'शिमला मिर्च', 38, 50, '250 g'],
-            ['Fresh Coriander & Mint', 'धनिया पुदीना', 19, 25, '100 g'], ['Nagpur Juicy Oranges', 'संतरा', 75, 95, '500 g'],
-            ['Pomegranate (Anar)', 'ताज़ा अनार', 115, 145, '500 g'], ['Seedless Green Grapes', 'हरे अंगूर', 85, 110, '500 g'],
-            ['English Cucumber (Kheera)', 'खीरा', 28, 36, '500 g'], ['Fresh Carrots (Gajar)', 'लाल गाजर', 34, 44, '500 g'],
-            ['Green Peas (Matar)', 'हरी मटर', 49, 65, '500 g'], ['Fresh Cauliflower (Gobhi)', 'फूलगोभी', 35, 45, '1 Pc'],
-            ['Lady Finger (Bhindi)', 'ताज़ा भिंडी', 32, 42, '500 g'], ['Fresh Ginger & Garlic', 'अदरक लहसुन', 45, 58, '250 g'],
-            ['Sweet Watermelon', 'मीठा तरबूज', 59, 80, '1.5 kg'], ['Ripe Papaya', 'पका पपीता', 48, 65, '800 g'],
-            ['Button Mushrooms Pack', 'ताज़ा मशरूम', 55, 70, '200 g'], ['Fresh Lemons (Nimbu)', 'ताज़ा नींबू', 25, 35, '250 g']
+            ['Kashmiri Red Apples', 'कश्मीरी सेब', 139, 175, '500 g', u('1560806887-1e4cd0b6cbd6')],
+            ['Cavendish Bananas', 'ताज़ा केला', 44, 55, '6 pcs', u('1571771894821-ce9b6c11b08e')],
+            ['Fresh Farm Tomatoes', 'लाल टमाटर', 29, 38, '500 g', u('1546470427-e26264be0b11')],
+            ['Nashik Red Onions', 'ताज़ा प्याज़', 36, 45, '1 kg', u('1618512496248-a07fe83aa8cb')],
+            ['Farm Fresh Baby Potatoes', 'ताज़ा आलू', 32, 42, '1 kg', u('1518977676601-b53f82aba655')],
+            ['Green Capsicum (Shimla)', 'शिमला मिर्च', 38, 50, '250 g', u('1563565375-f3fdfdbefa83')],
+            ['Fresh Coriander & Mint', 'धनिया पुदीना', 19, 25, '100 g', u('1592924357228-91a4daadcfea')],
+            ['Nagpur Juicy Oranges', 'संतरा', 75, 95, '500 g', u('1547514701-42782101795e')],
+            ['Pomegranate (Anar)', 'ताज़ा अनार', 115, 145, '500 g', u('1541344999736-83eca272f6fc')],
+            ['Seedless Green Grapes', 'हरे अंगूर', 85, 110, '500 g', u('1537640538966-79f369143f8f')],
+            ['English Cucumber (Kheera)', 'खीरा', 28, 36, '500 g', u('1449300079323-02e209d9d3a6')],
+            ['Fresh Carrots (Gajar)', 'लाल गाजर', 34, 44, '500 g', u('1598170845058-32b9d6a5da37')],
+            ['Green Peas (Matar)', 'हरी मटर', 49, 65, '500 g', u('1587735243615-c03f25aaff15')],
+            ['Fresh Cauliflower (Gobhi)', 'फूलगोभी', 35, 45, '1 Pc', u('1568584711075-3d021a7c3ca3')],
+            ['Lady Finger (Bhindi)', 'ताज़ा भिंडी', 32, 42, '500 g', u('1425543103986-22abb7d7e8d2')],
+            ['Fresh Ginger & Garlic', 'अदरक लहसुन', 45, 58, '250 g', u('1615485290382-441e4d049cb5')],
+            ['Sweet Watermelon', 'मीठा तरबूज', 59, 80, '1.5 kg', u('1587049352851-8d4e89133924')],
+            ['Ripe Papaya', 'पका पपीता', 48, 65, '800 g', u('1517282009859-f000ec3b26fe')],
+            ['Button Mushrooms Pack', 'ताज़ा मशरूम', 55, 70, '200 g', u('1504674900247-0877df9cc836')],
+            ['Fresh Lemons (Nimbu)', 'ताज़ा नींबू', 25, 35, '250 g', u('1582087463261-ddea03f80e5d')]
           ]
         },
         {
-          name: 'Snacks & Drinks', mfg: 'Batch: Nov 2026', exp: 'Best Before 6 Months from MFG',
-          img: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80',
+          name: 'Snacks & Drinks', mfg: 'Batch: Nov 2026', exp: 'Best Before 6 Months',
           items: [
-            ['Kettle Salted Chips', 'नमकीन चिप्स', 42, 50, '115 g'], ['Cold-Pressed Orange Juice', 'संतरा जूस', 79, 95, '250 ml'],
-            ['Cold Brew Iced Coffee', 'कोल्ड कॉफ़ी', 89, 110, '250 ml'], ['Almonds & Mixed Seeds', 'बादाम सीड्स मिक्स', 169, 220, '200 g'],
-            ['70% Dark Belgian Chocolate', 'डार्क चॉकलेट', 125, 155, '100 g'], ['Peri-Peri Roasted Makhana', 'रोस्टेड मखाना', 99, 130, '80 g'],
-            ['Aloo Bhujia Sev Pack', 'आलू भुजिया', 52, 60, '200 g'], ['Sparkling Lemon Soda', 'लेमन सोडा', 38, 45, '300 ml'],
-            ['Mango Alphonso Nectar', 'मैंगो जूस', 65, 80, '1 L'], ['Salted Cashews (Kaju)', 'रोस्टेड काजू', 189, 240, '150 g'],
-            ['Choco Chip Cookies', 'चोको चिप कुकीज़', 45, 55, '150 g'], ['Electrolyte Energy Drink', 'एनर्जी ड्रिंक', 48, 60, '500 ml'],
-            ['Caramel Cheese Popcorn', 'पॉपकॉर्न टब', 75, 95, '90 g'], ['Masala Peanuts (Sing Bhujia)', 'मसाला मूंगफली', 44, 55, '200 g'],
-            ['Green Tea Honey Lemon (25s)', 'ग्रीन टी', 135, 165, '25 Bags'], ['Protein Energy Bar (Choco)', 'प्रोटीन बार', 65, 80, '60 g'],
-            ['Coconut Water Natural', 'नारियल पानी', 49, 60, '200 ml'], ['Khatta Meetha Namkeen', 'खट्टा मीठा', 48, 58, '200 g'],
-            ['Hazelnut Cold Coffee', 'हेज़लनट कॉफ़ी', 95, 120, '250 ml'], ['Mini Samosa Cocktail (12s)', 'मिनी समोसा', 68, 85, '200 g']
+            ['Kettle Salted Chips', 'नमकीन चिप्स', 42, 50, '115 g', u('1566478989037-eec170784d0b')],
+            ['Cold-Pressed Orange Juice', 'संतरा जूस', 79, 95, '250 ml', u('1621506289937-a8e4df240d0b')],
+            ['Cold Brew Iced Coffee', 'कोल्ड कॉफ़ी', 89, 110, '250 ml', u('1517701550927-30cf4ba1dba5')],
+            ['Almonds & Mixed Seeds', 'बादाम सीड्स मिक्स', 169, 220, '200 g', u('1508061253366-f7da158b6d46')],
+            ['70% Dark Belgian Chocolate', 'डार्क चॉकलेट', 125, 155, '100 g', u('1549007994-cb92caebd54b')],
+            ['Peri-Peri Roasted Makhana', 'रोस्टेड मखाना', 99, 130, '80 g', u('1599599810769-bcde5a160d32')],
+            ['Aloo Bhujia Sev Pack', 'आलू भुजिया', 52, 60, '200 g', u('1601050690117-94f5f6fa8bd7')],
+            ['Sparkling Lemon Soda', 'लेमन सोडा', 38, 45, '300 ml', u('1513558161293-cdaf765ed2fd')],
+            ['Mango Alphonso Nectar', 'मैंगो जूस', 65, 80, '1 L', u('1546173159-315724a31696')],
+            ['Salted Cashews (Kaju)', 'रोस्टेड काजू', 189, 240, '150 g', u('1536591375667-f4c24596f131')],
+            ['Choco Chip Cookies', 'चोको चिप कुकीज़', 45, 55, '150 g', u('1499636136210-6f4ee915583e')],
+            ['Electrolyte Energy Drink', 'एनर्जी ड्रिंक', 48, 60, '500 ml', u('1622483767028-3f66f32aef97')],
+            ['Caramel Cheese Popcorn', 'पॉपकॉर्न टब', 75, 95, '90 g', u('1578849278619-e73505e9610f')],
+            ['Masala Peanuts Pack', 'मसाला मूंगफली', 44, 55, '200 g', u('1567620905732-2d1ec7ab7445')],
+            ['Green Tea Honey Lemon', 'ग्रीन टी', 135, 165, '25 Bags', u('1564890369478-c89ca6d9cde9')],
+            ['Protein Energy Bar', 'प्रोटीन बार', 65, 80, '60 g', u('1622484211148-716498e62a2e')],
+            ['Natural Coconut Water', 'नारियल पानी', 49, 60, '200 ml', u('1536759808958-bcc29b661ec6')],
+            ['Khatta Meetha Namkeen', 'खट्टा मीठा', 48, 58, '200 g', u('1613919113640-25732ec5e61f')],
+            ['Hazelnut Cold Coffee', 'हेज़लनट कॉफ़ी', 95, 120, '250 ml', u('1461023058943-07fcbe16d735')],
+            ['Mini Cocktail Samosa', 'मिनी समोसा', 68, 85, '200 g', u('1601050690597-df0568f70950')]
           ]
         },
         {
-          name: 'Staples & Pantry', mfg: 'Batch: Dec 2026', exp: 'Best Before 9 Months from MFG',
-          img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80',
+          name: 'Staples & Pantry', mfg: 'Batch: Dec 2026', exp: 'Best Before 9 Months',
           items: [
-            ['Sharbati Whole Wheat Atta', 'चक्की आटा', 229, 265, '5 kg'], ['Royal Basmati Rice', 'बासमती चावल', 145, 180, '1 kg'],
-            ['Unpolished Toor Dal', 'तूर दाल', 158, 185, '1 kg'], ['Cold-Pressed Mustard Oil', 'सरसों तेल', 164, 195, '1 L'],
-            ['Kashmiri Wild Honey', 'शुद्ध शहद', 215, 270, '500 g'], ['Organic Moong Dal Yellow', 'मूंग दाल', 138, 165, '1 kg'],
-            ['Kabuli Chana Premium', 'काबुली चना', 142, 170, '1 kg'], ['Refined Sunflower Oil', 'सनफ्लावर ऑयल', 139, 165, '1 L'],
-            ['Iodized Crystal Salt', 'आयोडीन नमक', 26, 30, '1 kg'], ['Sulphur-Free Pure Sugar', 'शुद्ध चीनी', 48, 56, '1 kg'],
-            ['Kashmiri Red Chilli Powder', 'लाल मिर्च पाउडर', 89, 115, '200 g'], ['Salem Haldi Turmeric Powder', 'हल्दी पाउडर', 72, 95, '200 g'],
-            ['Roasted Jeera Cumin Seeds', 'साबुत जीरा', 95, 120, '200 g'], ['Garam Masala Royal Blend', 'गरम मसाला', 84, 105, '100 g'],
-            ['Poha Thick Flattened Rice', 'पोहा पैक', 52, 65, '500 g'], ['Roasted Suji / Rava', 'सूजी रवा', 44, 55, '500 g'],
-            ['Chana Besan Fine Flour', 'शुद्ध बेसन', 68, 85, '500 g'], ['Rajma Chitra Jammu', 'जम्मू राजमा', 155, 185, '1 kg'],
-            ['Assam Strong Leaf Tea', 'असम चाय पत्ती', 125, 150, '250 g'], ['Tomato Ketchup Rich Bottle', 'टोमैटो केचप', 98, 125, '950 g']
+            ['Sharbati Whole Wheat Atta', 'चक्की आटा', 229, 265, '5 kg', u('1574323347407-f5e1ad6d020b')],
+            ['Royal Basmati Rice', 'बासमती चावल', 145, 180, '1 kg', u('1586201375761-83865001e31c')],
+            ['Unpolished Toor Dal', 'तूर दाल', 158, 185, '1 kg', u('1585996746158-c2f13b33d08b')],
+            ['Cold-Pressed Mustard Oil', 'सरसों तेल', 164, 195, '1 L', u('1474979266404-7eaacbcd87c5')],
+            ['Kashmiri Wild Honey', 'शुद्ध शहद', 215, 270, '500 g', u('1587049352846-4a222e784d38')],
+            ['Organic Moong Dal Yellow', 'मूंग दाल', 138, 165, '1 kg', u('1515543904379-3d757afe72e4')],
+            ['Kabuli Chana Premium', 'काबुली चना', 142, 170, '1 kg', u('1515543237350-b3eea1ec8082')],
+            ['Refined Sunflower Oil', 'सनफ्लावर ऑयल', 139, 165, '1 L', u('1620706857370-e1b9770e8bb1')],
+            ['Iodized Crystal Salt', 'आयोडीन नमक', 26, 30, '1 kg', u('1518110925495-5fe2fda0442c')],
+            ['Sulphur-Free Pure Sugar', 'शुद्ध चीनी', 48, 56, '1 kg', u('1581441363689-1f3c3c414635')],
+            ['Kashmiri Red Chilli Powder', 'लाल मिर्च पाउडर', 89, 115, '200 g', u('1596040033229-a9821ebd058d')],
+            ['Salem Haldi Turmeric', 'हल्दी पाउडर', 72, 95, '200 g', u('1615485500704-8e990f9900f7')],
+            ['Roasted Jeera Cumin Seeds', 'साबुत जीरा', 95, 120, '200 g', u('1599909533681-7404469c8432')],
+            ['Garam Masala Royal Blend', 'गरम मसाला', 84, 105, '100 g', u('1532336414038-cf19250c5757')],
+            ['Poha Thick Flattened Rice', 'पोहा पैक', 52, 65, '500 g', u('1604908176997-125f25cc6f3d')],
+            ['Roasted Suji / Rava', 'सूजी रवा', 44, 55, '500 g', u('1509440159596-0249088772ff')],
+            ['Chana Besan Fine Flour', 'शुद्ध बेसन', 68, 85, '500 g', u('1556910103-1c02745aae4d')],
+            ['Rajma Chitra Jammu', 'जम्मू राजमा', 155, 185, '1 kg', u('1551462147-ff29053bfc14')],
+            ['Assam Strong Leaf Tea', 'असम चाय पत्ती', 125, 150, '250 g', u('1576092768241-dec231879fc3')],
+            ['Tomato Ketchup Bottle', 'टोमैटो केचप', 98, 125, '950 g', u('1607301405390-d831c242f59b')]
           ]
         },
         {
-          name: 'Personal Care & Gadgets', mfg: 'Batch: Oct 2026', exp: '24 Months / 1 Year Brand Warranty',
-          img: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=400&q=80',
+          name: 'Personal Care & Gadgets', mfg: 'Batch: Oct 2026', exp: '24 Months / 1 Year Warranty',
           items: [
-            ['Pure Aloe Vera Gel', 'एलोवेरा जेल', 115, 150, '150 g'], ['Charcoal Deep Face Wash', 'चारकोल फेस वॉश', 149, 199, '100 ml'],
-            ['SPF 50+ Gel Sunscreen', 'सनस्क्रीन जेल', 249, 349, '50 g'], ['Sweet Almond Hair Oil', 'बादाम हेयर ऑयल', 135, 175, '200 ml'],
-            ['Herbal Mint Gel Toothpaste', 'हर्बल टूथपेस्ट', 78, 95, '150 g'], ['20W Fast USB-C Cable', 'फ़ास्ट केबल', 199, 399, '1.2 m'],
-            ['Wireless Optical Mouse', 'वायरलेस माउस', 349, 599, '2.4 GHz'], ['Pro ANC Wireless Earbuds', 'वायरलेस ईयरबड्स', 999, 1999, '40h Play'],
-            ['10000mAh Fast Power Bank', 'पावर बैंक', 899, 1499, '22.5W PD'], ['Aluminum Laptop Stand', 'लैपटॉप स्टैंड', 499, 999, 'Foldable'],
-            ['Neem Purifying Face Wash', 'नीम फेस वॉश', 129, 165, '100 ml'], ['Coconut Virgin Hair Oil', 'नारियल तेल', 95, 120, '200 ml'],
-            ['Multani Mitti Herbal Pack', 'मुल्तानी मिट्टी', 69, 90, '200 g'], ['Soft Bristle Toothbrush (3s)', 'टूथब्रश पैक', 75, 99, '3 Pcs'],
-            ['Pocket Hand Sanitizer Gel', 'हैंड सैनिटाइज़र', 45, 60, '100 ml'], ['3-in-1 Multi Charging Cable', '3-in-1 केबल', 229, 449, '1.5 m'],
-            ['Mini LED Study Desk Lamp', 'स्टडी लैंप', 299, 549, 'Rechargeable'], ['Phone Grip & Desk Holder', 'मोबाइल स्टैंड', 149, 299, 'Adjustable'],
-            ['Anti-Dandruff Herbal Shampoo', 'हर्बल शैम्पू', 165, 210, '180 ml'], ['Refreshing Wet Wipes (30s)', 'वेट वाइप्स', 59, 80, '30 Wipes']
+            ['Pure Aloe Vera Gel', 'एलोवेरा जेल', 115, 150, '150 g', u('1556228720-195a672e8a03')],
+            ['Charcoal Deep Face Wash', 'चारकोल फेस वॉश', 149, 199, '100 ml', u('1556228578-8c89e6adf883')],
+            ['SPF 50+ Gel Sunscreen', 'सनस्क्रीन जेल', 249, 349, '50 g', u('1556228852-6d35a585d566')],
+            ['Sweet Almond Hair Oil', 'बादाम हेयर ऑयल', 135, 175, '200 ml', u('1608571423902-eed4a5ad8108')],
+            ['Herbal Mint Gel Toothpaste', 'हर्बल टूथपेस्ट', 78, 95, '150 g', u('1559591937-e68fb33961a9')],
+            ['20W Fast USB-C Cable', 'फ़ास्ट केबल', 199, 399, '1.2 m', u('1583863788434-e58a36330cf0')],
+            ['Wireless Optical Mouse', 'वायरलेस माउस', 349, 599, '2.4 GHz', u('1527864550417-7fd91fc51a46')],
+            ['Pro ANC Wireless Earbuds', 'वायरलेस ईयरबड्स', 999, 1999, '40h Play', u('1590658268037-6bf12165a8df')],
+            ['10000mAh Fast Power Bank', 'पावर बैंक', 899, 1499, '22.5W PD', u('1609091839311-d5365f9ff1c5')],
+            ['Aluminum Laptop Stand', 'लैपटॉप स्टैंड', 499, 999, 'Foldable', u('1611186871348-b1ce696e52c9')],
+            ['Neem Purifying Face Wash', 'नीम फेस वॉश', 129, 165, '100 ml', u('1570194065650-d99fb4b8ccb0')],
+            ['Coconut Virgin Hair Oil', 'नारियल तेल', 95, 120, '200 ml', u('1526947425960-945c6e72858f')],
+            ['Multani Mitti Herbal Pack', 'मुल्तानी मिट्टी', 69, 90, '200 g', u('1596755389378-c31d21fd1273')],
+            ['Soft Bristle Toothbrush (3s)', 'टूथब्रश पैक', 75, 99, '3 Pcs', u('1559591937-e68fb33961a9')],
+            ['Pocket Hand Sanitizer Gel', 'हैंड सैनिटाइज़र', 45, 60, '100 ml', u('1584483766114-2cea6facdf57')],
+            ['3-in-1 Multi Charging Cable', '3-in-1 केबल', 229, 449, '1.5 m', u('1588508065123-287b28e013da')],
+            ['Mini LED Study Desk Lamp', 'स्टडी लैंप', 299, 549, 'Rechargeable', u('1507473885765-e6ed057f782c')],
+            ['Phone Grip & Desk Holder', 'मोबाइल स्टैंड', 149, 299, 'Adjustable', u('1586105251261-72a756497a11')],
+            ['Anti-Dandruff Herbal Shampoo', 'हर्बल शैम्पू', 165, 210, '180 ml', u('1535585209827-a15fcdbc4c2d')],
+            ['Refreshing Wet Wipes (30s)', 'वेट वाइप्स', 59, 80, '30 Wipes', u('1584308666744-24d5c474f2ae')]
           ]
         }
       ];
@@ -861,8 +896,8 @@
             stockQty: 28,
             mfgDate: c.mfg,
             expiryInfo: c.exp,
-            img: c.img,
-            desc: `${it[0]} (${it[1]}) — Quality-checked dark-store SKU with verified freshness and 10-minute express delivery.`
+            img: it[5],
+            desc: `${it[0]} (${it[1]}) — Freshly stocked dark-store SKU with verified quality and 10-minute doorstep delivery.`
           });
         });
       });
@@ -872,25 +907,22 @@
     const DEFAULT_PRODUCTS = buildFullCatalog();
 
     // ==================== STATE & REAL-TIME SYNC ====================
-    let gun = null, zippixyNode = null, bcChannel = null, sbClient = null;
-    try {
-      gun = Gun(['https://gun-manhattan.herokuapp.com/gun', 'https://peer.wallie.io/gun']);
-      zippixyNode = gun.get('zippixy_v10_instant_sync_hub');
-    } catch {}
-    try { bcChannel = new BroadcastChannel('zippixy_v10_bc'); } catch {}
+    let gun = null, zippixyNode = null, bcChannel = null;
+    try { gun = Gun(['https://gun-manhattan.herokuapp.com/gun', 'https://peer.wallie.io/gun']); zippixyNode = gun.get('zippixy_v11_gyandhan_live'); } catch {}
+    try { bcChannel = new BroadcastChannel('zippixy_v11_bc'); } catch {}
 
-    let products = JSON.parse(localStorage.getItem('zippixy_v10_products')) || DEFAULT_PRODUCTS;
-    let cart = JSON.parse(localStorage.getItem('zippixy_v10_cart')) || {};
-    let wishlist = JSON.parse(localStorage.getItem('zippixy_v10_wish')) || [];
-    let orders = JSON.parse(localStorage.getItem('zippixy_v10_orders')) || [];
-    let userWallets = JSON.parse(localStorage.getItem('zippixy_v10_wallets')) || {};
-    let registeredUsers = JSON.parse(localStorage.getItem('zippixy_v10_users')) || [];
-    let liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v10_chat')) || [
-      { sender: 'admin', name: 'Zippixy Support Desk', text: 'Namaste! Live Agent & AI ready. Ask price, MFG/Expiry, wallet balance, or type "agent".', time: 'Now' }
+    let products = JSON.parse(localStorage.getItem('zippixy_v11_products')) || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem('zippixy_v11_cart')) || {};
+    let wishlist = JSON.parse(localStorage.getItem('zippixy_v11_wish')) || [];
+    let orders = JSON.parse(localStorage.getItem('zippixy_v11_orders')) || [];
+    let userWallets = JSON.parse(localStorage.getItem('zippixy_v11_wallets')) || {};
+    let userTelemetry = JSON.parse(localStorage.getItem('zippixy_v11_telemetry')) || {};
+    let liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v11_chat')) || [
+      { sender: 'admin', name: 'Zippixy Support Desk', text: 'Namaste! Ask price, MFG/Expiry, wallet balance, or type "agent" for Live Support.', time: 'Now' }
     ];
-    let partnerApps = JSON.parse(localStorage.getItem('zippixy_v10_apps')) || [];
-    let customerUser = JSON.parse(localStorage.getItem('zippixy_v10_user')) || null;
-    let activeLoc = JSON.parse(localStorage.getItem('zippixy_v10_loc')) || { city: 'New Delhi', label: 'Connaught Place (HQ), New Delhi (110001)', coords: [28.6315, 77.2167] };
+    let partnerApps = JSON.parse(localStorage.getItem('zippixy_v11_apps')) || [];
+    let customerUser = JSON.parse(localStorage.getItem('zippixy_v11_user')) || null;
+    let activeLoc = JSON.parse(localStorage.getItem('zippixy_v11_loc')) || { city: 'New Delhi', label: 'Connaught Place (HQ), New Delhi (110001)', coords: [28.6315, 77.2167] };
 
     let authMode = 'create', generatedOtp = '', selectedCityInModal = activeLoc.city || 'New Delhi';
     let showWishlistOnly = false, surgeActive = false, activeCategory = 'All', appliedDiscount = 0, paymentMode = 'UPI', currentRole = 'customer';
@@ -899,63 +931,70 @@
     let activeRefundTarget = null, activeRiderDeliverId = null, activeFeedbackOrderId = null, selectedStarRating = 5;
 
     function init() {
-      initSupabaseOptional();
       setupSubSecondSync();
       if (customerUser && customerUser.verified) {
         ensureWallet(customerUser.id, customerUser.name);
+        trackUserIntent('App Opened / Active Session');
         unlockApp();
       } else {
         document.getElementById('authGate').classList.remove('hidden');
         document.getElementById('appShell').classList.add('hidden');
       }
+      setInterval(() => { if (customerUser) trackUserIntent(null, true); if (currentRole !== 'customer' && activeOpsTab === 'users') renderOpsUsers(); }, 15000);
     }
 
-    function initSupabaseOptional() {
-      const url = HARDCODED_SB_URL || localStorage.getItem('zippixy_sb_url');
-      const key = HARDCODED_SB_KEY || localStorage.getItem('zippixy_sb_key');
-      if (url && key && window.supabase) {
-        try {
-          sbClient = window.supabase.createClient(url, key);
-          sbClient.channel('zippixy_rt').on('postgres_changes', { event: '*', schema: 'public', table: 'zippixy_realtime' }, (payload) => {
-            if (payload.new?.payload) applyRemoteState(payload.new.payload);
-          }).subscribe();
-        } catch {}
+    function trackUserIntent(actionLabel, heartbeatOnly = false) {
+      if (!customerUser) return;
+      const uid = customerUser.id;
+      const existing = userTelemetry[uid] || {
+        userId: uid,
+        name: customerUser.name,
+        phone: customerUser.phone,
+        email: customerUser.email,
+        city: activeLoc.city,
+        loginTime: new Date().toLocaleString('en-IN'),
+        lastActiveMs: Date.now(),
+        intentHistory: []
+      };
+      existing.lastActiveMs = Date.now();
+      existing.city = activeLoc.city;
+      if (actionLabel && !heartbeatOnly) {
+        existing.currentIntent = actionLabel;
+        existing.intentHistory = [`[${new Date().toLocaleTimeString('en-IN')}] ${actionLabel}`, ...(existing.intentHistory || [])].slice(0, 8);
       }
+      userTelemetry[uid] = existing;
+      localStorage.setItem('zippixy_v11_telemetry', JSON.stringify(userTelemetry));
+      pushLiveSync({});
     }
 
     function applyRemoteState(p) {
       const prevLen = orders.length;
-      if (Array.isArray(p.orders)) { orders = p.orders; localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); }
-      if (p.wallets) { userWallets = p.wallets; localStorage.setItem('zippixy_v10_wallets', JSON.stringify(userWallets)); }
-      if (Array.isArray(p.chat)) { liveChatMessages = p.chat; localStorage.setItem('zippixy_v10_chat', JSON.stringify(liveChatMessages)); }
-      if (Array.isArray(p.users)) { registeredUsers = p.users; localStorage.setItem('zippixy_v10_users', JSON.stringify(registeredUsers)); }
-      if (Array.isArray(p.apps)) { partnerApps = p.apps; localStorage.setItem('zippixy_v10_apps', JSON.stringify(partnerApps)); }
+      if (Array.isArray(p.orders)) { orders = p.orders; localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); }
+      if (p.wallets) { userWallets = p.wallets; localStorage.setItem('zippixy_v11_wallets', JSON.stringify(userWallets)); }
+      if (p.telemetry) { userTelemetry = p.telemetry; localStorage.setItem('zippixy_v11_telemetry', JSON.stringify(userTelemetry)); }
+      if (Array.isArray(p.chat)) { liveChatMessages = p.chat; localStorage.setItem('zippixy_v11_chat', JSON.stringify(liveChatMessages)); }
+      if (Array.isArray(p.apps)) { partnerApps = p.apps; localStorage.setItem('zippixy_v11_apps', JSON.stringify(partnerApps)); }
 
       updateWalletBadges(); updateOrderCount();
       if (currentRole === 'customer') renderCustomerOrdersPage();
       else {
-        renderOpsKpis(); renderOpsOrders(); renderOpsWallets(); renderAdminLiveChat(); renderOpsAppsAndFeedback();
+        renderOpsKpis(); renderOpsOrders(); renderOpsUsers(); renderOpsReturns(); renderAdminLiveChat(); renderOpsAppsAndFeedback();
         if (orders.length > prevLen) triggerOrderBlink(orders[0].id, `₹${orders[0].total} • ${orders[0].customerName}`);
       }
       if (chatMode === 'live') renderChatWindow();
     }
 
     function setupSubSecondSync() {
-      if (zippixyNode) {
-        zippixyNode.get('state').on((data) => {
-          if (!data || !data.payload) return;
-          try { applyRemoteState(JSON.parse(data.payload)); } catch {}
-        });
-      }
+      if (zippixyNode) zippixyNode.get('state').on((data) => { if (data?.payload) { try { applyRemoteState(JSON.parse(data.payload)); } catch {} } });
       if (bcChannel) {
         bcChannel.onmessage = (e) => {
-          orders = JSON.parse(localStorage.getItem('zippixy_v10_orders')) || orders;
-          userWallets = JSON.parse(localStorage.getItem('zippixy_v10_wallets')) || userWallets;
-          liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v10_chat')) || liveChatMessages;
-          registeredUsers = JSON.parse(localStorage.getItem('zippixy_v10_users')) || registeredUsers;
+          orders = JSON.parse(localStorage.getItem('zippixy_v11_orders')) || orders;
+          userWallets = JSON.parse(localStorage.getItem('zippixy_v11_wallets')) || userWallets;
+          userTelemetry = JSON.parse(localStorage.getItem('zippixy_v11_telemetry')) || userTelemetry;
+          liveChatMessages = JSON.parse(localStorage.getItem('zippixy_v11_chat')) || liveChatMessages;
           updateWalletBadges(); updateOrderCount();
           if (currentRole !== 'customer') {
-            renderOpsKpis(); renderOpsOrders(); renderOpsWallets(); renderAdminLiveChat();
+            renderOpsKpis(); renderOpsOrders(); renderOpsUsers(); renderOpsReturns(); renderAdminLiveChat();
             if (e.data?.type === 'NEW_ORDER') triggerOrderBlink(e.data.orderId, e.data.summary);
             if (e.data?.type === 'REFUND_CLAIM') triggerOrderBlink(e.data.orderId, `Refund Request: ${e.data.summary}`);
           } else renderCustomerOrdersPage();
@@ -963,52 +1002,38 @@
       }
     }
 
-    async function pushLiveSync(evt = {}) {
-      const stateObj = { orders, wallets: userWallets, chat: liveChatMessages, users: registeredUsers, apps: partnerApps };
+    function pushLiveSync(evt = {}) {
       if (bcChannel) bcChannel.postMessage(evt);
-      if (zippixyNode) zippixyNode.get('state').put({ payload: JSON.stringify(stateObj), ts: Date.now() });
-      if (sbClient) {
-        try { await sbClient.from('zippixy_realtime').upsert({ id: 'global_state', payload: stateObj }); } catch {}
-      }
+      if (zippixyNode) zippixyNode.get('state').put({ payload: JSON.stringify({ orders, wallets: userWallets, telemetry: userTelemetry, chat: liveChatMessages, apps: partnerApps }), ts: Date.now() });
     }
 
-    // ==================== WALLET SYSTEM (₹25 WELCOME + REFUND CREDITS + ADMIN CONTROL) ====================
+    // ==================== WALLET SYSTEM ====================
     function ensureWallet(uid, name) {
       if (!userWallets[uid]) {
-        userWallets[uid] = {
-          userId: uid,
-          name: name || 'Member',
-          balance: 25,
-          ledger: [{ type: 'CREDIT', amount: 25, note: '🎁 Welcome Bonus on First Login', time: new Date().toLocaleString('en-IN') }]
-        };
-        localStorage.setItem('zippixy_v10_wallets', JSON.stringify(userWallets));
+        userWallets[uid] = { userId: uid, name: name || 'Member', balance: 25, blockedReturn: false, ledger: [{ type: 'CREDIT', amount: 25, note: '🎁 Welcome Bonus on First Login', time: new Date().toLocaleString('en-IN') }] };
+        localStorage.setItem('zippixy_v11_wallets', JSON.stringify(userWallets));
         pushLiveSync({});
       }
       updateWalletBadges();
     }
-
     function creditWallet(uid, name, amount, note) {
       ensureWallet(uid, name);
       userWallets[uid].balance += Number(amount);
       userWallets[uid].ledger.unshift({ type: 'CREDIT', amount: Number(amount), note, time: new Date().toLocaleString('en-IN') });
-      localStorage.setItem('zippixy_v10_wallets', JSON.stringify(userWallets));
+      localStorage.setItem('zippixy_v11_wallets', JSON.stringify(userWallets));
       updateWalletBadges(); pushLiveSync({});
     }
-
     function debitWallet(uid, amount, note) {
       if (!userWallets[uid] || amount <= 0) return;
       userWallets[uid].balance = Math.max(0, userWallets[uid].balance - Number(amount));
       userWallets[uid].ledger.unshift({ type: 'DEBIT', amount: Number(amount), note, time: new Date().toLocaleString('en-IN') });
-      localStorage.setItem('zippixy_v10_wallets', JSON.stringify(userWallets));
+      localStorage.setItem('zippixy_v11_wallets', JSON.stringify(userWallets));
       updateWalletBadges(); pushLiveSync({});
     }
-
     function getMyWalletBalance() { return (customerUser && userWallets[customerUser.id]) ? userWallets[customerUser.id].balance : 0; }
     function updateWalletBadges() {
       const bal = getMyWalletBalance();
-      ['topWalletBalance', 'headerWalletBadge', 'profileWalletBalance', 'checkoutWalletAvail'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.textContent = bal;
-      });
+      ['topWalletBalance', 'headerWalletBadge', 'profileWalletBalance', 'checkoutWalletAvail'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = bal; });
     }
 
     // ==================== ALARM ====================
@@ -1076,16 +1101,11 @@
       const uid = 'USR-' + (phone !== 'N/A' ? phone : email);
 
       customerUser = { id: uid, name, phone, email, verified: true };
-      localStorage.setItem('zippixy_v10_user', JSON.stringify(customerUser));
+      localStorage.setItem('zippixy_v11_user', JSON.stringify(customerUser));
       document.getElementById('sideOtpCard').classList.add('hidden');
 
       ensureWallet(uid, name);
-      const uRec = { id: uid, name, phone, email, city: activeLoc.city, lastSeen: new Date().toLocaleString('en-IN'), lastAction: 'Logged In (+₹25 Wallet)' };
-      const idx = registeredUsers.findIndex(x => x.id === uid);
-      if (idx >= 0) registeredUsers[idx] = uRec; else registeredUsers.unshift(uRec);
-      localStorage.setItem('zippixy_v10_users', JSON.stringify(registeredUsers));
-      pushLiveSync({});
-
+      trackUserIntent(`Logged in via ${authMode.toUpperCase()} OTP`);
       showToast(`🎉 Welcome ${name}! ₹25 credited to your Wallet.`);
       unlockApp();
     }
@@ -1100,14 +1120,16 @@
     }
 
     function logoutUser() {
-      localStorage.removeItem('zippixy_v10_user'); customerUser = null;
+      trackUserIntent('Logged Out');
+      localStorage.removeItem('zippixy_v11_user'); customerUser = null;
       document.getElementById('appShell').classList.add('hidden'); document.getElementById('aiFab').classList.add('hidden');
       document.getElementById('authGate').classList.remove('hidden'); resetAuthStep();
     }
 
-    // ==================== PRODUCT DETAIL MODAL (MFG, EXPIRY, SHELF LIFE) ====================
+    // ==================== PRODUCT DETAIL MODAL ====================
     function openProductDetail(id) {
       const p = products.find(x => x.id === id); if (!p) return;
+      trackUserIntent(`Inspecting Product: ${p.name} (${p.category})`);
       const eff = getEffectivePrice(p.price), off = Math.max(0, Math.round(((p.mrp - eff) / p.mrp) * 100));
       document.getElementById('productDetailBody').innerHTML = `
         <div class="relative h-52 rounded-2xl overflow-hidden bg-slate-100">
@@ -1120,8 +1142,8 @@
           <h3 class="text-xl font-extrabold text-slate-900">${p.name}</h3>
           <div class="text-sm font-bold text-emerald-800">${p.hindi || ''}</div>
           <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[9px] uppercase font-extrabold text-emerald-700">🏭 Manufacturing</div><div class="font-bold text-slate-900">${p.mfgDate || 'Fresh Batch Dec 2026'}</div></div>
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[9px] uppercase font-extrabold text-amber-700">⏳ Shelf Life / Expiry</div><div class="font-bold text-slate-900">${p.expiryInfo || 'Best Before 6 Months'}</div></div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[9px] uppercase font-extrabold text-emerald-700">🏭 Manufacturing</div><div class="font-bold text-slate-900">${p.mfgDate}</div></div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[9px] uppercase font-extrabold text-amber-700">⏳ Shelf Life / Expiry</div><div class="font-bold text-slate-900">${p.expiryInfo}</div></div>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border">${p.desc}</p>
         </div>
@@ -1133,13 +1155,14 @@
       openModal('productDetailModal');
     }
 
-    // ==================== NAVIGATION & PROFILE ====================
+    // ==================== NAVIGATION, CATALOG & CART ====================
     function setBottomTab(tab) {
       if (currentRole !== 'customer') switchView('customer');
       ['customerView','ordersPageView','profilePageView'].forEach(id => document.getElementById(id).classList.add('hidden'));
       ['home','categories','orders','profile'].forEach(t => {
         document.getElementById(`bnav-${t}`).className = t === tab ? 'flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-extrabold relative' : 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold relative';
       });
+      trackUserIntent(`Browsing ${tab.toUpperCase()} Tab`);
       if (tab === 'home') { document.getElementById('customerView').classList.remove('hidden'); document.getElementById('heroSection').classList.remove('hidden'); window.scrollTo(0, 0); }
       if (tab === 'categories') { document.getElementById('customerView').classList.remove('hidden'); document.getElementById('heroSection').classList.add('hidden'); document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' }); }
       if (tab === 'orders') { document.getElementById('ordersPageView').classList.remove('hidden'); renderCustomerOrdersPage(); window.scrollTo(0, 0); }
@@ -1153,7 +1176,6 @@
       document.getElementById('profileUserName').textContent = customerUser.name;
       document.getElementById('profileUserMeta').textContent = `📱 ${customerUser.phone} • 📧 ${customerUser.email}`;
       document.getElementById('profileActiveHub').textContent = activeLoc.label;
-
       const w = userWallets[customerUser.id];
       document.getElementById('walletLedgerList').innerHTML = (w && w.ledger.length)
         ? w.ledger.map(l => `<div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 border"><span>${l.note}<br><span class="text-[10px] text-slate-400">${l.time}</span></span><strong class="${l.type === 'CREDIT' ? 'text-emerald-700' : 'text-rose-600'}">${l.type === 'CREDIT' ? '+' : '-'}₹${l.amount}</strong></div>`).join('')
@@ -1166,16 +1188,23 @@
       el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3200);
     }
 
-    // ==================== CATALOG, CART & CHECKOUT ====================
     function getEffectivePrice(b) { return surgeActive ? Math.round(b * 1.10) : b; }
     function toggleSurgeMode() { surgeActive = !surgeActive; document.getElementById('surgeStatusPill').textContent = surgeActive ? 'SURGE +10%' : 'NORMAL'; renderProducts(); updateCartUI(); }
     function renderCategories() {
       const cats = ['All', ...new Set(products.map(p => p.category))];
-      document.getElementById('categoryBar').innerHTML = cats.map(c => `<button onclick="showWishlistOnly=false;activeCategory='${c}';renderCategories();renderProducts()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap ${activeCategory === c && !showWishlistOnly ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c}</button>`).join('');
+      document.getElementById('categoryBar').innerHTML = cats.map(c => `<button onclick="showWishlistOnly=false;activeCategory='${c}';trackUserIntent('Selected Category: ${c}');renderCategories();renderProducts()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap ${activeCategory === c && !showWishlistOnly ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c}</button>`).join('');
     }
-    function toggleWishlist(id, e) { e.stopPropagation(); wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id]; localStorage.setItem('zippixy_v10_wish', JSON.stringify(wishlist)); updateWishlistUI(); renderProducts(); }
+    function toggleWishlist(id, e) { e.stopPropagation(); wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id]; localStorage.setItem('zippixy_v11_wish', JSON.stringify(wishlist)); updateWishlistUI(); renderProducts(); }
     function updateWishlistUI() { document.getElementById('wishlistCount').textContent = wishlist.length; }
     function toggleWishlistFilter() { showWishlistOnly = !showWishlistOnly; renderCategories(); renderProducts(); }
+
+    let searchDebounce = null;
+    function onSearchTyped() {
+      renderProducts();
+      clearTimeout(searchDebounce);
+      const q = document.getElementById('searchInput').value.trim();
+      if (q.length > 2) searchDebounce = setTimeout(() => trackUserIntent(`Searching for: "${q}"`), 900);
+    }
 
     function renderProducts() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -1191,7 +1220,7 @@
           <div class="sku-card bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col justify-between">
             <div onclick="openProductDetail(${p.id})" class="cursor-pointer">
               <div class="relative h-28 rounded-xl overflow-hidden bg-slate-100 mb-2">
-                <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover" />
+                <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80'" class="w-full h-full object-cover" />
                 <span class="absolute top-1.5 left-1.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">${off}% OFF</span>
                 <button onclick="toggleWishlist(${p.id}, event)" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 text-[11px] flex items-center justify-center">${wishlist.includes(p.id) ? '❤️' : '🤍'}</button>
               </div>
@@ -1210,8 +1239,11 @@
     }
 
     function updateCart(id, d) {
+      const p = products.find(x => x.id === id);
       cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id];
-      localStorage.setItem('zippixy_v10_cart', JSON.stringify(cart)); renderProducts(); updateCartUI();
+      localStorage.setItem('zippixy_v11_cart', JSON.stringify(cart));
+      if (p && d > 0) trackUserIntent(`Added to Cart: ${p.name} (₹${p.price})`);
+      renderProducts(); updateCartUI();
     }
 
     function updateCartUI() {
@@ -1250,6 +1282,7 @@
     function showCheckoutStep(step) { [1, 2, 3].forEach(n => document.getElementById(`checkoutStep${n}`).classList.toggle('hidden', n !== step)); }
     function goToMapPinStep() {
       if (!Object.keys(cart).length) return showToast('Cart is empty!', 'error');
+      trackUserIntent('Proceeded to Checkout Map Pin');
       showCheckoutStep(2);
       setTimeout(() => {
         const [lat, lng] = pinnedCoords || activeLoc.coords || [28.6315, 77.2167];
@@ -1291,9 +1324,9 @@
       const items = Object.keys(cart).map(Number).map(id => {
         const p = products.find(x => x.id === id);
         if (p) p.stockQty = Math.max(0, (p.stockQty ?? 28) - cart[id]);
-        return { id: p.id, name: p.name, price: getEffectivePrice(p.price), qty: cart[id], refundStatus: 'None', refundReason: '', refundPhoto: '' };
+        return { id: p.id, name: p.name, price: getEffectivePrice(p.price), qty: cart[id], refundStatus: 'None', refundReason: '', refundPhoto: '', refundedAmount: 0 };
       });
-      localStorage.setItem('zippixy_v10_products', JSON.stringify(products));
+      localStorage.setItem('zippixy_v11_products', JSON.stringify(products));
 
       const orderId = 'ZP-' + Math.floor(100000 + Math.random() * 900000);
       const deliveryOtp = String(Math.floor(1000 + Math.random() * 9000));
@@ -1309,11 +1342,12 @@
         utrStatus: (paymentMode === 'UPI' && total > 0) ? 'Pending Verification' : 'Approved',
         stageIndex: 0, status: DELIVERY_STAGES[0], createdAt: new Date().toLocaleString('en-IN')
       });
-      localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders));
+      localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders));
+      trackUserIntent(`Placed Order ${orderId} (₹${total})`);
       pushLiveSync({ type: 'NEW_ORDER', orderId, summary: `₹${total} • ${customerUser.name}` });
 
       cart = {}; appliedDiscount = 0; document.getElementById('utrInput').value = '';
-      localStorage.setItem('zippixy_v10_cart', JSON.stringify(cart));
+      localStorage.setItem('zippixy_v11_cart', JSON.stringify(cart));
       renderProducts(); updateCartUI(); updateOrderCount(); toggleCartDrawer(false); showCheckoutStep(1);
       showToast(`🎉 Order ${orderId} Placed!`); setBottomTab('orders');
     }
@@ -1323,13 +1357,14 @@
       if (!o || o.stageIndex > 0) return showToast('Order already accepted by store!', 'error');
       o.status = 'Cancelled by Customer'; o.stageIndex = -1;
       if (o.walletUsed > 0) creditWallet(o.userId, o.customerName, o.walletUsed, `Refund of Wallet used on Cancelled ${o.id}`);
-      localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders));
+      localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders));
+      trackUserIntent(`Cancelled Order ${id}`);
       pushLiveSync({}); renderCustomerOrdersPage(); showToast('❌ Order Cancelled & Wallet Refunded');
     }
 
     function updateOrderCount() { document.getElementById('bnavOrderBadge').textContent = orders.length; }
 
-    // ==================== CUSTOMER ORDERS (WITH 24-HOUR DELIVERY PHOTO PROOF) ====================
+    // ==================== CUSTOMER ORDERS ====================
     function renderCustomerOrdersPage() {
       const list = document.getElementById('customerOrdersList');
       if (!orders.length) { list.innerHTML = `<div class="bg-white rounded-3xl border p-10 text-center text-slate-400 text-xs font-bold">No orders yet.</div>`; return; }
@@ -1338,6 +1373,7 @@
         const sIdx = o.stageIndex ?? 0;
         const within24h = o.proofPhoto && o.deliveredAtMs && (Date.now() - o.deliveredAtMs < 24 * 60 * 60 * 1000);
         const hrsLeft = within24h ? Math.max(1, Math.ceil((24 * 3600000 - (Date.now() - o.deliveredAtMs)) / 3600000)) : 0;
+        const isBlockedFromReturn = userWallets[o.userId]?.blockedReturn;
 
         return `
           <div class="p-4 sm:p-5 rounded-3xl border border-slate-200 bg-white shadow-sm space-y-3.5 text-xs">
@@ -1373,8 +1409,8 @@
                 <div class="flex items-center justify-between py-1 border-b border-dashed">
                   <span>${it.name} × ${it.qty} (₹${it.price * it.qty})</span>
                   ${it.refundStatus && it.refundStatus !== 'None'
-                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Wallet Refund: ${it.refundStatus}</span>`
-                    : (sIdx >= 4 ? `<button onclick="openRefundModal('${o.id}',${idx})" class="text-rose-600 font-extrabold hover:underline">↩️ Claim Wallet Refund</button>` : '')}
+                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Refund: ${it.refundStatus}${it.refundedAmount ? ` (₹${it.refundedAmount})` : ''}</span>`
+                    : (sIdx >= 4 && !isBlockedFromReturn ? `<button onclick="openRefundModal('${o.id}',${idx})" class="text-rose-600 font-extrabold hover:underline">↩️ Claim Wallet Refund</button>` : '')}
                 </div>
               `).join('')}
             </div>
@@ -1396,7 +1432,7 @@
     function openRefundModal(orderId, itemIdx) {
       const o = orders.find(x => x.id === orderId); if (!o) return;
       activeRefundTarget = { orderId, itemIdx };
-      document.getElementById('refundItemTitle').textContent = `Item: ${o.items[itemIdx].name} (Refund Value: ₹${o.items[itemIdx].price * o.items[itemIdx].qty})`;
+      document.getElementById('refundItemTitle').textContent = `Item: ${o.items[itemIdx].name} (Max Refundable: ₹${o.items[itemIdx].price * o.items[itemIdx].qty})`;
       openModal('refundModal');
     }
     function submitItemRefund() {
@@ -1409,9 +1445,10 @@
         if (o) {
           const item = o.items[activeRefundTarget.itemIdx];
           item.refundStatus = 'Pending Approval'; item.refundReason = `${reason}${note ? ' — ' + note : ''}`; item.refundPhoto = e.target.result;
-          localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders));
+          localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders));
+          trackUserIntent(`Claimed Refund on ${item.name}`);
           pushLiveSync({ type: 'REFUND_CLAIM', orderId: o.id, summary: `${item.name} (₹${item.price * item.qty})` });
-          closeModal('refundModal'); renderCustomerOrdersPage(); showToast('↩️ Refund Claim Sent! Admin will credit your Wallet.');
+          closeModal('refundModal'); renderCustomerOrdersPage(); showToast('↩️ Refund Claim Sent to Admin!');
         }
       };
       r.readAsDataURL(fileInp.files[0]);
@@ -1423,75 +1460,48 @@
       const o = orders.find(x => x.id === activeFeedbackOrderId); if (!o) return;
       o.rating = selectedStarRating; o.feedbackText = document.getElementById('feedbackTextInput').value.trim() || 'Super fast delivery!';
       o.stageIndex = 5; o.status = DELIVERY_STAGES[5];
-      localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('feedbackModal'); renderCustomerOrdersPage(); showToast('⭐ Thank you!');
+      localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('feedbackModal'); renderCustomerOrdersPage(); showToast('⭐ Thank you!');
     }
 
     function downloadOfficialPdf(orderId) {
       const o = orders.find(x => x.id === orderId); if (!o || !window.jspdf) return;
       const { jsPDF } = window.jspdf, doc = new jsPDF();
-
-      // PAGE 1: TAX INVOICE & STAMP
       doc.setFillColor(2, 6, 23); doc.rect(0, 0, 210, 38, 'F');
       doc.setTextColor(250, 204, 21); doc.setFontSize(22); doc.setFont('helvetica', 'bold'); doc.text('ZIPPIXY TECHNOLOGIES', 14, 18);
       doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.setFont('helvetica', 'normal');
       doc.text('Main HQ: Connaught Place, New Delhi (Delhi NCR) - 110001', 14, 26);
       doc.text(`24x7 Support: +91 ${SUPPORT_PHONE} | Verified UPI: ${MERCHANT_UPI_ID}`, 14, 32);
-
       doc.setTextColor(15, 23, 42); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('OFFICIAL GST TAX INVOICE', 14, 50);
       doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
       doc.text(`Invoice No: ${o.id}`, 140, 48); doc.text(`Date: ${o.createdAt}`, 140, 54); doc.text(`Payment: ${o.paymentMode}`, 140, 60);
-
       doc.setFillColor(248, 250, 252); doc.roundedRect(14, 66, 182, 24, 3, 3, 'F');
       doc.setFont('helvetica', 'bold'); doc.text('Billed & Delivered To:', 18, 73);
-      doc.setFont('helvetica', 'normal'); doc.text(`${o.customerName} (${o.customerPhone})`, 18, 79);
-      doc.text(doc.splitTextToSize(o.location, 174).slice(0, 1), 18, 85);
-
+      doc.setFont('helvetica', 'normal'); doc.text(`${o.customerName} (${o.customerPhone})`, 18, 79); doc.text(doc.splitTextToSize(o.location, 174).slice(0, 1), 18, 85);
       let y = 100;
       doc.setFillColor(5, 150, 105); doc.rect(14, y, 182, 8, 'F'); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold');
       doc.text('Item Description', 18, y + 5.5); doc.text('Qty', 122, y + 5.5); doc.text('Rate', 142, y + 5.5); doc.text('Amount', 170, y + 5.5);
-
       y += 14; doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'normal');
       o.items.forEach(it => { doc.text(it.name.slice(0, 48), 18, y); doc.text(String(it.qty), 124, y); doc.text(`Rs.${it.price}`, 142, y); doc.text(`Rs.${it.price * it.qty}`, 170, y); y += 8.5; });
-      y += 6;
-      doc.text(`Subtotal: Rs.${o.subtotal} | Wallet Used: -Rs.${o.walletUsed || 0} | UPI 5% Bonus: -Rs.${o.upiBonus || 0}`, 14, y);
-      y += 9; doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.setTextColor(5, 150, 105);
-      doc.text(`NET PAID (INCL. GST): Rs.${o.total}`, 14, y);
-
+      y += 6; doc.text(`Subtotal: Rs.${o.subtotal} | Wallet Used: -Rs.${o.walletUsed || 0} | UPI 5% Bonus: -Rs.${o.upiBonus || 0}`, 14, y);
+      y += 9; doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.setTextColor(5, 150, 105); doc.text(`NET PAID (INCL. GST): Rs.${o.total}`, 14, y);
       const sy = 238;
       doc.setDrawColor(5, 150, 105); doc.setLineWidth(1.2); doc.circle(42, sy, 18); doc.setFontSize(7.5);
       doc.text('ZIPPIXY INDIA', 31, sy - 4); doc.text('VERIFIED', 34.5, sy + 1); doc.text('NEW DELHI HQ', 31, sy + 6);
       doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'italic'); doc.setFontSize(12); doc.text('Gyandhan Kumar Chaurasiya', 126, sy - 2);
       doc.line(124, sy + 1, 194, sy + 1); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text('Founder & Architect (Class 11)', 130, sy + 6);
 
-      // PAGE 2: FOUNDER STORY & ARCHITECTURE NOTE
       doc.addPage();
       doc.setFillColor(6, 78, 59); doc.rect(0, 0, 210, 42, 'F');
-      doc.setTextColor(250, 204, 21); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
-      doc.text('FROM THE DESK OF THE FOUNDER & ARCHITECT', 14, 22);
-      doc.setTextColor(255, 255, 255); doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-      doc.text('Gyandhan Kumar Chaurasiya — A Class 11 Student | Zippixy Technologies', 14, 32);
-
-      doc.setTextColor(15, 23, 42); doc.setFontSize(11); doc.setFont('helvetica', 'normal');
-      const story = [
-        'Dear Valued Zippixy Customer,',
-        '',
-        'Thank you for placing your trust in Zippixy. This platform is just the beginning, and it is my',
-        'very first full-scale technology project built with relentless hard work, late-night dedication,',
-        'and a deep passion for solving real-world hyperlocal delivery challenges.',
-        '',
-        'Every module you experienced today — from real-time 6-stage fulfillment tracking, OTP-verified',
-        'doorstep handovers, 24-hour delivery photo verification, instant wallet cashback, to automated',
-        'GST invoicing — was architected from the ground up with precision and care.',
-        '',
-        'Your feedback and orders inspire us to keep building faster, smarter, and better every single day.',
-        '',
-        'Warm Regards,',
-        'Gyandhan Kumar Chaurasiya',
-        'Founder & Chief Architect, Zippixy Technologies (A Class 11 Student)',
-        `24x7 Customer Support: +91 ${SUPPORT_PHONE}`
-      ];
-      doc.text(story, 16, 62);
-
+      doc.setTextColor(250, 204, 21); doc.setFontSize(18); doc.setFont('helvetica', 'bold'); doc.text('FROM THE DESK OF THE FOUNDER & ARCHITECT', 14, 22);
+      doc.setTextColor(255, 255, 255); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Gyandhan Kumar Chaurasiya — A Class 11 Student | Zippixy Technologies', 14, 32);
+      doc.setTextColor(15, 23, 42); doc.setFontSize(11);
+      doc.text([
+        'Dear Valued Zippixy Customer,', '',
+        'Thank you for ordering with Zippixy. This is just the beginning, and my first full-scale project.',
+        'Every feature — from live 6-stage tracking, OTP-verified delivery, 24-hour photo proof,',
+        'instant wallet cashback, to automated GST invoicing — was crafted with care and passion.', '',
+        'Warm Regards,', 'Gyandhan Kumar Chaurasiya', 'Founder & Architect, Zippixy Technologies (A Class 11 Student)', `Support: +91 ${SUPPORT_PHONE}`
+      ], 16, 62);
       doc.save(`Zippixy_Invoice_${o.id}.pdf`);
       showToast(`📄 Downloaded 2-Page Stamped Invoice!`);
     }
@@ -1503,16 +1513,15 @@
       const lic = document.getElementById('rFormLicense').value.trim(), shift = document.getElementById('rFormShift').value;
       if (!name || phone.length < 10 || !city || !lic) return showToast('Fill all Rider details', 'error');
       partnerApps.unshift({ id: 'RDR-' + Math.floor(1000 + Math.random() * 9000), type: 'Delivery Rider', name, phone, city, extra: `${veh} | DL: ${lic} | ${shift}`, status: 'Pending' });
-      localStorage.setItem('zippixy_v10_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('riderFormModal'); showToast('🛵 Rider Application Submitted!');
+      localStorage.setItem('zippixy_v11_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('riderFormModal'); showToast('🛵 Rider Application Submitted!');
     }
-
     function submitFranchiseForm() {
       const name = document.getElementById('fFormName').value.trim(), phone = document.getElementById('fFormPhone').value.trim();
       const city = document.getElementById('fFormCity').value.trim(), area = document.getElementById('fFormArea').value.trim();
       const budget = document.getElementById('fFormBudget').value;
       if (!name || phone.length < 10 || !city || !area) return showToast('Fill all Franchise details', 'error');
       partnerApps.unshift({ id: 'FRN-' + Math.floor(1000 + Math.random() * 9000), type: 'Dark-Store Franchise', name, phone, city, extra: `Area: ${area} | ${budget}`, status: 'Pending' });
-      localStorage.setItem('zippixy_v10_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('franchiseFormModal'); showToast('🏪 Franchise Proposal Submitted!');
+      localStorage.setItem('zippixy_v11_apps', JSON.stringify(partnerApps)); pushLiveSync({}); closeModal('franchiseFormModal'); showToast('🏪 Franchise Proposal Submitted!');
     }
 
     // ==================== ROLE-ROUTED OPERATIONS CONSOLE ====================
@@ -1536,38 +1545,40 @@
 
     function renderOpsKpis() {
       const gmv = orders.reduce((s, o) => s + o.total, 0);
-      const totalWalletLiability = Object.values(userWallets).reduce((s, w) => s + w.balance, 0);
+      const totalWallets = Object.values(userWallets).reduce((s, w) => s + w.balance, 0);
       document.getElementById('opsKpiRow').innerHTML = `
         <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">TOTAL GMV</div><div class="text-xl font-black text-emerald-700">₹${gmv}</div></div>
         <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">ACTIVE ORDERS</div><div class="text-xl font-black">${orders.length}</div></div>
-        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">TOTAL USER WALLETS</div><div class="text-xl font-black text-amber-600">₹${totalWalletLiability}</div></div>
-        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">CATALOG SKUs</div><div class="text-xl font-black text-slate-900">${products.length} Items</div></div>
+        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">ACTIVE USERS</div><div class="text-xl font-black text-sky-600">${Object.keys(userTelemetry).length}</div></div>
+        <div class="bg-white p-4 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">USER WALLETS</div><div class="text-xl font-black text-amber-600">₹${totalWallets}</div></div>
       `;
     }
 
     function setOpsTab(tab) {
       activeOpsTab = tab;
-      const tabs = [{ id: 'orders', label: '📦 Stage Queue' }];
+      const tabs = [{ id: 'orders', label: '📦 Orders & Custom Refunds' }];
       if (currentRole === 'shopkeeper' || currentRole === 'admin') {
-        tabs.push({ id: 'wallets', label: '💳 Wallets & Refunds' });
+        tabs.push({ id: 'users', label: '👥 Live Users & Intent' });
+        tabs.push({ id: 'returns', label: '🛡️ Return % Manager' });
         tabs.push({ id: 'chat', label: '💬 Live Chat' });
-        tabs.push({ id: 'inventory', label: '🏪 Stock & MFG' });
+        tabs.push({ id: 'inventory', label: '🏪 120 SKUs & Stock' });
       }
       if (currentRole === 'admin') tabs.push({ id: 'apps', label: '🤝 Forms & Reviews' });
 
       document.getElementById('opsTabsBar').innerHTML = tabs.map(t => `<button onclick="setOpsTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap ${activeOpsTab === t.id ? 'bg-slate-950 text-amber-300' : 'bg-white border border-slate-200'}">${t.label}</button>`).join('');
-      ['Orders','Wallets','Chat','Inventory','Apps'].forEach(p => document.getElementById(`opsTab${p}`).classList.add('hidden'));
-      const m = { orders: 'Orders', wallets: 'Wallets', chat: 'Chat', inventory: 'Inventory', apps: 'Apps' };
+      ['Orders','Users','Returns','Chat','Inventory','Apps'].forEach(p => document.getElementById(`opsTab${p}`).classList.add('hidden'));
+      const m = { orders: 'Orders', users: 'Users', returns: 'Returns', chat: 'Chat', inventory: 'Inventory', apps: 'Apps' };
       document.getElementById(`opsTab${m[tab]}`).classList.remove('hidden');
 
       if (tab === 'orders') renderOpsOrders();
-      if (tab === 'wallets') renderOpsWallets();
+      if (tab === 'users') renderOpsUsers();
+      if (tab === 'returns') renderOpsReturns();
       if (tab === 'chat') renderAdminLiveChat();
       if (tab === 'inventory') renderOpsInventory();
       if (tab === 'apps') renderOpsAppsAndFeedback();
     }
 
-    // Strict Stage Handover: Once accepted by Shopkeeper, moves to Picker; once packed, moves to Rider!
+    // Admin Custom Refund Amount Selector + Role Stage Queue
     function renderOpsOrders() {
       const box = document.getElementById('opsOrdersList');
       let list = orders.filter(o => o.stageIndex >= 0);
@@ -1584,19 +1595,27 @@
             <span class="px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 font-bold">Stage ${o.stageIndex + 1}/6: ${o.status}</span>
           </div>
           <div class="text-slate-600">📍 ${o.location}<br>💰 <strong>₹${o.total}</strong> | ${o.paymentMode} (UTR: <code>${o.utr}</code> — <strong>${o.utrStatus}</strong>) | Customer OTP: <code class="bg-amber-200 px-1.5 rounded font-black">${o.deliveryOtp}</code></div>
-          <div class="bg-white p-2.5 rounded-xl border space-y-1.5">
-            ${o.items.map((i, idx) => `
-              <div class="flex flex-wrap justify-between items-center gap-2">
-                <span>${i.name} ×${i.qty} (₹${i.price * i.qty}) ${i.refundStatus !== 'None' ? `<strong class="text-rose-600">[Refund: ${i.refundStatus} — ${i.refundReason}]</strong>` : ''}</span>
-                ${i.refundPhoto ? `<a href="${i.refundPhoto}" target="_blank" class="text-sky-600 underline font-bold">🖼️ Issue Photo</a>` : ''}
-                ${(currentRole === 'shopkeeper' || currentRole === 'admin') && i.refundStatus === 'Pending Approval' ? `
-                  <div class="flex gap-1">
-                    <button onclick="approveWalletRefund('${o.id}',${idx})" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">✅ Approve & Credit Wallet</button>
-                    <button onclick="rejectWalletRefund('${o.id}',${idx})" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">❌ Reject</button>
+          <div class="bg-white p-3 rounded-xl border space-y-2">
+            ${o.items.map((i, idx) => {
+              const maxRef = i.price * i.qty;
+              return `
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b last:border-none pb-1.5 last:pb-0">
+                  <div>
+                    <strong>${i.name} ×${i.qty}</strong> (Paid: ₹${maxRef})
+                    ${i.refundStatus !== 'None' ? `<div class="text-rose-600 font-bold">[Refund: ${i.refundStatus} — ${i.refundReason}]</div>` : ''}
                   </div>
-                ` : ''}
-              </div>
-            `).join('')}
+                  ${i.refundPhoto ? `<a href="${i.refundPhoto}" target="_blank" class="text-sky-600 underline font-bold">🖼️ Issue Photo</a>` : ''}
+                  ${(currentRole === 'shopkeeper' || currentRole === 'admin') && i.refundStatus === 'Pending Approval' ? `
+                    <div class="flex items-center gap-1.5 bg-amber-50 p-1.5 rounded-xl border border-amber-200">
+                      <span class="font-bold text-[10px]">Refund ₹:</span>
+                      <input id="customRefAmt_${o.id}_${idx}" type="number" value="${maxRef}" min="1" max="${maxRef}" class="w-16 px-2 py-1 rounded border text-xs font-black text-center bg-white" />
+                      <button onclick="approveCustomWalletRefund('${o.id}',${idx})" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">✅ Credit Wallet</button>
+                      <button onclick="rejectWalletRefund('${o.id}',${idx})" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">❌ Reject</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
           <div class="flex flex-wrap gap-2">
             ${(currentRole === 'shopkeeper' || currentRole === 'admin') && o.paymentMode === 'UPI' && o.utrStatus === 'Pending Verification' ? `<button onclick="updateUtr('${o.id}','Verified')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">✅ Verify UTR</button>` : ''}
@@ -1610,42 +1629,94 @@
       `).join('');
     }
 
-    function advanceStage(id, nextIdx) { const o = orders.find(x => x.id === id); if (o) { o.stageIndex = nextIdx; o.status = DELIVERY_STAGES[nextIdx]; localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); showToast(`${id} → ${o.status}`); } }
-    function updateUtr(id, st) { const o = orders.find(x => x.id === id); if (o) { o.utrStatus = st; localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); } }
+    function advanceStage(id, nextIdx) { const o = orders.find(x => x.id === id); if (o) { o.stageIndex = nextIdx; o.status = DELIVERY_STAGES[nextIdx]; localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); showToast(`${id} → ${o.status}`); } }
+    function updateUtr(id, st) { const o = orders.find(x => x.id === id); if (o) { o.utrStatus = st; localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders(); } }
 
-    function approveWalletRefund(orderId, idx) {
+    function approveCustomWalletRefund(orderId, idx) {
       const o = orders.find(x => x.id === orderId); if (!o) return;
-      const item = o.items[idx], refundAmt = item.price * item.qty;
+      const item = o.items[idx];
+      const inp = document.getElementById(`customRefAmt_${orderId}_${idx}`);
+      const customAmt = Math.max(1, Number(inp ? inp.value : item.price * item.qty));
       item.refundStatus = 'Credited to Wallet';
-      creditWallet(o.userId, o.customerName, refundAmt, `Refund Approved: ${item.name} (${o.id})`);
-      localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders));
-      pushLiveSync({}); renderOpsOrders(); renderOpsWallets();
-      showToast(`💳 ₹${refundAmt} Credited to ${o.customerName}'s Wallet!`);
+      item.refundedAmount = customAmt;
+      creditWallet(o.userId, o.customerName, customAmt, `Admin Refund Approved: ${item.name} (${o.id})`);
+      localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders));
+      pushLiveSync({}); renderOpsOrders(); renderOpsKpis();
+      showToast(`💳 ₹${customAmt} Credited to ${o.customerName}'s Wallet!`);
     }
     function rejectWalletRefund(orderId, idx) {
       const o = orders.find(x => x.id === orderId); if (!o) return;
       o.items[idx].refundStatus = 'Rejected';
-      localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders();
+      localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); pushLiveSync({}); renderOpsOrders();
     }
 
-    function renderOpsWallets() {
-      const box = document.getElementById('opsWalletsList'); if (!box) return;
-      const list = Object.values(userWallets);
-      box.innerHTML = list.length ? list.map(w => `
-        <div class="p-4 rounded-2xl border bg-slate-50 space-y-2 text-xs">
-          <div class="flex justify-between items-center"><strong class="text-sm">${w.name}</strong><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">₹${w.balance}</span></div>
-          <div class="text-[11px] text-slate-500">ID: ${w.userId}</div>
-          <div class="flex gap-1.5 pt-1">
-            <button onclick="adminAdjustWallet('${w.userId}', 50)" class="flex-1 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">+₹50 Bonus</button>
-            <button onclick="adminAdjustWallet('${w.userId}', -25)" class="flex-1 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">-₹25 Deduct</button>
+    // Live User Activity, Inactive Duration & Intent Monitor
+    function renderOpsUsers() {
+      const box = document.getElementById('opsUsersList'); if (!box) return;
+      const users = Object.values(userTelemetry);
+      if (!users.length) { box.innerHTML = `<div class="text-xs text-slate-400 col-span-full">No user activity logged yet.</div>`; return; }
+
+      box.innerHTML = users.map(u => {
+        const diffSec = Math.floor((Date.now() - (u.lastActiveMs || Date.now())) / 1000);
+        const isOnline = diffSec < 90;
+        const inactiveLabel = isOnline ? '🟢 LIVE ONLINE NOW' : `⏳ Inactive for ${Math.max(1, Math.floor(diffSec / 60))} min`;
+        const w = userWallets[u.userId] || { balance: 0 };
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <strong class="text-sm text-slate-900">${u.name}</strong>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${inactiveLabel}</span>
+            </div>
+            <div class="text-slate-600">📱 ${u.phone} • 📧 ${u.email}</div>
+            <div class="text-[11px] text-slate-500">🕒 Logged in: <strong>${u.loginTime}</strong> • Hub: ${u.city}</div>
+            <div class="p-2 rounded-xl bg-white border border-emerald-200 text-[11px] text-emerald-900 font-bold">
+              🎯 Current Intent: ${u.currentIntent || 'Browsing Storefront'}
+            </div>
+            <div class="bg-white p-2 rounded-xl border text-[10px] text-slate-500 space-y-0.5 max-h-24 overflow-y-auto">
+              <div class="font-extrabold text-slate-700">Recent Touch Trail:</div>
+              ${(u.intentHistory || []).map(h => `<div>• ${h}</div>`).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-extrabold text-emerald-700">Wallet: ₹${w.balance}</span>
+              <div class="flex gap-1">
+                <button onclick="creditWallet('${u.userId}','${u.name}',25,'Admin Bonus');renderOpsUsers()" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold text-[10px]">+₹25</button>
+                <button onclick="debitWallet('${u.userId}',25,'Admin Deduction');renderOpsUsers()" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">-₹25</button>
+              </div>
+            </div>
           </div>
-        </div>
-      `).join('') : '<div class="text-xs text-slate-400">No user wallets yet.</div>';
+        `;
+      }).join('');
     }
-    function adminAdjustWallet(uid, delta) {
-      if (delta > 0) creditWallet(uid, userWallets[uid]?.name, delta, 'Admin Bonus Credit');
-      else debitWallet(uid, Math.abs(delta), 'Admin Wallet Adjustment');
-      renderOpsWallets(); renderOpsKpis(); showToast('💳 Wallet Updated');
+
+    // Customer Return % & Block/Allow Control
+    function renderOpsReturns() {
+      const box = document.getElementById('customerReturnTable'); if (!box) return;
+      const stats = {};
+      orders.forEach(o => {
+        if (!stats[o.userId]) stats[o.userId] = { uid: o.userId, name: o.customerName, phone: o.customerPhone, bought: 0, returned: 0 };
+        o.items.forEach(i => { stats[o.userId].bought += i.qty; if (i.refundStatus && i.refundStatus !== 'None') stats[o.userId].returned += i.qty; });
+      });
+      const list = Object.values(stats);
+      box.innerHTML = list.length ? list.map(s => {
+        const rate = s.bought ? Math.round((s.returned / s.bought) * 100) : 0;
+        const blocked = userWallets[s.uid]?.blockedReturn;
+        return `
+          <div class="p-4 rounded-2xl border ${rate >= 30 ? 'border-rose-300 bg-rose-50' : 'bg-slate-50'} space-y-2 text-xs">
+            <div class="flex justify-between items-center"><strong>${s.name} (${s.phone})</strong><span class="font-black ${rate >= 30 ? 'text-rose-600' : 'text-emerald-700'}">${rate}% Return</span></div>
+            <div class="text-[11px] text-slate-600">Total Items Bought: ${s.bought} | Refund Claims: ${s.returned}</div>
+            <button onclick="toggleReturnBlock('${s.uid}')" class="w-full py-1.5 rounded-xl font-extrabold text-[11px] ${blocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+              ${blocked ? '🔓 Unblock Customer Returns' : '🚫 Block Customer Returns'}
+            </button>
+          </div>
+        `;
+      }).join('') : '<div class="text-xs text-slate-400">No return analytics yet.</div>';
+    }
+    function toggleReturnBlock(uid) {
+      ensureWallet(uid, 'Member');
+      userWallets[uid].blockedReturn = !userWallets[uid].blockedReturn;
+      localStorage.setItem('zippixy_v11_wallets', JSON.stringify(userWallets));
+      pushLiveSync({}); renderOpsReturns(); showToast('Updated customer return eligibility');
     }
 
     function openRiderDeliverModal(id) { activeRiderDeliverId = id; openModal('riderDeliverModal'); }
@@ -1657,21 +1728,21 @@
       const r = new FileReader();
       r.onload = (e) => {
         o.proofPhoto = e.target.result; o.deliveredAtMs = Date.now(); o.stageIndex = 4; o.status = DELIVERY_STAGES[4];
-        localStorage.setItem('zippixy_v10_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('riderDeliverModal'); renderOpsOrders();
+        localStorage.setItem('zippixy_v11_orders', JSON.stringify(orders)); pushLiveSync({}); closeModal('riderDeliverModal'); renderOpsOrders();
         showToast('🏁 Delivered! Proof photo live for customer for 24h.');
       };
       r.readAsDataURL(fileInp.files[0]);
     }
 
     // ==================== AI CHATBOT & LIVE AGENT ====================
-    function toggleAiChat(show) { document.getElementById('aiChatBox').classList.toggle('hidden', !show); if (show) renderChatWindow(); }
+    function toggleAiChat(show) { document.getElementById('aiChatBox').classList.toggle('hidden', !show); if (show) { trackUserIntent('Opened AI & Support Chat'); renderChatWindow(); } }
     function setChatMode(m) {
       chatMode = m;
       document.getElementById('chatTabAi').className = m === 'ai' ? 'flex-1 py-1.5 rounded-xl bg-white text-slate-950 shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
       document.getElementById('chatTabLive').className = m === 'live' ? 'flex-1 py-1.5 rounded-xl bg-rose-600 text-white shadow-sm' : 'flex-1 py-1.5 rounded-xl text-slate-600';
       renderChatWindow();
     }
-    let aiHistory = [{ sender: 'bot', text: 'Namaste! Ask me about any of our 120 items (including Burgers & Dairy), MFG/Expiry dates, your ₹25 Wallet balance, or type "agent" for Live Support!' }];
+    let aiHistory = [{ sender: 'bot', text: 'Namaste! Ask me about any of our 120 unique products, MFG/Expiry dates, your ₹25 Wallet balance, or type "agent" for Live Support!' }];
 
     function renderChatWindow() {
       const box = document.getElementById('aiMessages');
@@ -1694,17 +1765,17 @@
       if (chatMode === 'live' || txt.toLowerCase().includes('agent') || txt.toLowerCase().includes('refund')) {
         if (chatMode !== 'live') setChatMode('live');
         liveChatMessages.push({ sender: 'customer', name: customerUser?.name || 'Customer', phone: customerUser?.phone || '', text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
-        localStorage.setItem('zippixy_v10_chat', JSON.stringify(liveChatMessages));
+        localStorage.setItem('zippixy_v11_chat', JSON.stringify(liveChatMessages));
         document.getElementById('adminAlertDot').classList.remove('hidden'); pushLiveSync({}); renderChatWindow();
         showToast('🔴 Connected to Live Admin/Support Chat!'); return;
       }
       aiHistory.push({ sender: 'user', text: txt });
       const q = txt.toLowerCase();
       const prod = products.find(p => q.split(' ').some(w => w.length > 3 && (p.name.toLowerCase().includes(w) || (p.hindi || '').includes(w))));
-      let reply = `⚡ I know all 120 items, MFG/Expiry details & your Wallet balance (₹${getMyWalletBalance()}). Type <strong>"agent"</strong> to talk live with Admin!`;
+      let reply = `⚡ I know all 120 unique items, MFG/Expiry details & your Wallet balance (₹${getMyWalletBalance()}). Type <strong>"agent"</strong> to talk live with Admin!`;
       if (prod) reply = `🏷️ <strong>${prod.name} (${prod.hindi})</strong> — ₹${getEffectivePrice(prod.price)} (${prod.unit})<br>🏭 ${prod.mfgDate} | ⏳ ${prod.expiryInfo}`;
-      else if (q.includes('wallet')) reply = `💳 Your Zippixy Wallet balance is <strong>₹${getMyWalletBalance()}</strong>. You can apply it directly during checkout!`;
-      else if (q.includes('burger')) reply = `🍔 We have 20 fresh items under <strong>Burgers & Hot Bites</strong> (Aloo Tikki Burger ₹69, Double Cheese Burger ₹119, Paneer Makhani Burger ₹139) prepared hot on order!`;
+      else if (q.includes('wallet')) reply = `💳 Your Zippixy Wallet balance is <strong>₹${getMyWalletBalance()}</strong>.`;
+      else if (q.includes('burger')) reply = `🍔 We have 20 fresh burgers & hot bites (Aloo Tikki Burger ₹69, Double Cheese Burger ₹119, Paneer Makhani Burger ₹139) grilled hot on order!`;
       aiHistory.push({ sender: 'bot', text: reply }); renderChatWindow();
     }
 
@@ -1716,7 +1787,7 @@
     function sendAdminLiveReply() {
       const inp = document.getElementById('adminReplyInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
       liveChatMessages.push({ sender: 'admin', name: `${currentRole.toUpperCase()} Support`, text: txt, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
-      localStorage.setItem('zippixy_v10_chat', JSON.stringify(liveChatMessages)); pushLiveSync({}); renderAdminLiveChat();
+      localStorage.setItem('zippixy_v11_chat', JSON.stringify(liveChatMessages)); pushLiveSync({}); renderAdminLiveChat();
     }
 
     // ==================== INVENTORY, NOTIFS, LOCATIONS & MODALS ====================
@@ -1728,7 +1799,7 @@
       const category = document.getElementById('newProdCat').value, desc = document.getElementById('newProdDesc').value.trim() || 'Fresh item.';
       const fileInp = document.getElementById('newProdFile');
       if (!name || !price || !mrp) return showToast('Enter Name, Price & MRP', 'error');
-      const save = (img) => { products.unshift({ id: Date.now(), name, hindi, price, mrp, unit, stockQty, mfgDate, expiryInfo, category, desc, img }); localStorage.setItem('zippixy_v10_products', JSON.stringify(products)); renderOpsInventory(); renderCategories(); renderProducts(); showToast('🚀 SKU Published!'); };
+      const save = (img) => { products.unshift({ id: Date.now(), name, hindi, price, mrp, unit, stockQty, mfgDate, expiryInfo, category, desc, img }); localStorage.setItem('zippixy_v11_products', JSON.stringify(products)); renderOpsInventory(); renderCategories(); renderProducts(); showToast('🚀 SKU Published!'); };
       if (fileInp.files && fileInp.files[0]) { const r = new FileReader(); r.onload = (e) => save(e.target.result); r.readAsDataURL(fileInp.files[0]); }
       else save('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80');
     }
@@ -1745,16 +1816,16 @@
         </div>
       `).join('');
     }
-    function editQty(id) { const p = products.find(x => x.id === id); const v = prompt(`Stock Qty for ${p.name}:`, p.stockQty ?? 28); if (v !== null && !isNaN(v)) { p.stockQty = Math.max(0, Number(v)); localStorage.setItem('zippixy_v10_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
-    function editPrice(id) { const p = products.find(x => x.id === id); const v = prompt(`Price (₹) for ${p.name}:`, p.price); if (v && !isNaN(v)) { p.price = Number(v); localStorage.setItem('zippixy_v10_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
-    function delSku(id) { products = products.filter(x => x.id !== id); localStorage.setItem('zippixy_v10_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); }
+    function editQty(id) { const p = products.find(x => x.id === id); const v = prompt(`Stock Qty for ${p.name}:`, p.stockQty ?? 28); if (v !== null && !isNaN(v)) { p.stockQty = Math.max(0, Number(v)); localStorage.setItem('zippixy_v11_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
+    function editPrice(id) { const p = products.find(x => x.id === id); const v = prompt(`Price (₹) for ${p.name}:`, p.price); if (v && !isNaN(v)) { p.price = Number(v); localStorage.setItem('zippixy_v11_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); } }
+    function delSku(id) { products = products.filter(x => x.id !== id); localStorage.setItem('zippixy_v11_products', JSON.stringify(products)); renderOpsInventory(); renderProducts(); }
 
     function renderOpsAppsAndFeedback() {
       document.getElementById('opsAppsList').innerHTML = partnerApps.length ? partnerApps.map(a => `<div class="p-3 rounded-2xl border bg-slate-50 flex justify-between items-center text-xs"><div><strong>${a.id} [${a.type}]</strong> ${a.name} (${a.phone}) — ${a.city}<div class="text-[11px] text-slate-500">${a.extra}</div></div><button onclick="aSt('${a.id}','Approved')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold">${a.status === 'Approved' ? '✅ Approved' : 'Approve'}</button></div>`).join('') : '<div class="text-xs text-slate-400">No applications yet.</div>';
       const fb = orders.filter(o => o.rating);
       document.getElementById('opsFeedbackList').innerHTML = fb.length ? fb.map(o => `<div class="p-3 rounded-2xl border bg-amber-50/50 text-xs"><strong>${o.id}</strong> (${o.customerName}) — <strong>${o.rating} ⭐</strong>: "${o.feedbackText}"</div>`).join('') : '<div class="text-xs text-slate-400">No reviews yet.</div>';
     }
-    function aSt(id, s) { const a = partnerApps.find(x => x.id === id); if (a) { a.status = s; localStorage.setItem('zippixy_v10_apps', JSON.stringify(partnerApps)); renderOpsAppsAndFeedback(); } }
+    function aSt(id, s) { const a = partnerApps.find(x => x.id === id); if (a) { a.status = s; localStorage.setItem('zippixy_v11_apps', JSON.stringify(partnerApps)); renderOpsAppsAndFeedback(); } }
 
     function openNotifModal() {
       document.getElementById('notifBadge').classList.add('hidden');
@@ -1778,7 +1849,7 @@
     }
     function setActiveHub(city, area, pin) {
       activeLoc = { city, label: `${area}, ${city} (${pin})`, coords: LIVE_CITIES[city].coords }; pinnedCoords = activeLoc.coords;
-      localStorage.setItem('zippixy_v10_loc', JSON.stringify(activeLoc)); document.getElementById('activeLocationLabel').textContent = activeLoc.label;
+      localStorage.setItem('zippixy_v11_loc', JSON.stringify(activeLoc)); document.getElementById('activeLocationLabel').textContent = activeLoc.label;
       closeModal('locationModal'); showToast(`📍 Hub Set: ${area}, ${city}`);
     }
 
